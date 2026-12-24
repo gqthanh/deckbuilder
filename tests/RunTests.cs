@@ -1,10 +1,15 @@
 using Deckbuilder.Core;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace Deckbuilder.Tests;
 
 public class RunTests
 {
+    private readonly ITestOutputHelper _output;
+    
+    public RunTests(ITestOutputHelper output) => this._output = output;
+    
     private static GameData Load(int? rewardCards = null)
     {
         string Read(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "data", file));
@@ -14,13 +19,13 @@ public class RunTests
     }
 
     [Theory]
-    [InlineData(1, 1)]
-    [InlineData(5, 5)]
-    [InlineData(999, 13)] // Pas plus de cartes que le jeu n'en contient.
-    public void Rewards_are_all_different(int asked, int expected)
+    [InlineData(1)]
+    [InlineData(5)]
+    [InlineData(999)] // Pas plus de cartes que les pools n'en contiennent.
+    public void Rewards_are_all_different(int asked)
     {
         var data = Load(asked);
-        if (asked == 999) expected = data.Cards.Count;
+        var expected = Math.Min(asked, data.Cards.Values.Count(c => (c.Pools & data.Setup.Hero.Pools) != 0));
         var rewards = new Run(data, seed: 1).DrawRewards();
         Assert.Equal(expected, rewards.Count);
         Assert.Equal(expected, rewards.Select(c => c.Id).Distinct().Count());
@@ -78,5 +83,45 @@ public class RunTests
         Assert.True(Count(RewardPools.None) == 0);
         Assert.True(Count(RewardPools.Common) > 0);
         Assert.DoesNotContain(draws, pool => pool == RewardPools.None);
+    }
+
+    [Theory]
+    [InlineData("warrior", true)]
+    [InlineData("mage", false)]
+    public void A_class_card_is_only_offered_to_its_class(string heroClass, bool offered)
+    {
+        string Read(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "data", file));
+        var cards = System.Text.Json.Nodes.JsonNode.Parse(Read("cards.json"))!;
+        var setup = System.Text.Json.Nodes.JsonNode.Parse(Read("setup.json"))!;
+        cards[2]!["pools"] = "warrior";
+        setup["hero"]!["class"] = heroClass;
+        setup["rewardCards"] = 999; // Toutes les cartes possibles d'un coup.
+
+        var data = GameData.Parse(cards.ToJsonString(), Read("enemies.json"), setup.ToJsonString());
+        var id = (string)cards[2]!["id"]!;
+        _output.WriteLine(id);
+        Assert.Equal(offered, new Run(data, seed: 1).DrawRewards().Any(c => c.Id == id));
+    }
+
+    public static TheoryData<HeroClass> Classes => [.. Enum.GetValues<HeroClass>()];
+
+    [Theory]
+    [MemberData(nameof(Classes))]
+    public void Every_class_has_its_own_pool(HeroClass heroClass)
+    {
+        var pools = (Load().Setup.Hero with { Class = heroClass }).Pools;
+        Assert.True(pools.HasFlag(RewardPools.Common));
+        Assert.NotEqual(RewardPools.Common, pools);
+    }
+
+    [Fact]
+    public void Empty_pools_are_reported()
+    {
+        string Read(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "data", file));
+        var cards = System.Text.Json.Nodes.JsonNode.Parse(Read("cards.json"))!;
+        foreach (var card in cards.AsArray()) card!["pools"] = "none";
+        var error = Assert.Throws<InvalidDataException>(() =>
+            GameData.Parse(cards.ToJsonString(), Read("enemies.json"), Read("setup.json")));
+        Assert.Contains("pools", error.Message);
     }
 }

@@ -68,6 +68,7 @@ public sealed class GameData
 
         Require(Setup.Enemies.Count > 0, "setup.json : il faut au moins un ennemi.");
         Require(Setup.RewardCards > 0, "setup.json : « rewardCards » doit valoir au moins 1.");
+        Require(Cards.Values.Any(c => (c.Pools & Setup.Hero.Pools) != 0), "cards.json : aucune carte dans les pools du héros.");
     }
 
     private static T Read<T>(string json, string file)

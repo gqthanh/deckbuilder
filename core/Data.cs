@@ -1,12 +1,18 @@
 namespace Deckbuilder.Core;
 
+using System.Text.Json.Serialization;
+
 // Les formes exactes des fichiers JSON du dossier data/.
 
 public enum CardType { Attack, Skill, Power }
 public enum Rarity { Common, Rare, Epic, Legendary }
 
-// Liste des cards disponibles dans les récompenses de combat
-public enum RewardPools { None, Common }
+// Liste des cards disponibles dans les récompenses de combat.
+// Les valeurs doivent être des puissances de 2
+[Flags]
+public enum RewardPools { None = 0, Common = 1, Warrior = 2, Mage = 4 }
+
+public enum HeroClass { Warrior, Mage }
 
 public sealed record CardData
 {
@@ -21,6 +27,8 @@ public sealed record CardData
     /// Récompense disponible dans la pool indiqué :
     /// None => indisponible
     /// Common => disponible tout le temps
+    /// Warrior => disponible pour le guerrier
+    /// Mage => disponible pour le mage
     /// </summary>
     public RewardPools Pools { get; init; } = RewardPools.Common;
     public required string Icon { get; init; }
@@ -60,10 +68,21 @@ public sealed record EnemyData
 public sealed record HeroData
 {
     public required string Name { get; init; }
+    
+    public required HeroClass Class { get; init; }
     public required int MaxHp { get; init; }
     public required int Energy { get; init; }
     public required int CardsPerTurn { get; init; }
     public required string Icon { get; init; }
+    
+    /// <summary>Les pools où ce héros gagne ses cartes, déduits de sa classe.</summary>
+    [JsonIgnore]
+    public RewardPools Pools => RewardPools.Common | Class switch
+    {
+        HeroClass.Warrior => RewardPools.Warrior,
+        HeroClass.Mage => RewardPools.Mage,
+        _ => throw new InvalidOperationException($"La classe {Class} n'a pas de pool."),
+    };
 }
 
 /// <summary>Le contenu de setup.json : qui se bat contre qui, avec quel deck.</summary>

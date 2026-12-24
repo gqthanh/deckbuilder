@@ -4,7 +4,8 @@
     "maxHp": 70,
     "energy": 3,
     "cardsPerTurn": 5,
-    "icon": "hooded-figure"
+    "icon": "hooded-figure",
+    "class": "warrior"
   },
   "deck": {
     "strike": 4,
@@ -13,6 +14,7 @@
   "enemies": [
     "ash_wolf",
     "soot_golem",
-		"fire_bat"
-  ]
+    "fire_bat"
+  ],
+  "rewardCards": 6
 }

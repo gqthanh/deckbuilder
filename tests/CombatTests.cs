@@ -8,7 +8,7 @@ public class CombatTests
     // ---- Fabriques : un combat minuscule et sans hasard pour chaque test ----
 
     private static readonly HeroData Hero =
-        new() { Name = "Héros", MaxHp = 50, Energy = 3, CardsPerTurn = 5, Icon = "" };
+        new() { Name = "Héros", MaxHp = 50, Energy = 3, CardsPerTurn = 5, Icon = "", Class = HeroClass.Warrior};
 
     private static CardData CardOf(int cost, params Effect[] effects) =>
         new() { Id = "test", Name = "Test", Cost = cost, Type = CardType.Skill, Icon = "", Effects = effects, Rarity =  Rarity.Common };

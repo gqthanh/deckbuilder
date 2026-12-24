@@ -26,7 +26,7 @@ public sealed class Run(GameData data, int seed)
     public IReadOnlyList<CardData> DrawRewards()
     {
         // Liste des cartes disponibles
-        var pool = data.Cards.Values.Where(card => card.Pools != RewardPools.None).ToList();
+        var pool = data.Cards.Values.Where(card => (card.Pools & data.Setup.Hero.Pools) != 0).ToList();
         var rewards = new List<CardData>();
         while (rewards.Count < data.Setup.RewardCards && pool.Count > 0)
         {

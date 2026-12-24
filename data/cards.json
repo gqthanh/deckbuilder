@@ -5,38 +5,38 @@
   { "id": "guard", "name": "Parade", "cost": 1, "type": "skill", "icon": "shield", "pools": "none",
     "effects": [ { "type": "block", "amount": 5 } ] },
 
-  { "id": "smash", "name": "Coup de masse", "cost": 2, "type": "attack", "icon": "heavy-fall",
+  { "id": "smash", "name": "Coup de masse", "cost": 2, "type": "attack", "icon": "heavy-fall", "pools": "warrior",
     "effects": [ { "type": "damage", "amount": 8 },
                  { "type": "status", "status": "vulnerable", "amount": 2 } ] },
 
-  { "id": "twin_blades", "name": "Lames jumelles", "cost": 1, "type": "attack", "icon": "crossed-swords",
+  { "id": "twin_blades", "name": "Lames jumelles", "cost": 1, "type": "attack", "icon": "crossed-swords", "pools": "warrior",
     "effects": [ { "type": "damage", "amount": 4, "times": 2 } ] },
 
-  { "id": "ignite", "name": "Embraser", "cost": 1, "type": "skill", "icon": "small-fire",
+  { "id": "ignite", "name": "Embraser", "cost": 1, "type": "skill", "icon": "small-fire", "pools": "mage",
     "effects": [ { "type": "status", "status": "burn", "amount": 5 } ] },
 
-  { "id": "fire_breath", "name": "Souffle ardent", "cost": 1, "type": "attack", "icon": "fire-breath",
+  { "id": "fire_breath", "name": "Souffle ardent", "cost": 1, "type": "attack", "icon": "fire-breath", "pools": "mage",
     "effects": [ { "type": "damage", "amount": 4, "scope": "allOpponents" },
                  { "type": "status", "status": "burn", "amount": 2, "scope": "allOpponents" } ] },
 
-  { "id": "rampart", "name": "Rempart", "cost": 2, "type": "skill", "icon": "stone-wall",
+  { "id": "rampart", "name": "Rempart", "cost": 2, "type": "skill", "icon": "stone-wall", "pools": "mage",
     "effects": [ { "type": "block", "amount": 12 } ] },
 
-  { "id": "second_wind", "name": "Second souffle", "cost": 1, "type": "skill", "icon": "lungs",
+  { "id": "second_wind", "name": "Second souffle", "cost": 1, "type": "skill", "icon": "lungs", "pools": "warrior",
     "effects": [ { "type": "block", "amount": 3 },
                  { "type": "draw", "amount": 2 } ] },
 
-  { "id": "intimidate", "name": "Intimidation", "cost": 0, "type": "skill", "icon": "shouting", "exhaust": true,
+  { "id": "intimidate", "name": "Intimidation", "cost": 0, "type": "skill", "icon": "shouting", "exhaust": true, "pools": "warrior",
     "effects": [ { "type": "status", "status": "weak", "amount": 2, "scope": "allOpponents" } ] },
 
   { "id": "stoke", "name": "Attiser", "cost": 1, "type": "power", "icon": "campfire", "rarity": "rare",
     "effects": [ { "type": "status", "status": "strength", "amount": 2, "scope": "self" } ] },
 
-  { "id": "fire_shield", "name": "Mur de braise", "cost": 2, "type": "skill", "icon": "fire-shield", "rarity": "epic",
+  { "id": "fire_shield", "name": "Mur de braise", "cost": 2, "type": "skill", "icon": "fire-shield", "rarity": "epic", "pools": "mage",
     "effects": [ { "type": "status", "status": "burn", "amount": 3, "scope": "allOpponents" },
                  { "type": "block", "amount": 8 } ] },
   
-  { "id": "electric", "name":  "Étincelle", "cost":  0, "type": "skill", "icon":  "electric", "exhaust": true, "rarity": "rare",
+  { "id": "electric", "name":  "Étincelle", "cost":  0, "type": "skill", "icon":  "electric", "exhaust": true, "rarity": "rare", "pools": "mage",
     "effects": [ { "type": "energy", "amount": 1 },
                  { "type":  "draw", "amount":  1 } ] },
   

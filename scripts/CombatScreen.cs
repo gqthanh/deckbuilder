@@ -76,8 +76,6 @@ public partial class CombatScreen : Control
             ShowOverlay("Données invalides", e.Message);
             return;
         }
-        
-        
 
         StartCombat(data);
     }
