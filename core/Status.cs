@@ -3,16 +3,18 @@ namespace Deckbuilder.Core;
 /// <summary>Les états qu'une créature peut porter.</summary>
 public enum Status
 {
-    /// <summary>+1 dégât par attaque et par point. Permanent.</summary>
+    /// <summary>Force : +1 dégât par attaque et par point. Permanent.</summary>
     Strength,
-    /// <summary>Subit 50 % de dégâts d'attaque en plus. Perd 1 par tour.</summary>
+    /// <summary>Vulnérable : subit 50 % de dégâts d'attaque en plus. Perd 1 par tour.</summary>
     Vulnerable,
-    /// <summary>Inflige 25 % de dégâts d'attaque en moins. Perd 1 par tour.</summary>
+    /// <summary>Faiblesse : inflige 25 % de dégâts d'attaque en moins. Perd 1 par tour.</summary>
     Weak,
-    /// <summary>Perd ce nombre de PV au début de son tour (ignore l'armure), puis diminue de 1.</summary>
+    /// <summary>Brulure : perd ce nombre de PV au début de son tour (ignore l'armure), puis diminue de 1.</summary>
     Burn,
-    /// <summary>L'attaquant perd des PV quand on attaque une cible avec épine.</summary>
+    /// <summary>Epine : l'attaquant perd des PV quand on attaque une cible avec épine.</summary>
     Thorn,
+    /// <summary>Gel : chaque coup de la prochaine attaque inflige X dégâts en moins, puis le Gel disparaît.</summary>
+    Frost,
 }
 
 public static class StatusText
@@ -24,6 +26,7 @@ public static class StatusText
         Status.Weak => "Faible",
         Status.Burn => "Brûlure",
         Status.Thorn => "Épine",
+        Status.Frost => "Gel",
         _ => status.ToString(),
     };
 
@@ -34,6 +37,7 @@ public static class StatusText
         Status.Weak => "Inflige 25 % de dégâts d'attaque en moins.",
         Status.Burn => "Perd autant de PV au début de son tour, puis diminue de 1.",
         Status.Thorn => "L'attaquant subit des dégâts quand il attaque une cible avec épine.",
+        Status.Frost => "Chaque coup de sa prochaine attaque inflige autant de dégâts en moins, puis le Gel disparaît.",
         _ => "",
     };
 }

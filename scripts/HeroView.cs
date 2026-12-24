@@ -2,6 +2,10 @@ using Godot;
 
 namespace Deckbuilder;
 
+/// <summary>Les éléments d'une carte. Des drapeaux : une carte peut porter les deux.</summary>
+[Flags]
+public enum Elements { None = 0, Fire = 1, Ice = 2 }
+
 /// <summary>Un héros : une créature qui a, en plus, des poses et un effet d'attaque.</summary>
 public partial class HeroView : CreatureView
 {
@@ -31,7 +35,7 @@ public partial class HeroView : CreatureView
     }
 
     /// <summary>Joue l'attaque et rend la main à l'impact. Le retour au repos continue tout seul.</summary>
-    public async Task Attack(IReadOnlyList<CreatureView> targets, bool isFire)
+    public async Task Attack(IReadOnlyList<CreatureView> targets, Elements elements)
     {
         // 1. Élan : un léger recul, l'arme levée si le héros a une pose pour ça.
         ShowPose(_windUpPose);
@@ -48,7 +52,7 @@ public partial class HeroView : CreatureView
         await ToSignal(tween, Tween.SignalName.Finished);
 
         // 3. Un effet par cible, tous en même temps. Le dernier arrivé donne l'impact.
-        await Task.WhenAll(targets.Select(target => PlayEffect(target, isFire)));
+        await Task.WhenAll(targets.SelectMany(target => PlayEffects(target, elements)));
 
         // 4. Retour au repos, sans await : les dégâts s'affichent pendant ce temps.
         tween = RestartTween();
@@ -58,12 +62,20 @@ public partial class HeroView : CreatureView
             .SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
     }
 
-    private Task PlayEffect(CreatureView target, bool isFire)
+    /// <summary>Un effet par cible, ou deux côte à côte si la carte mêle le feu et la glace.</summary>
+    private IEnumerable<Task> PlayEffects(CreatureView target, Elements elements)
     {
-        var scene = isFire && FireEffect is not null ? FireEffect : AttackEffect;
+        var hasFire = elements.HasFlag(Elements.Fire) && FireEffect is not null;
+        if (hasFire && elements.HasFlag(Elements.Ice))
+            return [PlayEffect(FireEffect!, target, new Vector2(0, -26)), PlayEffect(AttackEffect, target, new Vector2(0, 26))];
+        return [PlayEffect(hasFire ? FireEffect! : AttackEffect, target, Vector2.Zero)];
+    }
+
+    private Task PlayEffect(PackedScene scene, CreatureView target, Vector2 offset)
+    {
         var effect = scene.Instantiate<AttackEffect>();
         AddChild(effect);
-        return effect.Play(_effectOrigin.GlobalPosition, target.Center);
+        return effect.Play(_effectOrigin.GlobalPosition + offset, target.Center + offset);
     }
 
     /// <summary>Montre une pose d'attaque à la place du portrait, ou le portrait si elle est nulle.</summary>

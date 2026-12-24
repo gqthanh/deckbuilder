@@ -26,10 +26,14 @@ public sealed record EffectContext(Combat Combat, Creature Source, Creature? Tar
 [JsonDerivedType(typeof(StatusEffect), "status")]
 [JsonDerivedType(typeof(DrawEffect), "draw")]
 [JsonDerivedType(typeof(EnergyEffect), "energy")]
+[JsonDerivedType(typeof(ThermalShockEffect), "thermalShock")]
+[JsonDerivedType(typeof(ShatterEffect), "shatter")]
 public abstract record Effect
 {
     /// <summary>Vrai si le joueur doit désigner un ennemi.</summary>
     [JsonIgnore] public virtual bool NeedsTarget => false;
+    /// <summary>Vrai si l'effet porte des coups : c'est ce qui consomme le Gel de l'attaquant.</summary>
+    [JsonIgnore] public virtual bool IsAttack => false;
 
     public abstract void Apply(EffectContext context);
 
@@ -40,6 +44,7 @@ public abstract record Effect
 public sealed record DamageEffect(int Amount, int Times = 1, Scope Scope = Scope.Target) : Effect
 {
     [JsonIgnore] public override bool NeedsTarget => Scope == Scope.Target;
+    [JsonIgnore] public override bool IsAttack => true;
 
     public override void Apply(EffectContext context)
     {
@@ -97,4 +102,49 @@ public sealed record EnergyEffect(int Amount) : Effect
     }
 
     public override string Describe(Creature source) => Amount > 1 ? $"Gagne {Amount} énergies." : "Gagne 1 énergie.";
+}
+
+public sealed record ThermalShockEffect(int Amount, int Bonus) : Effect
+{
+    [JsonIgnore] public override bool NeedsTarget => true;
+    [JsonIgnore] public override bool IsAttack => true;
+
+    public override void Apply(EffectContext context)
+    {
+        foreach (var target in context.Resolve(Scope.Target))
+        {
+            var isReady = target.Get(Status.Frost) > 0 && target.Get(Status.Burn) > 0;
+            context.Combat.DealAttackDamage(context.Source, target, isReady ? Amount + Bonus : Amount);
+        }
+    }
+
+    public override string Describe(Creature source)
+    {
+        var damage = DamageRules.Compute(Amount, source, target: null);
+        return $"Inflige {damage} dégâts, {Bonus} de plus à une cible gelée et brûlée.";
+    }
+}
+
+public sealed record ShatterEffect(int PerFrost) : Effect
+{
+    [JsonIgnore] public override bool NeedsTarget => true;
+    [JsonIgnore] public override bool IsAttack => true;
+    
+    public override void Apply(EffectContext context)
+    {
+        foreach (var target in context.Resolve(Scope.Target))
+        {
+            // Si pas de gel, alors pas de dégat
+            var frost = target.Get(Status.Frost);
+            if (frost == 0) return;
+            
+            context.Combat.DealAttackDamage(context.Source, target, frost * PerFrost);
+            if (target.IsAlive) context.Combat.ApplyStatus(target, Status.Frost, -frost);
+        }
+    }
+    
+    public override string Describe(Creature source)
+    {
+        return PerFrost <= 1 ? $"Inflige {PerFrost} dégât par gel puis le retire." : $"Inflige {PerFrost} dégâts par gel puis le retire.";
+    }
 }

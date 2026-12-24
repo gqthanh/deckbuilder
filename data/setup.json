@@ -12,12 +12,12 @@
     }, {
       "class": "mage",
       "name": "Gardienne des runes",
-      "description": "Fragile, mais patiente. Elle brûle ses ennemis et tient jusqu'à ce qu'ils tombent.",
+      "description": "Fragile, mais patiente. Elle brûle ses ennemis et gèle leurs coups.",
       "maxHp": 52,
       "energy": 3,
       "cardsPerTurn": 5,
       "icon": "hooded-figure",
-      "deck": { "rune_bolt": 3, "rune_ward": 4, "ignite": 1 }
+      "deck": { "rune_bolt": 3, "rune_ward": 3, "fire_orb": 1, "ice_orb": 2 }
     }
   ],
   "rewardCards": 3,

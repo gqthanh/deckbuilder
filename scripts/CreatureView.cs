@@ -13,6 +13,7 @@ public partial class CreatureView : Control
     private Container _statuses = null!;
     private Container _intent = null!;
     private Panel _highlight = null!;
+    private Color _color = Colors.White;
     
     /// <summary>Coché dans l'inspecteur : le portrait est déjà peint dans la scène, on n'y touche pas.</summary>
     [Export] public bool Painted { get; set; }
@@ -42,6 +43,7 @@ public partial class CreatureView : Control
 
     public void Setup(Creature creature, string icon, Color color)
     {
+        _color = color;
         Creature = creature;
         GetNode<Label>("%CreatureName").Text = creature.Name;
         if (!Painted)
@@ -49,6 +51,7 @@ public partial class CreatureView : Control
             Portrait.Texture = Icons.Load(icon);
             Portrait.SelfModulate = color;
         }
+        // Portrait.Modulate = color;
         Show(creature.Snapshot(), animate: false);
     }
 
@@ -63,6 +66,7 @@ public partial class CreatureView : Control
         _blockBadge.Visible = state.Block > 0;
         _blockText.Text = state.Block.ToString();
 
+        if (!Painted) Portrait.SelfModulate = state.Statuses.ContainsKey(Status.Frost) ? Icons.Frost : _color;
         Empty(_statuses);
         foreach (var (status, amount) in state.Statuses)
         {

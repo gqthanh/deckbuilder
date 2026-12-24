@@ -5,11 +5,11 @@
   { "id": "guard", "name": "Parade", "cost": 1, "type": "skill", "icon": "shield", "pools": "none",
     "effects": [ { "type": "block", "amount": 5 } ] },
 
-  { "id": "fire_orb", "name": "Orbe de feu", "cost": 1, "type": "attack", "icon": "broadsword", "pools": "none",
+  { "id": "fire_orb", "name": "Orbe de feu", "cost": 1, "type": "attack", "icon": "fireball", "pools": "none",
     "effects": [ { "type": "damage", "amount": 2 }, { "type": "status", "status": "burn", "amount": 3 } ] },
 
-  { "id": "ice_orb", "name": "Orbe de glace", "cost": 1, "type": "skill", "icon": "shield", "pools": "none",
-    "effects": [ { "type": "block", "amount": 3 } ] },
+  { "id": "ice_orb", "name": "Orbe de glace", "cost": 1, "type": "skill", "icon": "frozen-orb", "pools": "none",
+    "effects": [ { "type": "block", "amount": 3 }, { "type": "status", "status": "frost", "amount": 2 } ] },
 
   { "id": "smash", "name": "Coup de masse", "cost": 2, "type": "attack", "icon": "heavy-fall", "pools": "warrior",
     "effects": [ { "type": "damage", "amount": 8 },
@@ -55,10 +55,6 @@
   { "id": "rune_ward", "name": "Voile runique", "cost": 1, "type": "skill", "icon": "magic-shield", "pools": "none",
     "effects": [ { "type": "block", "amount": 5 } ] },
 
-  { "id": "frost_rune", "name": "Rune de givre", "cost": 1, "type": "skill", "icon": "ice-spell-cast", "pools": "mage",
-    "effects": [ { "type": "block", "amount": 4 },
-      { "type": "status", "status": "weak", "amount": 1 } ] },
-
   { "id": "star_volley", "name": "Pluie d'étoiles", "cost": 2, "type": "attack", "icon": "star-swirl", "rarity": "rare", "pools": "mage",
     "effects": [ { "type": "damage", "amount": 4, "times": 3, "scope": "allOpponents" } ] },
 
@@ -67,5 +63,27 @@
 
   { "id": "awakening", "name": "Éveil des runes", "cost": 0, "type": "skill", "icon": "rune-stone", "exhaust": true, "rarity": "legendary", "pools": "mage",
     "effects": [ { "type": "energy", "amount": 2 },
-      { "type": "draw", "amount": 2 } ] }
+      { "type": "draw", "amount": 2 } ] },
+  
+  { "id": "frost_rune", "name": "Rune de givre", "cost": 1, "type": "skill", "icon": "ice-spell-cast", "pools": "mage",
+    "effects": [ { "type": "block", "amount": 4 },
+      { "type": "status", "status": "frost", "amount": 2, "scope": "allOpponents" } ] },
+
+  { "id": "ice_lance", "name": "Lance de glace", "cost": 1, "type": "attack", "icon": "ice-spear", "pools": "mage",
+    "effects": [ { "type": "damage", "amount": 5 },
+      { "type": "status", "status": "frost", "amount": 2 } ] },
+
+  { "id": "frostfire", "name": "Feu et glace", "cost": 1, "type": "skill", "icon": "frostfire", "rarity": "rare", "pools": "mage",
+    "effects": [ { "type": "status", "status": "burn", "amount": 3 },
+      { "type": "status", "status": "frost", "amount": 2 } ] },
+
+  { "id": "thermal_shock", "name": "Choc thermique", "cost": 1, "type": "attack", "icon": "ice-bomb", "rarity": "rare", "pools": "mage",
+    "effects": [ { "type": "thermalShock", "amount": 6, "bonus": 9 } ] },
+
+  { "id": "blizzard", "name": "Blizzard", "cost": 2, "type": "attack", "icon": "ice-bolt", "rarity": "epic", "pools": "mage",
+    "effects": [ { "type": "damage", "amount": 5, "scope": "allOpponents" },
+      { "type": "status", "status": "frost", "amount": 3, "scope": "allOpponents" } ] },
+
+  { "id": "shatter", "name": "Éclatement", "cost": 1, "type": "attack", "icon": "ice-cube", "rarity": "epic", "pools": "mage",
+    "effects": [ { "type": "shatter", "perFrost": 4 } ] }
 ]

@@ -228,4 +228,84 @@ public class CombatTests
         Assert.Equal(0, combat.Player.Get(Status.Weak));
         Assert.Equal(CombatOutcome.Ongoing, combat.Outcome);
     }
+    
+    /// <summary>Une carte gratuite qui pose du Gel sur sa cible.</summary>
+    private static CardData FrostCard(int amount) => CardOf(0, new StatusEffect(Status.Frost, amount));
+
+    [Fact]
+    public void Frost_weakens_every_hit_of_the_next_attack_then_disappears()
+    {
+        var combat = Begin(FrostCard(3), 5, Dummy(100, new DamageEffect(5, Times: 2)));
+        Play(combat, combat.Enemies[0]);
+        combat.EndTurn();
+        Assert.Equal(50 - 2 * (5 - 3), combat.Player.Hp);
+        Assert.Equal(0, combat.Enemies[0].Get(Status.Frost));
+        combat.EndTurn();
+        Assert.Equal(46 - 2 * 5, combat.Player.Hp);
+    }
+
+    [Fact]
+    public void Frost_waits_when_the_enemy_does_not_attack()
+    {
+        var combat = Begin(FrostCard(3), 5, Dummy(100, new BlockEffect(5)));
+        Play(combat, combat.Enemies[0]);
+        combat.EndTurn();
+        Assert.Equal(3, combat.Enemies[0].Get(Status.Frost));
+    }
+
+    [Fact]
+    public void Frost_never_turns_damage_into_healing()
+    {
+        var combat = Begin(FrostCard(9), 5, Dummy(100, new DamageEffect(5)));
+        Play(combat, combat.Enemies[0]);
+        combat.EndTurn();
+        Assert.Equal(50, combat.Player.Hp);
+    }
+    
+    [Theory]
+    [InlineData(0, 0, 6)]
+    [InlineData(1, 0, 6)]
+    [InlineData(0, 1, 6)]
+    [InlineData(1, 1, 15)]
+    public void Thermal_shock_needs_both_frost_and_burn(int frost, int burn, int expected)
+    {
+        // Poser 0 d'un état ne fait rien : la même carte sert aux quatre cas.
+        var combat = Begin(CardOf(0, new StatusEffect(Status.Frost, frost), new StatusEffect(Status.Burn, burn),
+            new ThermalShockEffect(6, Bonus: 9)));
+        Play(combat, combat.Enemies[0]);
+        Assert.Equal(100 - expected, combat.Enemies[0].Hp);
+    }
+    
+    // ---- Éclatement ----
+
+    private static CardData ShatterCard(int frost) =>
+        CardOf(0, new StatusEffect(Status.Frost, frost), new ShatterEffect(PerFrost: 4));
+
+    [Fact]
+    public void Shatter_deals_damage_per_frost_and_removes_it()
+    {
+        var combat = Begin(ShatterCard(3));
+        Play(combat, combat.Enemies[0]);
+        Assert.Equal(100 - 3 * 4, combat.Enemies[0].Hp);
+        Assert.Equal(0, combat.Enemies[0].Get(Status.Frost));
+    }
+
+    [Fact]
+    public void Shatter_does_nothing_without_frost_even_with_strength()
+    {
+        var combat = Begin(CardOf(0, new StatusEffect(Status.Strength, 5, Scope.Self), new ShatterEffect(PerFrost: 4)));
+        Play(combat, combat.Enemies[0]);
+        Assert.Equal(100, combat.Enemies[0].Hp);
+    }
+
+    [Fact]
+    public void Shatter_says_nothing_more_about_an_enemy_it_kills()
+    {
+        var combat = Begin(ShatterCard(3), 5, Dummy(10), Dummy());
+        var events = new List<CombatEvent>();
+        combat.Happened += events.Add;
+        Play(combat, combat.Enemies[0]);
+        var death = events.FindIndex(e => e is CreatureDied);
+        Assert.DoesNotContain(events.Skip(death), e => e is StatusChanged);
+    }
 }

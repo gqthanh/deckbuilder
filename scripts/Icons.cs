@@ -11,6 +11,7 @@ public static class Icons
     public static readonly Color Ember = new("ff9a4d");
     public static readonly Color Steel = new("8fc4d8");
     public static readonly Color Pain = new("ff6b5e");
+    public static readonly Color Frost = new("5fd0ff");
 
     public static Texture2D Load(string name)
     {
@@ -28,6 +29,7 @@ public static class Icons
         Status.Weak => ("despair", new Color("9fc68a")),
         Status.Burn => ("flame", Ember),
         Status.Thorn => ("thorny-vine", Pain),
+        Status.Frost => ("snowflake-1", Frost),
         _ => (Unknown, Colors.White),
     };
 

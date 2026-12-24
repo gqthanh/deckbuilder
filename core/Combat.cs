@@ -136,6 +136,11 @@ public sealed class Combat
             if (Outcome != CombatOutcome.Ongoing || !context.Source.IsAlive) return;
             effect.Apply(context);
         }
+
+        // Le Gel n'a servi que si l'action contenait une attaque. Sinon, il attend la suivante.
+        var frost = context.Source.Get(Status.Frost);
+        // On retire le gel
+        if (frost > 0 && effects.Any(e => e.IsAttack)) ApplyStatus(context.Source, Status.Frost, -frost); 
     }
 
     private void WearOff(Creature creature, Status status)

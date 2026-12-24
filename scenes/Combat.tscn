@@ -65,20 +65,20 @@ horizontal_alignment = 1
 
 [node name="HeroSlot" type="Control" parent="." unique_id=300635941]
 unique_name_in_owner = true
-layout_mode = 0
+anchors_preset = 0
 offset_left = 130.0
-offset_top = 205.0
+offset_top = 181.0
 offset_right = 350.0
-offset_bottom = 535.0
+offset_bottom = 511.0
 mouse_filter = 2
 
 [node name="Enemies" type="HBoxContainer" parent="." unique_id=714093480]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 560.0
-offset_top = 205.0
+offset_top = 181.0
 offset_right = 1250.0
-offset_bottom = 535.0
+offset_bottom = 511.0
 mouse_filter = 2
 theme_override_constants/separation = 10
 alignment = 1

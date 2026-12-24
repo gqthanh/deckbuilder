@@ -319,8 +319,23 @@ public partial class CombatScreen : Control
             .OfType<Enemy>().Distinct().Select(enemy => _views[enemy]).ToList();
         if (targets.Count == 0) return;
 
-        var isFire = card.Effects.OfType<StatusEffect>().Any(effect => effect.Status == Status.Burn);
-        await _hero.Attack(targets, isFire);
+        await _hero.Attack(targets, ElementsOf(card));
+    }
+    
+    /// <summary>Ce que la carte pose décide de l'effet : feu, glace, ou les deux.</summary>
+    private static Elements ElementsOf(CardData card)
+    {
+        var elements = Elements.None;
+        foreach (var effect in card.Effects)
+            elements |= effect switch
+            {
+                StatusEffect { Status: Status.Burn } => Elements.Fire,
+                StatusEffect { Status: Status.Frost } => Elements.Ice,
+                ThermalShockEffect => Elements.Fire | Elements.Ice,
+                ShatterEffect => Elements.Ice,
+                _ => Elements.None,
+            };
+        return elements;
     }
 
     /// <summary>Remet tout l'écran d'accord avec l'état réel du combat.</summary>

@@ -2,7 +2,7 @@
   {
     "id": "ash_wolf",
     "name": "Loup de cendre",
-    "maxHp": 1,
+    "maxHp": 32,
     "icon": "wolf-head",
     "moves": [
       {
@@ -40,7 +40,7 @@
   {
     "id": "soot_golem",
     "name": "Golem de suie",
-    "maxHp": 1,
+    "maxHp": 50,
     "icon": "rock-golem",
     "moves": [
       {
@@ -85,7 +85,7 @@
   {
     "id": "fire_bat",
     "name": "Chauve-souris de braise",
-    "maxHp": 1,
+    "maxHp": 18,
     "icon": "bat",
     "moves": [
       {

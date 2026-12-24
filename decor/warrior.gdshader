@@ -9,6 +9,10 @@ uniform float speed : hint_range(0.0, 3.0) = 1.0;
 uniform vec3 glow_color : source_color = vec3(1.0, 0.45, 0.1);
 uniform vec3 eye_color : source_color = vec3(0.9, 0.2, 0.08);
 
+// Zone des yeux, en fraction de l'image : tout ce qui y brille bat au rythme des yeux. 0 = désactivé.
+uniform vec2 eyes_center = vec2(0.5, 0.15);
+uniform float eyes_radius : hint_range(0.0, 0.2) = 0.0;
+
 // La teinte que Godot donne au nœud (Modulate) : le flash des dégâts et la disparition en dépendent.
 varying vec4 tint;
 
@@ -35,9 +39,13 @@ void fragment() {
 	vec2 glow = texture(mask, uv).gb;
 
 	// Braises : chaque fissure a son propre décalage. Yeux : un battement plus lent.
+	float beat = sin(t * 1.3);
 	float pulse = sin(t * 2.1 + uv.x * 9.0 + uv.y * 5.0) * 0.7 + sin(t * 5.3 + uv.x * 14.0) * 0.3;
+	if (distance(uv, eyes_center) < eyes_radius) {
+		pulse = beat;
+	}
 	color.rgb += glow_color * glow.x * pulse * embers * 0.6;
-	color.rgb += eye_color * glow.y * sin(t * 1.3) * embers * 0.5;
+	color.rgb += eye_color * glow.y * beat * embers * 0.5;
 
 	COLOR = vec4(clamp(color.rgb, 0.0, 1.0), color.a) * tint;
 }
