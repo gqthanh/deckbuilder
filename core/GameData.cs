@@ -35,10 +35,17 @@ public sealed class GameData
         Read<List<EnemyData>>(enemiesJson, "enemies.json"),
         Read<CombatSetup>(setupJson, "setup.json"));
 
+    /// <summary>Le deck de setup.json, un élément par exemplaire.</summary>
+    public IEnumerable<CardData> StartingDeck =>
+        Setup.Deck.SelectMany(entry => Enumerable.Repeat(Cards[entry.Key], entry.Value));
+
     /// <summary>Prépare le combat décrit par setup.json. Même graine, même mélange.</summary>
-    public Combat CreateCombat(int seed) => new(
+    public Combat CreateCombat(int seed) => CreateCombat(StartingDeck, seed);
+
+    /// <summary>Le même combat, avec un autre deck que celui de départ.</summary>
+    public Combat CreateCombat(IEnumerable<CardData> deck, int seed) => new(
         Setup.Hero,
-        Setup.Deck.SelectMany(entry => Enumerable.Repeat(Cards[entry.Key], entry.Value)),
+        deck,
         Setup.Enemies.Select(id => Enemies[id]),
         seed);
 
@@ -60,6 +67,7 @@ public sealed class GameData
             Require(Enemies.ContainsKey(id), $"setup.json : l'ennemi « {id} » n'existe pas dans enemies.json.");
 
         Require(Setup.Enemies.Count > 0, "setup.json : il faut au moins un ennemi.");
+        Require(Setup.RewardCards > 0, "setup.json : « rewardCards » doit valoir au moins 1.");
     }
 
     private static T Read<T>(string json, string file)

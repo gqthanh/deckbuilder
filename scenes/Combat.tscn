@@ -2,7 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://ciaj8g1uylhu7" path="res://assets/icons/card-burn.svg" id="8_t74xm"]
 [ext_resource type="Script" uid="uid://0srpaxnpmhiq" path="res://scripts/TargetArrow.cs" id="arrow"]
-[ext_resource type="PackedScene" path="res://scenes/Card.tscn" id="card"]
+[ext_resource type="PackedScene" uid="uid://bxqkb2ihckxlf" path="res://scenes/Card.tscn" id="card"]
 [ext_resource type="PackedScene" uid="uid://cqxfp4guwa1kk" path="res://scenes/Creature.tscn" id="creature"]
 [ext_resource type="PackedScene" uid="uid://ixv7y2ues0k6" path="res://decor/Decor.tscn" id="decor"]
 [ext_resource type="Texture2D" uid="uid://dcqrqec6psqso" path="res://assets/icons/card-discard.svg" id="discard"]
@@ -283,11 +283,11 @@ color = Color(0.03, 0.035, 0.05, 0.86)
 
 [node name="Box" type="VBoxContainer" parent="Overlay" unique_id=712622424]
 layout_mode = 0
-offset_left = 290.0
-offset_top = 220.0
-offset_right = 990.0
-offset_bottom = 500.0
-theme_override_constants/separation = 20
+offset_left = 40.0
+offset_top = 40.0
+offset_right = 1240.0
+offset_bottom = 680.0
+theme_override_constants/separation = 68
 alignment = 1
 
 [node name="OverlayTitle" type="Label" parent="Overlay/Box" unique_id=1929175855]
@@ -303,6 +303,14 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 20
 horizontal_alignment = 1
 autowrap_mode = 2
+
+[node name="Rewards" type="HFlowContainer" parent="Overlay/Box" unique_id=312237277]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/h_separation = 32
+theme_override_constants/v_separation = 32
+alignment = 1
 
 [node name="RestartButton" type="Button" parent="Overlay/Box" unique_id=1446130490]
 unique_name_in_owner = true

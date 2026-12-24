@@ -5,6 +5,9 @@ namespace Deckbuilder.Core;
 public enum CardType { Attack, Skill, Power }
 public enum Rarity { Common, Rare, Epic, Legendary }
 
+// Liste des cards disponibles dans les récompenses de combat
+public enum RewardPools { None, Common }
+
 public sealed record CardData
 {
     public required string Id { get; init; }
@@ -13,6 +16,13 @@ public sealed record CardData
     public required CardType Type { get; init; }
     /// <summary>Rareté de la carte, par défaut commune.</summary>
     public Rarity Rarity { get; init; } = Rarity.Common;
+    
+    /// <summary>
+    /// Récompense disponible dans la pool indiqué :
+    /// None => indisponible
+    /// Common => disponible tout le temps
+    /// </summary>
+    public RewardPools Pools { get; init; } = RewardPools.Common;
     public required string Icon { get; init; }
     /// <summary>Retirée du combat une fois jouée, au lieu d'aller dans la défausse.</summary>
     public bool Exhaust { get; init; }
@@ -63,4 +73,7 @@ public sealed record CombatSetup
     /// <summary>Identifiant de carte et nombre d'exemplaires.</summary>
     public required IReadOnlyDictionary<string, int> Deck { get; init; }
     public required IReadOnlyList<string> Enemies { get; init; }
+
+    /// <summary>Nombre de cartes proposées après une victoire.</summary>
+    public int RewardCards { get; init; } = 3;
 }

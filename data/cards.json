@@ -1,8 +1,8 @@
 [
-  { "id": "strike", "name": "Frappe", "cost": 1, "type": "attack", "icon": "broadsword",
+  { "id": "strike", "name": "Frappe", "cost": 1, "type": "attack", "icon": "broadsword", "pools": "none",
     "effects": [ { "type": "damage", "amount": 6 } ] },
 
-  { "id": "guard", "name": "Parade", "cost": 1, "type": "skill", "icon": "shield",
+  { "id": "guard", "name": "Parade", "cost": 1, "type": "skill", "icon": "shield", "pools": "none",
     "effects": [ { "type": "block", "amount": 5 } ] },
 
   { "id": "smash", "name": "Coup de masse", "cost": 2, "type": "attack", "icon": "heavy-fall",

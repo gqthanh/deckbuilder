@@ -23,6 +23,9 @@ public partial class CombatScreen : Control
     private readonly Dictionary<Creature, CreatureView> _views = [];
     private readonly Queue<CombatEvent> _pending = new();
 
+    /// <summary>La partie en cours. Statique : elle survit au rechargement de la scène.</summary>
+    private static Run? _run;
+    
     private Combat _combat = null!;
     private HandView _hand = null!;
     private TargetArrow _arrow = null!;
@@ -59,8 +62,9 @@ public partial class CombatScreen : Control
         _drawPile.GuiInput += e => TogglePile(e, PileListType.Draw);
         _exhaustPile.GuiInput += e => TogglePile(e, PileListType.Exhaust);
         
-        GetNode<Button>("%RestartButton").Pressed += () => GetTree().ReloadCurrentScene();
-
+        // GetNode<Button>("%RestartButton").Pressed += () => GetTree().ReloadCurrentScene();
+        GetNode<Button>("%RestartButton").Pressed += LeaveCombat;
+        
         GameData data;
         try
         {
@@ -82,9 +86,16 @@ public partial class CombatScreen : Control
 
     private void StartCombat(GameData data)
     {
-        var seed = System.Random.Shared.Next();
-        GD.Print($"Graine du combat : {seed}"); // Pour rejouer exactement le même mélange.
-        _combat = data.CreateCombat(seed);
+        // var seed = System.Random.Shared.Next();
+        // GD.Print($"Graine du combat : {seed}"); // Pour rejouer exactement le même mélange.
+        // _combat = data.CreateCombat(seed);
+        if (_run is null)
+        {
+            var seed = System.Random.Shared.Next();
+            GD.Print($"Graine de la partie : {seed}"); // Pour rejouer exactement les mêmes tirages.
+            _run = new Run(data, seed);
+        }
+        _combat = _run.NextCombat();
 
         var hero = GetNode<CreatureView>("%Hero");
         hero.Setup(_combat.Player, _combat.Player.Data.Icon, new Color("f0b98a"));
@@ -295,9 +306,11 @@ public partial class CombatScreen : Control
             case CombatEnded ended:
                 await Wait(0.4);
                 GetNode<Control>("%PileList").Hide();
-                ShowOverlay(ended.Victory ? "Victoire" : "Défaite", ended.Victory
-                    ? $"Combat gagné en {_combat.Turn} tours, avec {_combat.Player.Hp} PV restants."
-                    : $"Tu as tenu {_combat.Turn} tours.");
+                if (ended.Victory) ShowRewards();
+                else ShowOverlay("Défaite", $"Combat {_run!.CombatNumber}, tour {_combat.Turn}.");
+                // ShowOverlay(ended.Victory ? "Victoire" : "Défaite", ended.Victory
+                //     ? $"Combat gagné en {_combat.Turn} tours, avec {_combat.Player.Hp} PV restants."
+                //     : $"Tu as tenu {_combat.Turn} tours.");
                 break;
         }
     }
@@ -310,6 +323,38 @@ public partial class CombatScreen : Control
         _hand.Refresh(_combat, ongoing);
         foreach (var enemy in _combat.Enemies.Where(e => e.IsAlive))
             _views[enemy].ShowIntent(enemy, _combat.Player);
+    }
+    
+    /// <summary>L'écran de victoire : une carte à choisir, puis le combat suivant.</summary>
+    private void ShowRewards()
+    {
+        ShowOverlay("Victoire", $"Combat {_run!.CombatNumber} gagné au tour {_combat.Turn}. Choisis une carte pour ton deck.");
+        GetNode<Button>("%RestartButton").Text = "Continuer sans carte";
+
+        // Un héros neuf : les cartes affichent leurs valeurs de base, sans la Force du combat fini.
+        var hero = new Player(_combat.Player.Data);
+        var rewards = GetNode<Container>("%Rewards");
+        foreach (var data in _run.DrawRewards())
+        {
+            var view = _hand.CardScene.Instantiate<CardView>();
+            rewards.AddChild(view); // Avant Setup : _Ready doit avoir eu lieu.
+            view.Setup(new Card(data), hero);
+            view.Grabbed += ChooseReward;
+        }
+        rewards.Show();
+    }
+
+    private void ChooseReward(CardView view)
+    {
+        _run!.AddCard(view.Card.Data);
+        LeaveCombat();
+    }
+
+    /// <summary>Après une victoire, la partie continue. Sinon, on en recommence une.</summary>
+    private void LeaveCombat()
+    {
+        if (_combat is not { Outcome: CombatOutcome.Victory }) _run = null;
+        GetTree().ReloadCurrentScene();
     }
 
     private void ShowOverlay(string title, string text)
