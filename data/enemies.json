@@ -109,5 +109,39 @@
         ]
       }
     ]
+  },
+  {
+    "id": "ash_king",
+    "name": "Roi des cendres",
+    "maxHp": 1,
+    "icon": "crowned-skull",
+    "moves": [
+      {
+        "name": "Décret de cendre",
+        "effects": [
+          { "type": "status", "status": "burn", "amount": 3 },
+          { "type": "status", "status": "vulnerable", "amount": 1 }
+        ]
+      },
+      {
+        "name": "Sceptre brisé",
+        "effects": [
+          { "type": "damage", "amount": 7, "times": 2 }
+        ]
+      },
+      {
+        "name": "Couronne ardente",
+        "effects": [
+          { "type": "block", "amount": 12 },
+          { "type": "status", "status": "strength", "amount": 2, "scope": "self" }
+        ]
+      },
+      {
+        "name": "Jugement",
+        "effects": [
+          { "type": "damage", "amount": 18 }
+        ]
+      }
+    ]
   }
 ]

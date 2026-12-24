@@ -21,34 +21,47 @@ public class GameDataTests
 
         static List<string> OpeningHand(GameData data, int seed)
         {
-            var combat = data.CreateCombat(seed);
+            var combat = data.CreateCombat(data.StartingDeck, ["ash_wolf"], seed);
             combat.Start();
             return combat.Hand.Select(c => c.Data.Id).ToList();
         }
     }
 
     [Fact]
-    public void Every_combat_reaches_an_end()
+    public void Every_run_reaches_an_end()
     {
-        // Un joueur automatique très naïf : il joue tout ce qu'il peut, de gauche à droite.
+        // Un joueur automatique très naïf : il joue tout ce qu'il peut, de gauche à droite,
+        // prend la première carte offerte et choisit son chemin au hasard.
         var data = Load();
-        var wins = 0;
+        var floors = new int[data.Setup.Map.Count + 1]; // La dernière case compte les donjons terminés.
         for (var seed = 0; seed < 200; seed++)
         {
-            var combat = data.CreateCombat(seed);
-            combat.Start();
-            while (combat.Outcome == CombatOutcome.Ongoing)
+            var run = new Run(data, seed);
+            var choices = new Random(seed);
+            while (!run.IsWon && run.Hp > 0)
             {
-                Assert.True(combat.Turn < 100, "Le combat ne se termine pas.");
-                var target = combat.Enemies.FirstOrDefault(e => e.IsAlive);
-                var card = combat.Hand.FirstOrDefault(c => combat.CanPlay(c, target) == PlayCheck.Ok);
-                if (card is null) combat.EndTurn();
-                else combat.PlayCard(card, target);
+                run.Enter(run.AvailableRooms[choices.Next(run.AvailableRooms.Count)]);
+                if (run.CurrentRoom!.Type == RoomType.Rest) continue;
+                PlayNaively(run.StartCombat());
+                if (run.Hp > 0) run.AddCard(run.DrawRewards()[0]);
             }
-            if (combat.Outcome == CombatOutcome.Victory) wins++;
+            floors[run.IsWon ? run.Floor : run.Floor - 1]++;
         }
-        Assert.True(wins > 0, "Le combat est impossible à gagner.");
-        Console.WriteLine($"Joueur naïf : {wins} victoires sur 200.");
+        Assert.True(floors[^1] + floors[^2] > 0, "Personne n'atteint le boss.");
+        Console.WriteLine($"Joueur naïf, 200 donjons, étages franchis : {string.Join(", ", floors.Select((n, i) => $"{i} : {n}"))}");
+    }
+
+    private static void PlayNaively(Combat combat)
+    {
+        combat.Start();
+        while (combat.Outcome == CombatOutcome.Ongoing)
+        {
+            Assert.True(combat.Turn < 100, "Le combat ne se termine pas.");
+            var target = combat.Enemies.FirstOrDefault(e => e.IsAlive);
+            var card = combat.Hand.FirstOrDefault(c => combat.CanPlay(c, target) == PlayCheck.Ok);
+            if (card is null) combat.EndTurn();
+            else combat.PlayCard(card, target);
+        }
     }
 
     [Theory]

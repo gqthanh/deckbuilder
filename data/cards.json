@@ -9,7 +9,7 @@
     "effects": [ { "type": "damage", "amount": 8 },
                  { "type": "status", "status": "vulnerable", "amount": 2 } ] },
 
-  { "id": "twin_blades", "name": "Lames jumelles", "cost": 1, "type": "attack", "icon": "crossed-swords", "pools": "warrior",
+  { "id": "twin_blades", "name": "Lames jumelles", "cost": 1, "type": "attack", "icon": "crossed-swords", "rarity": "epic", "pools": "warrior",
     "effects": [ { "type": "damage", "amount": 4, "times": 2 } ] },
 
   { "id": "ignite", "name": "Embraser", "cost": 1, "type": "skill", "icon": "small-fire", "pools": "mage",

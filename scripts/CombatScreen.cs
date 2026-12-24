@@ -12,6 +12,8 @@ public partial class CombatScreen : Control
     /// <summary>Au-delà de cette distance, un clic devient un glisser-déposer.</summary>
     private const float DragThreshold = 12;
     
+    private const string MapScene = "res://scenes/Map.tscn";
+    
     private enum PileListType {
         Draw,
         Discard,
@@ -23,8 +25,7 @@ public partial class CombatScreen : Control
     private readonly Dictionary<Creature, CreatureView> _views = [];
     private readonly Queue<CombatEvent> _pending = new();
 
-    /// <summary>La partie en cours. Statique : elle survit au rechargement de la scène.</summary>
-    private static Run? _run;
+    private Run _run;
     
     private Combat _combat = null!;
     private HandView _hand = null!;
@@ -65,35 +66,19 @@ public partial class CombatScreen : Control
         // GetNode<Button>("%RestartButton").Pressed += () => GetTree().ReloadCurrentScene();
         GetNode<Button>("%RestartButton").Pressed += LeaveCombat;
         
-        GameData data;
-        try
+        if (Game.Run is null)
         {
-            data = GameData.Parse(ReadData("cards.json"), ReadData("enemies.json"), ReadData("setup.json"));
-        }
-        catch (InvalidDataException e)
-        {
-            GD.PushError(e.Message);
-            ShowOverlay("Données invalides", e.Message);
+            // Le combat ne se lance que depuis la carte.
+            GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, MapScene);
             return;
         }
-
-        StartCombat(data);
+        _run = Game.Run;
+        StartCombat();
     }
 
-    private static string ReadData(string file) => Godot.FileAccess.GetFileAsString($"res://data/{file}");
-
-    private void StartCombat(GameData data)
+    private void StartCombat()
     {
-        // var seed = System.Random.Shared.Next();
-        // GD.Print($"Graine du combat : {seed}"); // Pour rejouer exactement le même mélange.
-        // _combat = data.CreateCombat(seed);
-        if (_run is null)
-        {
-            var seed = System.Random.Shared.Next();
-            GD.Print($"Graine de la partie : {seed}"); // Pour rejouer exactement les mêmes tirages.
-            _run = new Run(data, seed);
-        }
-        _combat = _run.NextCombat();
+        _combat = _run.StartCombat();
 
         var hero = GetNode<CreatureView>("%Hero");
         hero.Setup(_combat.Player, _combat.Player.Data.Icon, new Color("f0b98a"));
@@ -304,8 +289,9 @@ public partial class CombatScreen : Control
             case CombatEnded ended:
                 await Wait(0.4);
                 GetNode<Control>("%PileList").Hide();
-                if (ended.Victory) ShowRewards();
-                else ShowOverlay("Défaite", $"Combat {_run!.CombatNumber}, tour {_combat.Turn}.");
+                if (_run!.IsWon) ShowOverlay("Donjon terminé", $"{_combat.Enemies[0].Name} est vaincu. Il te reste {_run.Hp} PV.");
+                else if (ended.Victory) ShowRewards();
+                else ShowOverlay("Défaite", $"Étage {_run.Floor}, tour {_combat.Turn}.");
                 // ShowOverlay(ended.Victory ? "Victoire" : "Défaite", ended.Victory
                 //     ? $"Combat gagné en {_combat.Turn} tours, avec {_combat.Player.Hp} PV restants."
                 //     : $"Tu as tenu {_combat.Turn} tours.");
@@ -326,7 +312,7 @@ public partial class CombatScreen : Control
     /// <summary>L'écran de victoire : une carte à choisir, puis le combat suivant.</summary>
     private void ShowRewards()
     {
-        ShowOverlay("Victoire", $"Combat {_run!.CombatNumber} gagné au tour {_combat.Turn}. Choisis une carte pour ton deck.");
+        ShowOverlay("Victoire", $"Étage {_run!.Floor} franchi avec {_run.Hp} PV. Choisis une carte pour ton deck.");
         GetNode<Button>("%RestartButton").Text = "Continuer sans carte";
 
         // Un héros neuf : les cartes affichent leurs valeurs de base, sans la Force du combat fini.
@@ -351,8 +337,8 @@ public partial class CombatScreen : Control
     /// <summary>Après une victoire, la partie continue. Sinon, on en recommence une.</summary>
     private void LeaveCombat()
     {
-        if (_combat is not { Outcome: CombatOutcome.Victory }) _run = null;
-        GetTree().ReloadCurrentScene();
+        if (_run.IsWon || _run.Hp == 0) Game.Run = null;
+        GetTree().ChangeSceneToFile(MapScene);
     }
 
     private void ShowOverlay(string title, string text)

@@ -4,13 +4,13 @@ namespace Deckbuilder.Core;
 public sealed record CreatureState(int Hp, int MaxHp, int Block, IReadOnlyDictionary<Status, int> Statuses);
 
 /// <summary>Ce que le héros et les ennemis ont en commun.</summary>
-public abstract class Creature(string name, int maxHp)
+public abstract class Creature(string name, int maxHp, int? hp = null)
 {
     private readonly Dictionary<Status, int> _statuses = [];
 
     public string Name { get; } = name;
     public int MaxHp { get; } = maxHp;
-    public int Hp { get; private set; } = maxHp;
+    public int Hp { get; private set; } = hp ?? maxHp;
     public int Block { get; private set; }
     public bool IsAlive => Hp > 0;
 
@@ -33,7 +33,7 @@ public abstract class Creature(string name, int maxHp)
     }
 }
 
-public sealed class Player(HeroData data) : Creature(data.Name, data.MaxHp)
+public sealed class Player(HeroData data, int? hp = null) : Creature(data.Name, data.MaxHp, hp)
 {
     public HeroData Data { get; } = data;
 }

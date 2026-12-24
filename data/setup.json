@@ -11,10 +11,22 @@
     "strike": 4,
     "guard": 4
   },
-  "enemies": [
-    "ash_wolf",
-    "soot_golem",
-    "fire_bat"
-  ],
-  "rewardCards": 6
+  "rewardCards": 3,
+  "restHealPercent": 30,
+  "map": [
+    [ { "type": "combat", "enemies": ["fire_bat"], "next": [0, 1] },
+      { "type": "combat", "enemies": ["ash_wolf"], "next": [1, 2] } ],
+
+    [ { "type": "combat", "enemies": ["fire_bat", "fire_bat"], "next": [0] },
+      { "type": "combat", "enemies": ["ash_wolf", "fire_bat"], "next": [0, 1] },
+      { "type": "rest", "next": [1] } ],
+
+    [ { "type": "combat", "enemies": ["soot_golem"], "next": [0, 1] },
+      { "type": "combat", "enemies": ["ash_wolf", "ash_wolf"], "next": [1] } ],
+
+    [ { "type": "combat", "enemies": ["soot_golem", "fire_bat"], "next": [0] },
+      { "type": "rest", "next": [0] } ],
+
+    [ { "type": "boss", "enemies": ["ash_king"] } ]
+  ]
 }

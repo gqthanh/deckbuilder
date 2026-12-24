@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://cqxfp4guwa1kk" path="res://scenes/Creature.tscn" id="creature"]
+[ext_resource type="Texture2D" path="res://assets/heroes/warrior.png" id="warrior"]
+[ext_resource type="Texture2D" path="res://assets/heroes/warrior_mask.png" id="mask"]
+[ext_resource type="Shader" path="res://decor/warrior.gdshader" id="shader"]
+
+[sub_resource type="ShaderMaterial" id="warrior_material"]
+shader = ExtResource("shader")
+shader_parameter/mask = ExtResource("mask")
+
+[node name="Hero" instance=ExtResource("creature")]
+Painted = true
+
+[node name="Shadow" parent="." index="1"]
+offset_left = 10.0
+offset_top = 188.0
+offset_right = 238.0
+offset_bottom = 222.0
+
+[node name="Portrait" parent="." index="3"]
+material = SubResource("warrior_material")
+offset_left = -14.0
+offset_top = -48.0
+offset_right = 234.0
+offset_bottom = 212.0
+pivot_offset = Vector2(124, 260)
+texture = ExtResource("warrior")

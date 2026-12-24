@@ -1,24 +1,83 @@
 namespace Deckbuilder.Core;
 
 /// <summary>
-/// Une partie : une suite de combats joués avec un deck qui grandit. Un Combat oublie tout
-/// à la fin ; ce qui doit durer d'un combat à l'autre vit ici.
+/// Une partie : la traversée d'un donjon, étage par étage, avec un deck qui grandit et des PV
+/// qui ne reviennent pas tout seuls. Un Combat oublie tout à la fin ; ce qui doit durer vit ici.
 /// </summary>
 public sealed class Run(GameData data, int seed)
 {
     private readonly Random _random = new(seed);
     private readonly List<CardData> _deck = data.StartingDeck.ToList();
+    /// <summary>
+    /// Retient la salle choisie
+    /// </summary>
+    private readonly List<int> _path = [];
+    /// <summary>
+    /// Ferme la suite tant que le combat n'est pas gagné.
+    /// </summary>
+    private bool _roomDone = true;
 
     public IReadOnlyList<CardData> Deck => _deck;
+    public HeroData Hero => data.Setup.Hero;
 
-    /// <summary>1 pour le premier combat.</summary>
-    public int CombatNumber { get; private set; }
+    /// <summary>Les PV du héros entre deux combats.</summary>
+    public int Hp { get; private set; } = data.Setup.Hero.MaxHp;
 
-    public Combat NextCombat()
+    // ---- La carte ---------------------------------------------------------------------
+
+    public IReadOnlyList<IReadOnlyList<RoomData>> Map => data.Setup.Map;
+
+    public string EnemyName(string id) => data.Enemies[id].Name;
+
+    /// <summary>La salle choisie à chaque étage déjà visité.</summary>
+    public IReadOnlyList<int> Path => _path;
+
+    /// <summary>0 avant d'entrer, puis 1 au premier étage.</summary>
+    public int Floor => _path.Count;
+
+    public RoomData? CurrentRoom => Floor == 0 ? null : Map[Floor - 1][_path[^1]];
+
+    public bool IsWon => _roomDone && Floor == Map.Count;
+
+    /// <summary>Les salles de l'étage suivant où l'on peut entrer maintenant.</summary>
+    public IReadOnlyList<int> AvailableRooms
     {
-        CombatNumber++;
-        return data.CreateCombat(_deck, _random.Next());
+        get
+        {
+            if (!_roomDone) return []; // Il faut d'abord gagner le combat en cours.
+            return CurrentRoom is null ? Enumerable.Range(0, Map[0].Count).ToList() : CurrentRoom.Next;
+        }
     }
+
+    /// <summary>Avance d'un étage. Un repos agit tout de suite ; un combat attend StartCombat.</summary>
+    public void Enter(int room)
+    {
+        if (!AvailableRooms.Contains(room)) throw new InvalidOperationException($"La salle {room} n'est pas accessible.");
+
+        _path.Add(room);
+        _roomDone = CurrentRoom!.Type == RoomType.Rest;
+        if (_roomDone) Hp = Math.Min(Hero.MaxHp, Hp + RestHeal);
+    }
+
+    /// <summary>Les PV rendus par un repos.</summary>
+    public int RestHeal => Hero.MaxHp * data.Setup.RestHealPercent / 100;
+
+    /// <summary>Prépare le combat de la salle actuelle, avec les PV et le deck de la partie.</summary>
+    public Combat StartCombat()
+    {
+        if (_roomDone) throw new InvalidOperationException("Il n'y a pas de combat à mener ici.");
+
+        var combat = data.CreateCombat(_deck, CurrentRoom!.Enemies, _random.Next(), Hp);
+        combat.Happened += e =>
+        {
+            if (e is not CombatEnded ended) return;
+            Hp = combat.Player.Hp;
+            _roomDone = ended.Victory;
+        };
+        return combat;
+    }
+
+    // ---- Les récompenses ----------------------------------------------------------------
 
     public void AddCard(CardData card) => _deck.Add(card);
 

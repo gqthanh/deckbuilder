@@ -31,10 +31,10 @@ public sealed class Combat
     public int Turn { get; private set; }
     public CombatOutcome Outcome { get; private set; } = CombatOutcome.Ongoing;
 
-    public Combat(HeroData hero, IEnumerable<CardData> deck, IEnumerable<EnemyData> enemies, int seed)
+    public Combat(HeroData hero, IEnumerable<CardData> deck, IEnumerable<EnemyData> enemies, int seed, int? heroHp = null)
     {
         _random = new Random(seed);
-        Player = new Player(hero);
+        Player = new Player(hero, heroHp);
         _enemies = enemies.Select(e => new Enemy(e)).ToList();
         _drawPile = deck.Select(c => new Card(c)).ToList();
         Shuffle(_drawPile);

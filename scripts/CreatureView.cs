@@ -15,6 +15,9 @@ public partial class CreatureView : Control
     private Container _intent = null!;
     private Panel _highlight = null!;
     private Vector2 _portraitHome;
+    
+    /// <summary>Coché dans l'inspecteur : le portrait est déjà peint dans la scène, on n'y touche pas.</summary>
+    [Export] public bool Painted { get; set; }
 
     public Creature Creature { get; private set; } = null!;
 
@@ -37,8 +40,11 @@ public partial class CreatureView : Control
     {
         Creature = creature;
         GetNode<Label>("%CreatureName").Text = creature.Name;
-        _portrait.Texture = Icons.Load(icon);
-        _portrait.SelfModulate = color;
+        if (!Painted)
+        {
+            _portrait.Texture = Icons.Load(icon);
+            _portrait.SelfModulate = color;
+        }
         Show(creature.Snapshot(), animate: false);
     }
 

@@ -1,0 +1,135 @@
+using Deckbuilder.Core;
+using Godot;
+
+namespace Deckbuilder;
+
+/// <summary>
+/// La carte du donjon : une colonne par étage, le boss à droite. Comme pour le combat, l'écran
+/// ne décide de rien : il dessine l'état de Run et lui transmet la salle cliquée.
+/// </summary>
+public partial class MapScreen : Control
+{
+    private static readonly Vector2 RoomSize = new(104, 76);
+    private static readonly Color Reachable = new("ffe0a8");
+    private static readonly Color Visited = new("8fc4d8");
+    private static readonly Color Faded = new(1, 1, 1, 0.35f);
+
+    private Control _rooms = null!;
+    private Label _message = null!;
+
+    public override void _Ready()
+    {
+        _rooms = GetNode<Control>("%Rooms");
+        _message = GetNode<Label>("%Message");
+
+        try
+        {
+            if (Game.Run is null) Game.NewRun();
+        }
+        catch (InvalidDataException e)
+        {
+            GD.PushError(e.Message);
+            _message.Text = e.Message;
+            return;
+        }
+
+        _message.Text = "Choisis ta prochaine salle.";
+        ShowMap(Game.Run!);
+    }
+
+    /// <summary>Efface tout et redessine : la carte est petite, c'est plus simple que de la mettre à jour.</summary>
+    private void ShowMap(Run run)
+    {
+        GetNode<Label>("%Hp").Text = $"{run.Hp} / {run.Hero.MaxHp}";
+        GetNode<Label>("%Deck").Text = run.Deck.Count.ToString();
+        foreach (var child in _rooms.GetChildren()) child.QueueFree();
+
+        // Les chemins d'abord : les salles, ajoutées après, passent devant.
+        for (var floor = 0; floor < run.Map.Count - 1; floor++)
+            for (var room = 0; room < run.Map[floor].Count; room++)
+                foreach (var next in run.Map[floor][room].Next)
+                    AddPath(run, floor, room, next);
+
+        for (var floor = 0; floor < run.Map.Count; floor++)
+            for (var room = 0; room < run.Map[floor].Count; room++)
+                AddRoom(run, floor, room);
+    }
+
+    private void AddPath(Run run, int floor, int from, int to)
+    {
+        var walked = IsVisited(run, floor, from) && IsVisited(run, floor + 1, to);
+        var open = floor == run.Floor - 1 && IsVisited(run, floor, from) && run.AvailableRooms.Contains(to);
+        _rooms.AddChild(new Line2D
+        {
+            Points = [Center(run, floor, from), Center(run, floor + 1, to)],
+            Width = walked || open ? 5 : 3,
+            DefaultColor = walked ? Visited : open ? Reachable : Faded,
+            Antialiased = true,
+        });
+    }
+
+    private void AddRoom(Run run, int floor, int index)
+    {
+        var room = run.Map[floor][index];
+        var reachable = floor == run.Floor && run.AvailableRooms.Contains(index);
+        var (icon, tooltip) = room.Type switch
+        {
+            RoomType.Rest => ("campfire", $"Repos : rend {run.RestHeal} PV."),
+            RoomType.Boss => ("crowned-skull", $"Boss : {EnemyNames(run, room)}"),
+            _ => ("crossed-swords", $"Combat : {EnemyNames(run, room)}"),
+        };
+
+        var button = new Button
+        {
+            Icon = Icons.Load(icon),
+            ExpandIcon = true,
+            IconAlignment = HorizontalAlignment.Center,
+            TooltipText = tooltip,
+            Disabled = !reachable,
+            FocusMode = FocusModeEnum.None,
+            Size = RoomSize,
+            Position = Center(run, floor, index) - RoomSize / 2,
+        };
+        // Un bouton désactivé a sa propre couleur d'icône : on y montre le chemin déjà fait.
+        button.AddThemeColorOverride("icon_normal_color", Reachable);
+        button.AddThemeColorOverride("icon_disabled_color", IsVisited(run, floor, index) ? Visited : Faded);
+        button.Pressed += () => Enter(run, index);
+        _rooms.AddChild(button);
+        if (reachable) Pulse(button);
+    }
+
+    private void Enter(Run run, int room)
+    {
+        var hpBefore = run.Hp;
+        run.Enter(room);
+
+        if (run.CurrentRoom!.Type != RoomType.Rest)
+        {
+            GetTree().ChangeSceneToFile("res://scenes/Combat.tscn");
+            return;
+        }
+        _message.Text = $"Tu te reposes près du feu : +{run.Hp - hpBefore} PV.";
+        ShowMap(run);
+    }
+
+    // ---- Petits utilitaires -----------------------------------------------------------
+
+    private static bool IsVisited(Run run, int floor, int room) => floor < run.Floor && run.Path[floor] == room;
+
+    private static string EnemyNames(Run run, RoomData room) =>
+        string.Join(", ", room.Enemies.Select(run.EnemyName));
+
+    /// <summary>Répartit les étages en largeur et les salles d'un étage en hauteur.</summary>
+    private Vector2 Center(Run run, int floor, int room) => new(
+        _rooms.Size.X * (floor + 0.5f) / run.Map.Count,
+        _rooms.Size.Y * (room + 0.5f) / run.Map[floor].Count);
+
+    private static void Pulse(Control control)
+    {
+        control.PivotOffset = control.Size / 2;
+        // Le tween appartient au bouton : il s'arrête avec lui.
+        var tween = control.CreateTween().SetLoops().SetTrans(Tween.TransitionType.Sine);
+        tween.TweenProperty(control, "scale", Vector2.One * 1.07f, 0.7);
+        tween.TweenProperty(control, "scale", Vector2.One, 0.7);
+    }
+}

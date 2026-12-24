@@ -42,24 +42,6 @@ public class RunTests
     }
 
     [Fact]
-    public void The_chosen_card_is_in_every_following_combat()
-    {
-        var data = Load();
-        var run = new Run(data, seed: 1);
-        var size = run.NextCombat().DrawPile.Count;
-        var chosen = run.DrawRewards()[0];
-        var copies = run.Deck.Count(c => c == chosen);
-        run.AddCard(chosen);
-
-        foreach (var combat in new[] { run.NextCombat(), run.NextCombat() })
-        {
-            Assert.Equal(size + 1, combat.DrawPile.Count);
-            Assert.Equal(copies + 1, combat.DrawPile.Count(c => c.Data == chosen));
-        }
-        Assert.Equal(size, new Run(data, seed: 1).Deck.Count); // Une nouvelle partie repart du deck de base.
-    }
-
-    [Fact]
     public void Rarer_cards_come_out_less_often()
     {
         var run = new Run(Load(1), seed: 1);

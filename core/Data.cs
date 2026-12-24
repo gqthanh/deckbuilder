@@ -25,7 +25,7 @@ public sealed record CardData
     
     /// <summary>
     /// Récompense disponible dans la pool indiqué :
-    /// None => indisponible
+    /// None => indisponible (notamment les cartes de départs)
     /// Common => disponible tout le temps
     /// Warrior => disponible pour le guerrier
     /// Mage => disponible pour le mage
@@ -85,14 +85,34 @@ public sealed record HeroData
     };
 }
 
+public enum RoomType { Combat, Rest, Boss }
+
+/// <summary>Une salle de la carte.</summary>
+public sealed record RoomData
+{
+    public required RoomType Type { get; init; }
+
+    /// <summary>Identifiants des ennemis. Vide pour un repos.</summary>
+    public IReadOnlyList<string> Enemies { get; init; } = [];
+
+    /// <summary>Les salles accessibles ensuite : leur position dans l'étage suivant, à partir de 0.</summary>
+    public IReadOnlyList<int> Next { get; init; } = [];
+}
+
 /// <summary>Le contenu de setup.json : qui se bat contre qui, avec quel deck.</summary>
 public sealed record CombatSetup
 {
     public required HeroData Hero { get; init; }
     /// <summary>Identifiant de carte et nombre d'exemplaires.</summary>
     public required IReadOnlyDictionary<string, int> Deck { get; init; }
-    public required IReadOnlyList<string> Enemies { get; init; }
 
     /// <summary>Nombre de cartes proposées après une victoire.</summary>
     public int RewardCards { get; init; } = 3;
+    
+    /// <summary>PV rendus par un repos, en pourcentage des PV maximum.</summary>
+    public int RestHealPercent { get; init; } = 30;
+
+    /// <summary>Le donjon : une liste d'étages, chacun étant une liste de salles.</summary>
+    public required IReadOnlyList<IReadOnlyList<RoomData>> Map { get; init; }
 }
+
