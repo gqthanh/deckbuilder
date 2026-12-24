@@ -21,9 +21,13 @@ public partial class HeroView : CreatureView
     /// <summary>Durée de l'élan, en secondes. Plus long, le coup paraît plus lourd.</summary>
     [Export] public float WindUpTime { get; set; } = 0.12f;
 
+    /// <summary>Durée du bond vers l'avant, juste après l'élan.</summary>
+    private const float LungeTime = 0.06f;
+
     private CanvasItem? _windUpPose;
     private CanvasItem _attackPose = null!;
     private Node2D _effectOrigin = null!;
+    private HandOrbs? _handOrbs;
     private Tween? _attackTween;
 
     public override void _Ready()
@@ -32,6 +36,7 @@ public partial class HeroView : CreatureView
         _windUpPose = GetNodeOrNull<CanvasItem>("%WindUpPose"); // Facultative : la magicienne n'en a pas.
         _attackPose = GetNode<CanvasItem>("%AttackPose");
         _effectOrigin = GetNode<Node2D>("%EffectOrigin");
+        _handOrbs = GetNodeOrNull<HandOrbs>("%HandOrbs"); // Facultatif : le guerrier n'en a pas.
     }
 
     /// <summary>Joue l'attaque et rend la main à l'impact. Le retour au repos continue tout seul.</summary>
@@ -39,6 +44,8 @@ public partial class HeroView : CreatureView
     {
         // 1. Élan : un léger recul, l'arme levée si le héros a une pose pour ça.
         ShowPose(_windUpPose);
+        // Une carte sans élément lance l'effet par défaut : pour la magicienne, la glace.
+        _handOrbs?.Cast(elements == Elements.None ? Elements.Ice : elements, _effectOrigin.GlobalPosition, WindUpTime + LungeTime);
         var tween = RestartTween();
         tween.TweenProperty(Portrait, "position", PortraitHome + new Vector2(-14, 0), WindUpTime)
             .SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
@@ -46,8 +53,9 @@ public partial class HeroView : CreatureView
 
         // 2. Coup : la pose change d'un seul coup, et le corps part vers l'avant.
         ShowPose(_attackPose);
+        _handOrbs?.Wait();
         tween = RestartTween();
-        tween.TweenProperty(Portrait, "position", PortraitHome + new Vector2(30, 0), 0.06)
+        tween.TweenProperty(Portrait, "position", PortraitHome + new Vector2(30, 0), LungeTime)
             .SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
         await ToSignal(tween, Tween.SignalName.Finished);
 
@@ -57,7 +65,11 @@ public partial class HeroView : CreatureView
         // 4. Retour au repos, sans await : les dégâts s'affichent pendant ce temps.
         tween = RestartTween();
         tween.TweenInterval(0.22);
-        tween.TweenCallback(Callable.From(() => ShowPose(null)));
+        tween.TweenCallback(Callable.From(() =>
+        {
+            ShowPose(null);
+            _handOrbs?.Gather();
+        }));
         tween.TweenProperty(Portrait, "position", PortraitHome, 0.18)
             .SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
     }

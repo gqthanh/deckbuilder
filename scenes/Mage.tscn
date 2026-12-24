@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://effects/IceShard.tscn" id="ice"]
 [ext_resource type="Texture2D" uid="uid://cwtio5bo64tmv" path="res://assets/heroes/mage.png" id="mage"]
 [ext_resource type="Texture2D" uid="uid://dotyxgiauspa3" path="res://assets/heroes/mage_mask.png" id="mask"]
+[ext_resource type="PackedScene" path="res://effects/HandOrbs.tscn" id="orbs"]
 [ext_resource type="Shader" uid="uid://d3o5vq2wfya0m" path="res://decor/warrior.gdshader" id="shader"]
 
 [sub_resource type="ShaderMaterial" id="mage_material"]
@@ -26,7 +27,7 @@ script = ExtResource("hero_view")
 AttackEffect = ExtResource("ice")
 FireEffect = ExtResource("fire")
 CastsSkills = true
-WindUpTime = 0.12
+WindUpTime = 0.2
 Painted = true
 
 [node name="Shadow" parent="." index="1" unique_id=2139934775]
@@ -58,3 +59,8 @@ expand_mode = 1
 [node name="EffectOrigin" type="Marker2D" parent="Portrait/AttackPose" index="0" unique_id=1081394302]
 unique_name_in_owner = true
 position = Vector2(298.7, 44.8)
+
+[node name="HandOrbs" parent="Portrait" index="1" instance=ExtResource("orbs")]
+unique_name_in_owner = true
+position = Vector2(190, 34)
+WaitingPoint = Vector2(-118, 56)

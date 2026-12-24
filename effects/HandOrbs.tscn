@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://effects/HandOrbs.cs" id="script"]
+[ext_resource type="Shader" path="res://effects/fire_orb.gdshader" id="fire_shader"]
+[ext_resource type="Shader" path="res://effects/ice_orb.gdshader" id="ice_shader"]
+[ext_resource type="Texture2D" path="res://assets/decor/glow.png" id="glow"]
+
+[sub_resource type="ShaderMaterial" id="fire"]
+shader = ExtResource("fire_shader")
+
+[sub_resource type="ShaderMaterial" id="ice"]
+shader = ExtResource("ice_shader")
+
+[sub_resource type="CanvasItemMaterial" id="add"]
+blend_mode = 1
+
+[node name="HandOrbs" type="Node2D"]
+script = ExtResource("script")
+
+[node name="Ice" type="Node2D" parent="."]
+
+[node name="Glow" type="Sprite2D" parent="Ice"]
+modulate = Color(0.2, 0.7, 1, 0.5)
+material = SubResource("add")
+scale = Vector2(0.42, 0.42)
+texture = ExtResource("glow")
+
+[node name="Ball" type="ColorRect" parent="Ice"]
+material = SubResource("ice")
+offset_left = -13.0
+offset_top = -13.0
+offset_right = 13.0
+offset_bottom = 13.0
+mouse_filter = 2
+
+[node name="Fire" type="Node2D" parent="."]
+
+[node name="Glow" type="Sprite2D" parent="Fire"]
+modulate = Color(1, 0.4, 0.1, 0.5)
+material = SubResource("add")
+scale = Vector2(0.42, 0.42)
+texture = ExtResource("glow")
+
+[node name="Ball" type="ColorRect" parent="Fire"]
+material = SubResource("fire")
+offset_left = -24.0
+offset_top = -31.0
+offset_right = 24.0
+offset_bottom = 17.0
+mouse_filter = 2
