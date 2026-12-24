@@ -11,7 +11,7 @@ public static class HeroViews
 
     private static string SceneOf(HeroClass heroClass) => heroClass switch
     {
-        HeroClass.Warrior => "res://scenes/Hero.tscn",
+        HeroClass.Warrior => "res://scenes/Warrior.tscn",
         HeroClass.Mage => "res://scenes/Mage.tscn",
         _ => throw new InvalidOperationException($"La classe {heroClass} n'a pas de scène."),
     };

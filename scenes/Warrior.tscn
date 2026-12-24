@@ -6,6 +6,7 @@
 [ext_resource type="Shader" path="res://decor/warrior.gdshader" id="shader"]
 [ext_resource type="Script" path="res://scripts/HeroView.cs" id="hero_view"]
 [ext_resource type="Texture2D" path="res://assets/heroes/warrior_attack.png" id="attack"]
+[ext_resource type="Texture2D" path="res://assets/heroes/warrior_windup.png" id="windup"]
 [ext_resource type="PackedScene" path="res://effects/Slash.tscn" id="slash"]
 
 [sub_resource type="ShaderMaterial" id="warrior_material"]
@@ -15,6 +16,7 @@ shader_parameter/mask = ExtResource("mask")
 [node name="Hero" instance=ExtResource("creature")]
 script = ExtResource("hero_view")
 AttackEffect = ExtResource("slash")
+WindUpTime = 0.26
 Painted = true
 
 [node name="Shadow" parent="." index="1"]
@@ -32,18 +34,30 @@ offset_bottom = 212.0
 pivot_offset = Vector2(124, 260)
 texture = ExtResource("warrior")
 
+[node name="WindUpPose" type="TextureRect" parent="Portrait"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = -4.9
+offset_top = -24.6
+offset_right = 291.0
+offset_bottom = 271.4
+mouse_filter = 2
+texture = ExtResource("windup")
+expand_mode = 1
+
 [node name="AttackPose" type="TextureRect" parent="Portrait"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 0
-offset_left = 10.0
-offset_top = 35.9
-offset_right = 358.672
-offset_bottom = 268.348
+offset_left = 10.7
+offset_top = 0.4
+offset_right = 282.8
+offset_bottom = 272.5
 mouse_filter = 2
 texture = ExtResource("attack")
 expand_mode = 1
 
 [node name="EffectOrigin" type="Marker2D" parent="Portrait/AttackPose"]
 unique_name_in_owner = true
-position = Vector2(300.0, 97.0)
+position = Vector2(225.7, 191.0)

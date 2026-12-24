@@ -1,5 +1,4 @@
 shader_type canvas_item;
-render_mode blend_add;
 // Un croissant de lumière qui balaie le rectangle de gauche à droite, puis s'efface.
 uniform float progress : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 edge_color : source_color = vec3(1.0, 0.42, 0.12);
@@ -18,7 +17,8 @@ void fragment() {
 	float tail = mix(-1.8, 1.0, smoothstep(0.3, 1.0, progress));
 	float visible_part = smoothstep(head, head - 0.25, p.x) * smoothstep(tail, tail + 0.8, p.x);
 
-	float glow = smoothstep(1.0, 0.0, d);
-	float core = smoothstep(0.4, 0.0, d);
-	COLOR = vec4(mix(edge_color, vec3(1.0, 0.85, 0.6), core), (glow * 0.9 + core * 0.5) * visible_part);
+	// Mélange normal, pas additif : sur un ennemi clair, une lumière ajoutée ne se verrait pas.
+	float glow = smoothstep(1.0, 0.35, d);
+	float core = smoothstep(0.5, 0.2, d);
+	COLOR = vec4(mix(edge_color, vec3(1.0, 0.95, 0.8), core), glow * visible_part);
 }

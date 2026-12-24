@@ -2,28 +2,25 @@ using Godot;
 
 namespace Deckbuilder;
 
-/// <summary>Une traînée devant l'épée, puis une entaille sur la cible.</summary>
+/// <summary>Un coup d'épée qui traverse la cible, avec des étincelles.</summary>
 public partial class Slash : AttackEffect
 {
+    /// <summary>Durée du trait, de son apparition à sa disparition, en secondes.</summary>
+    [Export] public float SweepTime { get; set; } = 0.3f;
+
     public override async Task Play(Vector2 from, Vector2 to)
     {
-        GlobalPosition = to;
-        var trail = GetNode<Node2D>("Trail");
-        trail.GlobalPosition = from;
+        GlobalPosition = to; // Tout se passe sur la cible : le point de départ ne sert pas ici.
 
-        Sweep(trail.GetNode<ColorRect>("Arc"), 0.26);
-        await ToSignal(GetTree().CreateTimer(0.1), SceneTreeTimer.SignalName.Timeout);
+        // Le matériau est « local to scene » : chaque coup a le sien, et sa propre progression.
+        var cut = GetNode<ColorRect>("Cut");
+        CreateTween().TweenProperty(cut.Material, "shader_parameter/progress", 1f, SweepTime);
+
+        // L'impact tombe quand la lame arrive au milieu de la cible.
+        await ToSignal(GetTree().CreateTimer(SweepTime * 0.3), SceneTreeTimer.SignalName.Timeout);
 
         var sparks = GetNode<CpuParticles2D>("Sparks");
         sparks.Emitting = true;
         sparks.Finished += QueueFree;
-        Sweep(GetNode<ColorRect>("Cut"), 0.24);
-    }
-
-    private void Sweep(ColorRect arc, double duration)
-    {
-        arc.Show();
-        // Le matériau est « local to scene » : chaque entaille a le sien, et sa propre progression.
-        CreateTween().TweenProperty(arc.Material, "shader_parameter/progress", 1f, duration);
     }
 }

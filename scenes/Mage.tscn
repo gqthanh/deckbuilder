@@ -41,14 +41,14 @@ texture = ExtResource("mage")
 unique_name_in_owner = true
 visible = false
 layout_mode = 0
-offset_left = 3.6
-offset_top = 61.8
-offset_right = 322.1664
-offset_bottom = 274.1776
+offset_left = 1.9
+offset_top = 60.8
+offset_right = 320.5
+offset_bottom = 273.2
 mouse_filter = 2
 texture = ExtResource("attack")
 expand_mode = 1
 
 [node name="EffectOrigin" type="Marker2D" parent="Portrait/AttackPose"]
 unique_name_in_owner = true
-position = Vector2(311.0, 37.0)
+position = Vector2(298.7, 44.8)

@@ -4,17 +4,11 @@
 [ext_resource type="Shader" path="res://effects/slash.gdshader" id="shader"]
 [ext_resource type="Texture2D" path="res://assets/decor/glow.png" id="glow"]
 
-[sub_resource type="ShaderMaterial" id="trail"]
-resource_local_to_scene = true
-shader = ExtResource("shader")
-shader_parameter/progress = 0.0
-shader_parameter/curve = 0.9
-
 [sub_resource type="ShaderMaterial" id="cut"]
 resource_local_to_scene = true
 shader = ExtResource("shader")
 shader_parameter/progress = 0.0
-shader_parameter/curve = 0.35
+shader_parameter/curve = 0.8
 
 [sub_resource type="CanvasItemMaterial" id="add"]
 blend_mode = 1
@@ -31,28 +25,14 @@ colors = PackedColorArray(1, 0.95, 0.75, 1, 1, 0.5, 0.15, 1, 0.6, 0.08, 0.02, 0)
 z_index = 5
 script = ExtResource("script")
 
-[node name="Trail" type="Node2D" parent="."]
-
-[node name="Arc" type="ColorRect" parent="Trail"]
-visible = false
-material = SubResource("trail")
-offset_left = -115.0
-offset_top = -65.0
-offset_right = 115.0
-offset_bottom = 65.0
-rotation = 1.15
-pivot_offset = Vector2(115.0, 65.0)
-mouse_filter = 2
-
 [node name="Cut" type="ColorRect" parent="."]
-visible = false
 material = SubResource("cut")
-offset_left = -120.0
-offset_top = -35.0
-offset_right = 120.0
-offset_bottom = 35.0
+offset_left = -150.0
+offset_top = -48.0
+offset_right = 150.0
+offset_bottom = 102.0
 rotation = 0.7
-pivot_offset = Vector2(120.0, 35.0)
+pivot_offset = Vector2(150, 48)
 mouse_filter = 2
 
 [node name="Sparks" type="CPUParticles2D" parent="."]
