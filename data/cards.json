@@ -1,0 +1,45 @@
+[
+  { "id": "strike", "name": "Frappe", "cost": 1, "type": "attack", "icon": "broadsword",
+    "effects": [ { "type": "damage", "amount": 6 } ] },
+
+  { "id": "guard", "name": "Parade", "cost": 1, "type": "skill", "icon": "shield",
+    "effects": [ { "type": "block", "amount": 5 } ] },
+
+  { "id": "smash", "name": "Coup de masse", "cost": 2, "type": "attack", "icon": "heavy-fall",
+    "effects": [ { "type": "damage", "amount": 8 },
+                 { "type": "status", "status": "vulnerable", "amount": 2 } ] },
+
+  { "id": "twin_blades", "name": "Lames jumelles", "cost": 1, "type": "attack", "icon": "crossed-swords",
+    "effects": [ { "type": "damage", "amount": 4, "times": 2 } ] },
+
+  { "id": "ignite", "name": "Embraser", "cost": 1, "type": "skill", "icon": "small-fire",
+    "effects": [ { "type": "status", "status": "burn", "amount": 5 } ] },
+
+  { "id": "fire_breath", "name": "Souffle ardent", "cost": 1, "type": "attack", "icon": "fire-breath",
+    "effects": [ { "type": "damage", "amount": 4, "scope": "allOpponents" },
+                 { "type": "status", "status": "burn", "amount": 2, "scope": "allOpponents" } ] },
+
+  { "id": "rampart", "name": "Rempart", "cost": 2, "type": "skill", "icon": "stone-wall",
+    "effects": [ { "type": "block", "amount": 12 } ] },
+
+  { "id": "second_wind", "name": "Second souffle", "cost": 1, "type": "skill", "icon": "lungs",
+    "effects": [ { "type": "block", "amount": 3 },
+                 { "type": "draw", "amount": 2 } ] },
+
+  { "id": "intimidate", "name": "Intimidation", "cost": 0, "type": "skill", "icon": "shouting", "exhaust": true,
+    "effects": [ { "type": "status", "status": "weak", "amount": 2, "scope": "allOpponents" } ] },
+
+  { "id": "stoke", "name": "Attiser", "cost": 1, "type": "power", "icon": "campfire", "rarity": "rare",
+    "effects": [ { "type": "status", "status": "strength", "amount": 2, "scope": "self" } ] },
+
+  { "id": "fire_shield", "name": "Mur de braise", "cost": 2, "type": "skill", "icon": "fire-shield", "rarity": "epic",
+    "effects": [ { "type": "status", "status": "burn", "amount": 3, "scope": "allOpponents" },
+                 { "type": "block", "amount": 8 } ] },
+  
+  { "id": "electric", "name":  "Étincelle", "cost":  0, "type": "skill", "icon":  "electric", "exhaust": true, "rarity": "rare",
+    "effects": [ { "type": "energy", "amount": 1 },
+                 { "type":  "draw", "amount":  1 } ] },
+  
+  { "id": "brambles", "name": "Ronces", "cost": 1, "type": "power", "icon": "thorny-vine", "rarity": "legendary",
+    "effects": [ { "type": "status", "status": "thorn", "amount": 3, "scope": "self" } ] }
+]

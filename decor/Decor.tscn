@@ -1,0 +1,141 @@
+[gd_scene format=3 uid="uid://ixv7y2ues0k6"]
+
+[ext_resource type="Texture2D" uid="uid://dcp4foq602x1a" path="res://assets/decor/background.png" id="background"]
+[ext_resource type="Shader" uid="uid://cenr5qs87u177" path="res://decor/fog.gdshader" id="fog"]
+[ext_resource type="Shader" uid="uid://b8hxx7tg8yo3g" path="res://decor/portal.gdshader" id="portal"]
+[ext_resource type="Shader" uid="uid://unhhjv5jou8x" path="res://decor/ripples.gdshader" id="ripples"]
+[ext_resource type="Shader" uid="uid://dlluk4yhfwm1t" path="res://decor/runes.gdshader" id="runes"]
+[ext_resource type="Texture2D" uid="uid://dw8yscds1fx0h" path="res://assets/decor/runes.png" id="runes_texture"]
+[ext_resource type="Script" uid="uid://b8ukjfy83kpt0" path="res://decor/Spider.cs" id="spider"]
+[ext_resource type="PackedScene" path="res://decor/Torch.tscn" id="torch"]
+[ext_resource type="Shader" uid="uid://rujj866tw6av" path="res://decor/water.gdshader" id="water"]
+
+[sub_resource type="ShaderMaterial" id="portal_material"]
+shader = ExtResource("portal")
+shader_parameter/tint = Color(0.15, 0.75, 0.85, 1)
+shader_parameter/strength = 0.55
+
+[sub_resource type="ShaderMaterial" id="runes_material"]
+shader = ExtResource("runes")
+shader_parameter/tint = Color(0.35, 0.95, 1, 1)
+
+[sub_resource type="ShaderMaterial" id="water_material"]
+shader = ExtResource("water")
+shader_parameter/tint = Color(0.45, 0.72, 0.85, 1)
+shader_parameter/strength = 0.55
+shader_parameter/speed = 0.5
+shader_parameter/columns = 14.0
+
+[sub_resource type="ShaderMaterial" id="ripples_material"]
+shader = ExtResource("ripples")
+shader_parameter/tint = Color(0.5, 0.75, 0.85, 1)
+shader_parameter/strength = 0.4
+
+[sub_resource type="ShaderMaterial" id="fog_material"]
+shader = ExtResource("fog")
+shader_parameter/tint = Color(0.42, 0.52, 0.6, 1)
+shader_parameter/density = 0.35
+
+[sub_resource type="Gradient" id="shade"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.02, 0.025, 0.04, 0, 0.02, 0.025, 0.04, 0.35, 0.02, 0.025, 0.04, 0.88)
+
+[sub_resource type="GradientTexture2D" id="shade_texture"]
+gradient = SubResource("shade")
+fill_to = Vector2(0, 1)
+
+[node name="Decor" type="Control" unique_id=724256694]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Background" type="TextureRect" parent="." unique_id=103838137]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("background")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Portal" type="ColorRect" parent="." unique_id=828710742]
+material = SubResource("portal_material")
+layout_mode = 0
+offset_left = 349.0
+offset_top = 146.0
+offset_right = 503.0
+offset_bottom = 394.0
+mouse_filter = 2
+
+[node name="Runes" type="TextureRect" parent="." unique_id=450373734]
+material = SubResource("runes_material")
+layout_mode = 0
+offset_left = 297.3
+offset_top = 96.3
+offset_right = 557.3
+offset_bottom = 230.3
+mouse_filter = 2
+texture = ExtResource("runes_texture")
+expand_mode = 1
+
+[node name="Water" type="ColorRect" parent="." unique_id=330692542]
+material = SubResource("water_material")
+layout_mode = 0
+offset_left = 34.0
+offset_top = 5.0
+offset_right = 104.0
+offset_bottom = 413.0
+mouse_filter = 2
+
+[node name="Ripples" type="ColorRect" parent="." unique_id=1467911385]
+material = SubResource("ripples_material")
+layout_mode = 0
+offset_left = -6.0
+offset_top = 390.0
+offset_right = 144.0
+offset_bottom = 430.0
+mouse_filter = 2
+
+[node name="Spider" type="Node2D" parent="." unique_id=2038774382]
+position = Vector2(953, 261)
+scale = Vector2(0.5, 0.5)
+script = ExtResource("spider")
+Path = PackedVector2Array(910, 128, 730, 130, 1010, 130, 1150, 200, 905, 250, 1160, 240, 690, 290)
+Speed = 20.0
+
+[node name="TorchLeft" parent="." unique_id=1082275805 instance=ExtResource("torch")]
+position = Vector2(150, 130)
+
+[node name="TorchRight" parent="." unique_id=1733292582 instance=ExtResource("torch")]
+position = Vector2(800, 130)
+
+[node name="TorchFar" parent="." unique_id=412226447 instance=ExtResource("torch")]
+position = Vector2(1123, 130)
+
+[node name="Fog" type="ColorRect" parent="." unique_id=1056173851]
+material = SubResource("fog_material")
+layout_mode = 0
+offset_top = 230.0
+offset_right = 1280.0
+offset_bottom = 560.0
+mouse_filter = 2
+
+[node name="Shade" type="TextureRect" parent="." unique_id=1990974489]
+layout_mode = 0
+offset_top = 400.0
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+texture = SubResource("shade_texture")
+expand_mode = 1
+
+[node name="Node2D" type="Node2D" parent="." unique_id=521700868]
+position = Vector2(849, 128)
+scale = Vector2(0.5, 0.5)

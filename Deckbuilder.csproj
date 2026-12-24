@@ -1,0 +1,14 @@
+<Project Sdk="Godot.NET.Sdk/4.8.0">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <RootNamespace>Deckbuilder</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- core/ et tests/ sont des projets à part : ne pas les compiler deux fois. -->
+    <Compile Remove="core/**;tests/**" />
+    <ProjectReference Include="core/Deckbuilder.Core.csproj" />
+  </ItemGroup>
+</Project>

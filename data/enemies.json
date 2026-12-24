@@ -1,0 +1,113 @@
+[
+  {
+    "id": "ash_wolf",
+    "name": "Loup de cendre",
+    "maxHp": 38,
+    "icon": "wolf-head",
+    "moves": [
+      {
+        "name": "Morsure",
+        "effects": [
+          {
+            "type": "damage",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Lacération",
+        "effects": [
+          {
+            "type": "damage",
+            "amount": 4,
+            "times": 3
+          }
+        ]
+      },
+      {
+        "name": "Hurlement",
+        "effects": [
+          {
+            "type": "status",
+            "status": "strength",
+            "amount": 2,
+            "scope": "self"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "soot_golem",
+    "name": "Golem de suie",
+    "maxHp": 62,
+    "icon": "rock-golem",
+    "moves": [
+      {
+        "name": "Nuage de suie",
+        "effects": [
+          {
+            "type": "status",
+            "status": "weak",
+            "amount": 1
+          },
+          {
+            "type": "block",
+            "amount": 6
+          }
+        ]
+      },
+      {
+        "name": "Écrasement",
+        "effects": [
+          {
+            "type": "damage",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "Fissure",
+        "effects": [
+          {
+            "type": "damage",
+            "amount": 9
+          },
+          {
+            "type": "status",
+            "status": "vulnerable",
+            "amount": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "fire_bat",
+    "name": "Chauve-souris de braise",
+    "maxHp": 20,
+    "icon": "bat",
+    "moves": [
+      {
+        "name": "Attaque",
+        "effects": [
+          {
+            "type": "damage",
+            "amount": 3,
+            "times": 2
+          }
+        ]
+      },
+      {
+        "name": "Brûlure",
+        "effects": [
+          {
+            "type": "status",
+            "status": "burn",
+            "amount": 2
+          }
+        ]
+      }
+    ]
+  }
+]

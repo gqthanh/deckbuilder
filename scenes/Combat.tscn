@@ -1,0 +1,311 @@
+[gd_scene format=3 uid="uid://deyd7g5iwu0l"]
+
+[ext_resource type="Texture2D" uid="uid://ciaj8g1uylhu7" path="res://assets/icons/card-burn.svg" id="8_t74xm"]
+[ext_resource type="Script" uid="uid://0srpaxnpmhiq" path="res://scripts/TargetArrow.cs" id="arrow"]
+[ext_resource type="PackedScene" path="res://scenes/Card.tscn" id="card"]
+[ext_resource type="PackedScene" uid="uid://cqxfp4guwa1kk" path="res://scenes/Creature.tscn" id="creature"]
+[ext_resource type="PackedScene" uid="uid://ixv7y2ues0k6" path="res://decor/Decor.tscn" id="decor"]
+[ext_resource type="Texture2D" uid="uid://dcqrqec6psqso" path="res://assets/icons/card-discard.svg" id="discard"]
+[ext_resource type="Texture2D" uid="uid://bn3qsvn2qvrxt" path="res://assets/icons/card-draw.svg" id="draw"]
+[ext_resource type="Script" uid="uid://dx5ugg30uwkjs" path="res://scripts/HandView.cs" id="hand"]
+[ext_resource type="Shader" uid="uid://tgf87ooc5p73" path="res://decor/orb.gdshader" id="orb"]
+[ext_resource type="Script" uid="uid://l2xdgndwkgqo" path="res://scripts/CombatScreen.cs" id="screen"]
+[ext_resource type="Theme" uid="uid://cv581qu0fura0" path="res://scenes/theme.tres" id="theme"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_x8jxt"]
+content_margin_top = 6.0
+content_margin_bottom = 2.0
+bg_color = Color(0, 0, 0, 0.49019608)
+
+[sub_resource type="StyleBoxFlat" id="orb_ring"]
+bg_color = Color(0.13, 0.14, 0.16, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.42, 0.45, 0.49, 1)
+corner_radius_top_left = 46
+corner_radius_top_right = 46
+corner_radius_bottom_right = 46
+corner_radius_bottom_left = 46
+corner_detail = 16
+shadow_color = Color(0.15, 0.45, 0.95, 0.35)
+shadow_size = 14
+
+[sub_resource type="ShaderMaterial" id="orb_material"]
+shader = ExtResource("orb")
+shader_parameter/deep = Color(0.02, 0.07, 0.22, 1)
+shader_parameter/bright = Color(0.18, 0.52, 0.95, 1)
+
+[node name="Combat" type="Control" unique_id=2075065373]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("theme")
+script = ExtResource("screen")
+CreatureScene = ExtResource("creature")
+
+[node name="Decor" parent="." unique_id=136014460 instance=ExtResource("decor")]
+layout_mode = 1
+
+[node name="TurnLabel" type="Label" parent="." unique_id=1206810822]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 540.0
+offset_top = 18.0
+offset_right = 740.0
+offset_bottom = 50.0
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 22
+text = "Tour 1"
+horizontal_alignment = 1
+
+[node name="Hero" parent="." unique_id=300635941 instance=ExtResource("creature")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 130.0
+offset_top = 205.0
+offset_right = 350.0
+offset_bottom = 535.0
+
+[node name="Enemies" type="HBoxContainer" parent="." unique_id=714093480]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 560.0
+offset_top = 205.0
+offset_right = 1250.0
+offset_bottom = 535.0
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Message" type="Label" parent="." unique_id=797222763]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0)
+layout_mode = 0
+offset_left = 340.0
+offset_top = 58.0
+offset_right = 940.0
+offset_bottom = 90.0
+theme_override_colors/font_color = Color(1, 0.86, 0.66, 1)
+theme_override_colors/font_outline_color = Color(0.03, 0.03, 0.05, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_x8jxt")
+horizontal_alignment = 1
+
+[node name="Energy" type="Panel" parent="." unique_id=1905637585]
+layout_mode = 0
+offset_left = 30.0
+offset_top = 494.0
+offset_right = 122.0
+offset_bottom = 586.0
+tooltip_text = "Mana : se recharge à chaque tour."
+theme_override_styles/panel = SubResource("orb_ring")
+
+[node name="Orb" type="ColorRect" parent="Energy" unique_id=294708313]
+material = SubResource("orb_material")
+layout_mode = 0
+offset_left = 5.0
+offset_top = 5.0
+offset_right = 87.0
+offset_bottom = 87.0
+mouse_filter = 2
+
+[node name="EnergyText" type="Label" parent="Energy" unique_id=2059323360]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"NumberLabel"
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.05, 0.14, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 30
+text = "3/3"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DrawPile" type="TextureRect" parent="." unique_id=1190273079]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 32.0
+offset_top = 640.0
+offset_right = 88.0
+offset_bottom = 696.0
+tooltip_text = "Pioche"
+mouse_filter = 0
+texture = ExtResource("draw")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DrawCount" type="Label" parent="." unique_id=1972347958]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 94.0
+offset_top = 660.0
+offset_right = 134.0
+offset_bottom = 688.0
+theme_type_variation = &"NumberLabel"
+theme_override_font_sizes/font_size = 22
+text = "0"
+
+[node name="DiscardPile" type="TextureRect" parent="." unique_id=1638792224]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1192.0
+offset_top = 640.0
+offset_right = 1248.0
+offset_bottom = 696.0
+tooltip_text = "Défausse"
+mouse_filter = 0
+texture = ExtResource("discard")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DiscardCount" type="Label" parent="." unique_id=1238438522]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1146.0
+offset_top = 660.0
+offset_right = 1186.0
+offset_bottom = 688.0
+theme_type_variation = &"NumberLabel"
+theme_override_font_sizes/font_size = 22
+text = "0"
+horizontal_alignment = 2
+
+[node name="ExhaustPile" type="TextureRect" parent="." unique_id=1025716343]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1192.0
+offset_top = 572.0
+offset_right = 1248.0
+offset_bottom = 628.0
+tooltip_text = "Exil"
+mouse_filter = 0
+texture = ExtResource("8_t74xm")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ExhaustCount" type="Label" parent="." unique_id=739950115]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1146.0
+offset_top = 600.0
+offset_right = 1186.0
+offset_bottom = 628.0
+theme_type_variation = &"NumberLabel"
+theme_override_font_sizes/font_size = 22
+text = "0"
+horizontal_alignment = 2
+
+[node name="EndTurnButton" type="Button" parent="." unique_id=1445453463]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1076.0
+offset_top = 504.0
+offset_right = 1256.0
+offset_bottom = 564.0
+tooltip_text = "Raccourci : E"
+focus_mode = 0
+text = "Fin du tour"
+
+[node name="Hand" type="Control" parent="." unique_id=1605485062]
+unique_name_in_owner = true
+anchors_preset = 0
+offset_left = 210.0
+offset_top = 484.0
+offset_right = 1070.0
+offset_bottom = 704.0
+mouse_filter = 2
+script = ExtResource("hand")
+CardScene = ExtResource("card")
+
+[node name="TargetArrow" type="Control" parent="." unique_id=843583434]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("arrow")
+
+[node name="PileList" type="PanelContainer" parent="." unique_id=27741058]
+unique_name_in_owner = true
+visible = false
+z_index = 20
+layout_mode = 0
+offset_left = 270.0
+offset_top = 90.0
+offset_right = 970.0
+offset_bottom = 590.0
+offset_transform_enabled = true
+
+[node name="Scroll" type="ScrollContainer" parent="PileList" unique_id=233883274]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Margin" type="MarginContainer" parent="PileList/Scroll" unique_id=1897981576]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 70
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="PileGrid" type="GridContainer" parent="PileList/Scroll/Margin" unique_id=1427503354]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 24
+columns = 4
+
+[node name="Overlay" type="ColorRect" parent="." unique_id=586642689]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.035, 0.05, 0.86)
+
+[node name="Box" type="VBoxContainer" parent="Overlay" unique_id=712622424]
+layout_mode = 0
+offset_left = 290.0
+offset_top = 220.0
+offset_right = 990.0
+offset_bottom = 500.0
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="OverlayTitle" type="Label" parent="Overlay/Box" unique_id=1929175855]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Victoire"
+horizontal_alignment = 1
+
+[node name="OverlayText" type="Label" parent="Overlay/Box" unique_id=82856822]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="RestartButton" type="Button" parent="Overlay/Box" unique_id=1446130490]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Rejouer"

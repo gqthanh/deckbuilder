@@ -1,0 +1,29 @@
+{
+  "hero": {
+    "name": "Gardien de braise",
+    "maxHp": 70,
+    "energy": 3,
+    "cardsPerTurn": 5,
+    "icon": "hooded-figure"
+  },
+  "deck": {
+    "strike": 4,
+    "guard": 4,
+    "smash": 1,
+    "twin_blades": 1,
+    "ignite": 1,
+    "fire_breath": 1,
+    "rampart": 1,
+    "second_wind": 1,
+    "intimidate": 1,
+    "stoke": 1,
+    "fire_shield": 1,
+    "electric": 3,
+    "brambles": 3
+  },
+  "enemies": [
+    "ash_wolf",
+    "soot_golem",
+		"fire_bat"
+  ]
+}

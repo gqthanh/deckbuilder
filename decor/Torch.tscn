@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://decor/Torch.cs" id="script"]
+[ext_resource type="Shader" path="res://decor/flame.gdshader" id="flame"]
+[ext_resource type="Texture2D" path="res://assets/decor/glow.png" id="glow"]
+[ext_resource type="Texture2D" path="res://assets/decor/torch.png" id="torch"]
+
+[sub_resource type="CanvasItemMaterial" id="add"]
+blend_mode = 1
+
+[sub_resource type="ShaderMaterial" id="flame_material"]
+shader = ExtResource("flame")
+
+[sub_resource type="Gradient" id="spark_colors"]
+colors = PackedColorArray(1, 0.8, 0.4, 1, 1, 0.3, 0.05, 0)
+
+[node name="Torch" type="Node2D"]
+script = ExtResource("script")
+
+[node name="Glow" type="Sprite2D" parent="."]
+modulate = Color(1, 0.5, 0.18, 0.42)
+material = SubResource("add")
+position = Vector2(0, -30)
+scale = Vector2(2.2, 2.2)
+texture = ExtResource("glow")
+
+[node name="Holder" type="Sprite2D" parent="."]
+position = Vector2(0, 38)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("torch")
+
+[node name="Flame" type="ColorRect" parent="."]
+material = SubResource("flame_material")
+offset_left = -35.0
+offset_top = -103.0
+offset_right = 35.0
+offset_bottom = 7.0
+mouse_filter = 2
+
+[node name="Sparks" type="CPUParticles2D" parent="."]
+material = SubResource("add")
+position = Vector2(0, -20)
+amount = 9
+lifetime = 1.5
+preprocess = 2.0
+randomness = 0.8
+emission_shape = 1
+emission_sphere_radius = 9.0
+direction = Vector2(0, -1)
+spread = 22.0
+gravity = Vector2(0, -26)
+initial_velocity_min = 18.0
+initial_velocity_max = 62.0
+scale_amount_min = 1.0
+scale_amount_max = 2.4
+color_ramp = SubResource("spark_colors")

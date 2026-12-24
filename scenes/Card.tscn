@@ -1,0 +1,145 @@
+[gd_scene format=3 uid="uid://bxqkb2ihckxlf"]
+
+[ext_resource type="Texture2D" uid="uid://c3ncyut8iuws1" path="res://assets/icons/broadsword.svg" id="icon"]
+[ext_resource type="Script" uid="uid://c3xpmmenv5u8y" path="res://scripts/CardView.cs" id="script"]
+
+[sub_resource type="StyleBoxFlat" id="frame"]
+resource_local_to_scene = true
+bg_color = Color(0.115, 0.125, 0.15, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.78, 0.33, 0.24, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(0, 0, 0, 0.45)
+shadow_size = 6
+
+[sub_resource type="StyleBoxFlat" id="cost"]
+bg_color = Color(0.1, 0.33, 0.72, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.6, 0.78, 0.98, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_t74xm"]
+resource_local_to_scene = true
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 10
+shadow_size = 2
+
+[node name="Card" type="Control" unique_id=1070172956]
+custom_minimum_size = Vector2(156, 218)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 156.0
+offset_bottom = 218.0
+pivot_offset = Vector2(78, 218)
+script = ExtResource("script")
+
+[node name="Visual" type="Control" parent="." unique_id=1757837864]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(78, 218)
+mouse_filter = 2
+
+[node name="Frame" type="Panel" parent="Visual" unique_id=811443242]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("frame")
+
+[node name="Title" type="Label" parent="Visual" unique_id=866726171]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 8.0
+offset_top = 14.0
+offset_right = 148.0
+offset_bottom = 38.0
+theme_type_variation = &"NumberLabel"
+theme_override_font_sizes/font_size = 17
+text = "Nom"
+horizontal_alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Visual" unique_id=972703664]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 42.0
+offset_top = 44.0
+offset_right = 114.0
+offset_bottom = 116.0
+mouse_filter = 2
+texture = ExtResource("icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Description" type="Label" parent="Visual" unique_id=771110739]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 10.0
+offset_top = 122.0
+offset_right = 146.0
+offset_bottom = 208.0
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 15
+text = "Description"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="CostBadge" type="Panel" parent="Visual" unique_id=1973306400]
+layout_mode = 0
+offset_left = -10.0
+offset_top = -10.0
+offset_right = 26.0
+offset_bottom = 26.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("cost")
+
+[node name="Cost" type="Label" parent="Visual/CostBadge" unique_id=936459615]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"NumberLabel"
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 22
+text = "1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RarityGem" type="Panel" parent="Visual" unique_id=1235594320]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 69.0
+offset_top = -7.0
+offset_right = 87.0
+offset_bottom = 11.0
+rotation = 0.7853982
+pivot_offset = Vector2(9, 9)
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_t74xm")
