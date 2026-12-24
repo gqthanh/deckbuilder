@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://cqxfp4guwa1kk" path="res://scenes/Creature.tscn" id="creature"]
+[ext_resource type="Texture2D" path="res://assets/heroes/mage.png" id="mage"]
+[ext_resource type="Texture2D" path="res://assets/heroes/mage_mask.png" id="mask"]
+[ext_resource type="Shader" path="res://decor/warrior.gdshader" id="shader"]
+[ext_resource type="Script" path="res://scripts/HeroView.cs" id="hero_view"]
+[ext_resource type="Texture2D" path="res://assets/heroes/mage_attack.png" id="attack"]
+[ext_resource type="PackedScene" path="res://effects/IceShard.tscn" id="ice"]
+[ext_resource type="PackedScene" path="res://effects/Fireball.tscn" id="fire"]
+
+[sub_resource type="ShaderMaterial" id="mage_material"]
+shader = ExtResource("shader")
+shader_parameter/mask = ExtResource("mask")
+shader_parameter/glow_color = Color(0.15, 0.8, 1, 1)
+shader_parameter/eye_color = Color(1, 0.12, 0.05, 1)
+
+[node name="Mage" instance=ExtResource("creature")]
+script = ExtResource("hero_view")
+AttackEffect = ExtResource("ice")
+FireEffect = ExtResource("fire")
+CastsSkills = true
+Painted = true
+
+[node name="Shadow" parent="." index="1"]
+offset_left = 10.0
+offset_top = 188.0
+offset_right = 238.0
+offset_bottom = 222.0
+
+[node name="Portrait" parent="." index="3"]
+material = SubResource("mage_material")
+offset_left = 2.0
+offset_top = -58.0
+offset_right = 218.0
+offset_bottom = 214.0
+pivot_offset = Vector2(108, 272)
+texture = ExtResource("mage")
+
+[node name="AttackPose" type="TextureRect" parent="Portrait"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 3.6
+offset_top = 61.8
+offset_right = 322.1664
+offset_bottom = 274.1776
+mouse_filter = 2
+texture = ExtResource("attack")
+expand_mode = 1
+
+[node name="EffectOrigin" type="Marker2D" parent="Portrait/AttackPose"]
+unique_name_in_owner = true
+position = Vector2(311.0, 37.0)

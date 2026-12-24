@@ -6,7 +6,6 @@ namespace Deckbuilder;
 /// <summary>Le héros ou un ennemi : portrait, PV, armure, états et intention.</summary>
 public partial class CreatureView : Control
 {
-    private TextureRect _portrait = null!;
     private ProgressBar _hpBar = null!;
     private Label _hpText = null!;
     private Control _blockBadge = null!;
@@ -14,18 +13,23 @@ public partial class CreatureView : Control
     private Container _statuses = null!;
     private Container _intent = null!;
     private Panel _highlight = null!;
-    private Vector2 _portraitHome;
     
     /// <summary>Coché dans l'inspecteur : le portrait est déjà peint dans la scène, on n'y touche pas.</summary>
     [Export] public bool Painted { get; set; }
+    
+    protected TextureRect Portrait { get; private set; } = null!;
+    protected Vector2 PortraitHome { get; private set; }
 
     public Creature Creature { get; private set; } = null!;
+    
+    /// <summary>Le centre du portrait à l'écran : ce que visent les effets.</summary>
+    public Vector2 Center => Portrait.GetGlobalRect().GetCenter();
 
     public bool Highlighted { set => _highlight.Visible = value; }
 
     public override void _Ready()
     {
-        _portrait = GetNode<TextureRect>("%Portrait");
+        Portrait = GetNode<TextureRect>("%Portrait");
         _hpBar = GetNode<ProgressBar>("%HpBar");
         _hpText = GetNode<Label>("%HpText");
         _blockBadge = GetNode<Control>("%BlockBadge");
@@ -33,7 +37,7 @@ public partial class CreatureView : Control
         _statuses = GetNode<Container>("%Statuses");
         _intent = GetNode<Container>("%Intent");
         _highlight = GetNode<Panel>("%Highlight");
-        _portraitHome = _portrait.Position;
+        PortraitHome = Portrait.Position;
     }
 
     public void Setup(Creature creature, string icon, Color color)
@@ -42,8 +46,8 @@ public partial class CreatureView : Control
         GetNode<Label>("%CreatureName").Text = creature.Name;
         if (!Painted)
         {
-            _portrait.Texture = Icons.Load(icon);
-            _portrait.SelfModulate = color;
+            Portrait.Texture = Icons.Load(icon);
+            Portrait.SelfModulate = color;
         }
         Show(creature.Snapshot(), animate: false);
     }
@@ -91,16 +95,16 @@ public partial class CreatureView : Control
     public async Task Lunge(float direction)
     {
         var tween = CreateTween().SetTrans(Tween.TransitionType.Quad);
-        tween.TweenProperty(_portrait, "position", _portraitHome + new Vector2(28 * direction, 0), 0.1);
-        tween.TweenProperty(_portrait, "position", _portraitHome, 0.16);
+        tween.TweenProperty(Portrait, "position", PortraitHome + new Vector2(28 * direction, 0), 0.1);
+        tween.TweenProperty(Portrait, "position", PortraitHome, 0.16);
         // Un signal Godot s'attend avec await : ici, la fin de l'animation.
         await ToSignal(tween, Tween.SignalName.Finished);
     }
 
     public void Flash(Color color)
     {
-        _portrait.Modulate = color.Lightened(0.4f) * 1.6f;
-        CreateTween().TweenProperty(_portrait, "modulate", Colors.White, 0.3);
+        Portrait.Modulate = color.Lightened(0.4f) * 1.6f;
+        CreateTween().TweenProperty(Portrait, "modulate", Colors.White, 0.3);
     }
 
     public void FloatText(string text, Color color)

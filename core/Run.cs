@@ -4,10 +4,10 @@ namespace Deckbuilder.Core;
 /// Une partie : la traversée d'un donjon, étage par étage, avec un deck qui grandit et des PV
 /// qui ne reviennent pas tout seuls. Un Combat oublie tout à la fin ; ce qui doit durer vit ici.
 /// </summary>
-public sealed class Run(GameData data, int seed)
+public sealed class Run(GameData data, HeroClass heroClass, int seed)
 {
     private readonly Random _random = new(seed);
-    private readonly List<CardData> _deck = data.StartingDeck.ToList();
+    private readonly List<CardData> _deck = data.StartingDeck(data.HeroOf(heroClass)).ToList();
     /// <summary>
     /// Retient la salle choisie
     /// </summary>
@@ -18,10 +18,10 @@ public sealed class Run(GameData data, int seed)
     private bool _roomDone = true;
 
     public IReadOnlyList<CardData> Deck => _deck;
-    public HeroData Hero => data.Setup.Hero;
+    public HeroData Hero { get; } = data.HeroOf(heroClass);
 
     /// <summary>Les PV du héros entre deux combats.</summary>
-    public int Hp { get; private set; } = data.Setup.Hero.MaxHp;
+    public int Hp { get; private set; } = data.HeroOf(heroClass).MaxHp;
 
     // ---- La carte ---------------------------------------------------------------------
 
@@ -67,7 +67,7 @@ public sealed class Run(GameData data, int seed)
     {
         if (_roomDone) throw new InvalidOperationException("Il n'y a pas de combat à mener ici.");
 
-        var combat = data.CreateCombat(_deck, CurrentRoom!.Enemies, _random.Next(), Hp);
+        var combat = data.CreateCombat(Hero, _deck, CurrentRoom!.Enemies, _random.Next(), Hp);
         combat.Happened += e =>
         {
             if (e is not CombatEnded ended) return;
@@ -85,7 +85,7 @@ public sealed class Run(GameData data, int seed)
     public IReadOnlyList<CardData> DrawRewards()
     {
         // Liste des cartes disponibles
-        var pool = data.Cards.Values.Where(card => (card.Pools & data.Setup.Hero.Pools) != 0).ToList();
+        var pool = data.Cards.Values.Where(card => (card.Pools & Hero.Pools) != 0).ToList();
         var rewards = new List<CardData>();
         while (rewards.Count < data.Setup.RewardCards && pool.Count > 0)
         {

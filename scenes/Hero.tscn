@@ -4,12 +4,17 @@
 [ext_resource type="Texture2D" path="res://assets/heroes/warrior.png" id="warrior"]
 [ext_resource type="Texture2D" path="res://assets/heroes/warrior_mask.png" id="mask"]
 [ext_resource type="Shader" path="res://decor/warrior.gdshader" id="shader"]
+[ext_resource type="Script" path="res://scripts/HeroView.cs" id="hero_view"]
+[ext_resource type="Texture2D" path="res://assets/heroes/warrior_attack.png" id="attack"]
+[ext_resource type="PackedScene" path="res://effects/Slash.tscn" id="slash"]
 
 [sub_resource type="ShaderMaterial" id="warrior_material"]
 shader = ExtResource("shader")
 shader_parameter/mask = ExtResource("mask")
 
 [node name="Hero" instance=ExtResource("creature")]
+script = ExtResource("hero_view")
+AttackEffect = ExtResource("slash")
 Painted = true
 
 [node name="Shadow" parent="." index="1"]
@@ -26,3 +31,19 @@ offset_right = 234.0
 offset_bottom = 212.0
 pivot_offset = Vector2(124, 260)
 texture = ExtResource("warrior")
+
+[node name="AttackPose" type="TextureRect" parent="Portrait"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 10.0
+offset_top = 35.9
+offset_right = 358.672
+offset_bottom = 268.348
+mouse_filter = 2
+texture = ExtResource("attack")
+expand_mode = 1
+
+[node name="EffectOrigin" type="Marker2D" parent="Portrait/AttackPose"]
+unique_name_in_owner = true
+position = Vector2(300.0, 97.0)

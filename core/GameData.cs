@@ -34,14 +34,16 @@ public sealed class GameData
         Read<List<CardData>>(cardsJson, "cards.json"),
         Read<List<EnemyData>>(enemiesJson, "enemies.json"),
         Read<CombatSetup>(setupJson, "setup.json"));
+    
+    public HeroData HeroOf(HeroClass heroClass) => Setup.Heroes.First(h => h.Class == heroClass);
 
-    /// <summary>Le deck de setup.json, un élément par exemplaire.</summary>
-    public IEnumerable<CardData> StartingDeck =>
-        Setup.Deck.SelectMany(entry => Enumerable.Repeat(Cards[entry.Key], entry.Value));
+    /// <summary>Le deck de départ d'un héros, un élément par exemplaire.</summary>
+    public IEnumerable<CardData> StartingDeck(HeroData hero) =>
+        hero.Deck.SelectMany(entry => Enumerable.Repeat(Cards[entry.Key], entry.Value));
 
     /// <summary>Un combat au choix. Sans <paramref name="heroHp"/>, le héros a tous ses PV.</summary>
-    public Combat CreateCombat(IEnumerable<CardData> deck, IEnumerable<string> enemies, int seed, int? heroHp = null) => new(
-        Setup.Hero,
+    public Combat CreateCombat(HeroData hero, IEnumerable<CardData> deck, IEnumerable<string> enemies, int seed, int? heroHp = null) => new(
+        hero,
         deck,
         enemies.Select(id => Enemies[id]),
         seed,
@@ -55,15 +57,24 @@ public sealed class GameData
         foreach (var enemy in Enemies.Values)
             Require(enemy.Moves.Count > 0 && enemy.MaxHp > 0, $"enemies.json : « {enemy.Id} » doit avoir des PV et au moins une action.");
 
-        foreach (var (id, count) in Setup.Deck)
-        {
-            Require(Cards.ContainsKey(id), $"setup.json : la carte « {id} » n'existe pas dans cards.json.");
-            Require(count > 0, $"setup.json : la carte « {id} » doit avoir au moins un exemplaire.");
-        }
+        Require(Setup.Heroes.Count > 0, "setup.json : il faut au moins un héros.");
+        Require(Setup.Heroes.DistinctBy(h => h.Class).Count() == Setup.Heroes.Count, "setup.json : deux héros ont la même classe.");
+        foreach (var hero in Setup.Heroes) ValidateHero(hero);
 
         Require(Setup.RewardCards > 0, "setup.json : « rewardCards » doit valoir au moins 1.");
-        Require(Cards.Values.Any(c => (c.Pools & Setup.Hero.Pools) != 0), "cards.json : aucune carte dans les pools du héros.");
         ValidateMap();
+    }
+
+    private void ValidateHero(HeroData hero)
+    {
+        Require(hero.MaxHp > 0, $"setup.json : « {hero.Name} » doit avoir des PV.");
+        Require(hero.Deck.Count > 0, $"setup.json : « {hero.Name} » n'a pas de deck de départ.");
+        foreach (var (id, count) in hero.Deck)
+        {
+            Require(Cards.ContainsKey(id), $"setup.json, « {hero.Name} » : la carte « {id} » n'existe pas dans cards.json.");
+            Require(count > 0, $"setup.json, « {hero.Name} » : la carte « {id} » doit avoir au moins un exemplaire.");
+        }
+        Require(Cards.Values.Any(c => (c.Pools & hero.Pools) != 0), $"cards.json : aucune carte dans les pools de « {hero.Name} ».");
     }
     
     /// <summary>Une carte impossible à terminer doit être signalée ici, pas découverte en jouant.</summary>

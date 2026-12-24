@@ -22,14 +22,10 @@ public partial class MapScreen : Control
         _rooms = GetNode<Control>("%Rooms");
         _message = GetNode<Label>("%Message");
 
-        try
+        if (Game.Run is null)
         {
-            if (Game.Run is null) Game.NewRun();
-        }
-        catch (InvalidDataException e)
-        {
-            GD.PushError(e.Message);
-            _message.Text = e.Message;
+            // Pas de partie sans héros.
+            GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, "res://scenes/HeroSelect.tscn");
             return;
         }
 

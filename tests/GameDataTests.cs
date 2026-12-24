@@ -21,14 +21,18 @@ public class GameDataTests
 
         static List<string> OpeningHand(GameData data, int seed)
         {
-            var combat = data.CreateCombat(data.StartingDeck, ["ash_wolf"], seed);
+            var hero = data.Setup.Heroes[0];
+            var combat = data.CreateCombat(hero, data.StartingDeck(hero), ["ash_wolf"], seed);
             combat.Start();
             return combat.Hand.Select(c => c.Data.Id).ToList();
         }
     }
 
-    [Fact]
-    public void Every_run_reaches_an_end()
+    public static TheoryData<HeroClass> Heroes => [.. Load().Setup.Heroes.Select(h => h.Class)];
+
+    [Theory]
+    [MemberData(nameof(Heroes))]
+    public void Every_run_reaches_an_end(HeroClass heroClass)
     {
         // Un joueur automatique très naïf : il joue tout ce qu'il peut, de gauche à droite,
         // prend la première carte offerte et choisit son chemin au hasard.
@@ -36,7 +40,7 @@ public class GameDataTests
         var floors = new int[data.Setup.Map.Count + 1]; // La dernière case compte les donjons terminés.
         for (var seed = 0; seed < 200; seed++)
         {
-            var run = new Run(data, seed);
+            var run = new Run(data, heroClass, seed);
             var choices = new Random(seed);
             while (!run.IsWon && run.Hp > 0)
             {
@@ -48,7 +52,7 @@ public class GameDataTests
             floors[run.IsWon ? run.Floor : run.Floor - 1]++;
         }
         Assert.True(floors[^1] + floors[^2] > 0, "Personne n'atteint le boss.");
-        Console.WriteLine($"Joueur naïf, 200 donjons, étages franchis : {string.Join(", ", floors.Select((n, i) => $"{i} : {n}"))}");
+        Console.WriteLine($"Joueur naïf ({heroClass}), 200 donjons, étages franchis : {string.Join(", ", floors.Select((n, i) => $"{i} : {n}"))}");
     }
 
     private static void PlayNaively(Combat combat)

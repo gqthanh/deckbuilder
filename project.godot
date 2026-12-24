@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Deckbuilder"
-run/main_scene="res://scenes/Map.tscn"
+run/main_scene="res://scenes/HeroSelect.tscn"
 config/features=PackedStringArray("4.8", "C#", "GL Compatibility")
 config/icon="res://assets/icons/campfire.svg"
 

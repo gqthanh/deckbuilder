@@ -74,6 +74,11 @@ public sealed record HeroData
     public required int Energy { get; init; }
     public required int CardsPerTurn { get; init; }
     public required string Icon { get; init; }
+
+    public required string Description { get; init; } = "";
+    
+    /// <summary>Le deck de départ : identifiant de carte et nombre d'exemplaires.</summary>
+    public IReadOnlyDictionary<string, int> Deck { get; init; } = new Dictionary<string, int>();
     
     /// <summary>Les pools où ce héros gagne ses cartes, déduits de sa classe.</summary>
     [JsonIgnore]
@@ -102,9 +107,8 @@ public sealed record RoomData
 /// <summary>Le contenu de setup.json : qui se bat contre qui, avec quel deck.</summary>
 public sealed record CombatSetup
 {
-    public required HeroData Hero { get; init; }
-    /// <summary>Identifiant de carte et nombre d'exemplaires.</summary>
-    public required IReadOnlyDictionary<string, int> Deck { get; init; }
+    /// <summary>Un héros par classe, dans l'ordre de l'écran de choix.</summary>
+    public required IReadOnlyList<HeroData> Heroes { get; init; }
 
     /// <summary>Nombre de cartes proposées après une victoire.</summary>
     public int RewardCards { get; init; } = 3;

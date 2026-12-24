@@ -1,0 +1,85 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://effects/Projectile.cs" id="script"]
+[ext_resource type="Texture2D" path="res://assets/decor/glow.png" id="glow"]
+[ext_resource type="Texture2D" path="res://effects/shard.svg" id="shard"]
+
+[sub_resource type="CanvasItemMaterial" id="add"]
+blend_mode = 1
+
+[sub_resource type="Curve" id="shrink"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.5, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="fade"]
+offsets = PackedFloat32Array(0.0, 0.5, 1.0)
+colors = PackedColorArray(0.9, 1, 1, 1, 0.35, 0.85, 1, 0.9, 0.1, 0.35, 0.8, 0)
+
+[node name="IceShard" type="Node2D"]
+z_index = 5
+script = ExtResource("script")
+
+[node name="Trail" type="CPUParticles2D" parent="."]
+material = SubResource("add")
+amount = 36
+texture = ExtResource("glow")
+lifetime = 0.45
+local_coords = false
+emission_shape = 1
+emission_sphere_radius = 9.0
+direction = Vector2(-1, 0)
+spread = 20.0
+gravity = Vector2(0, 60)
+initial_velocity_min = 10.0
+initial_velocity_max = 60.0
+scale_amount_min = 0.03
+scale_amount_max = 0.1
+scale_amount_curve = SubResource("shrink")
+color_ramp = SubResource("fade")
+
+[node name="Body" type="Node2D" parent="."]
+
+[node name="Glow" type="Sprite2D" parent="Body"]
+modulate = Color(0.2, 0.75, 1, 0.65)
+material = SubResource("add")
+scale = Vector2(0.75, 0.45)
+texture = ExtResource("glow")
+
+[node name="Top" type="Polygon2D" parent="Body"]
+color = Color(0.62, 0.93, 1, 1)
+polygon = PackedVector2Array(-44, 0, -20, -13, 40, 0)
+
+[node name="Bottom" type="Polygon2D" parent="Body"]
+color = Color(0.16, 0.6, 0.92, 1)
+polygon = PackedVector2Array(-44, 0, -20, 13, 40, 0)
+
+[node name="Facet" type="Polygon2D" parent="Body"]
+color = Color(0.9, 1, 1, 1)
+polygon = PackedVector2Array(-44, 0, -20, -5, 40, 0, -20, 4)
+
+[node name="Flash" type="Sprite2D" parent="."]
+visible = false
+modulate = Color(0.4, 0.85, 1, 1)
+material = SubResource("add")
+scale = Vector2(0.9, 0.9)
+texture = ExtResource("glow")
+
+[node name="Burst" type="CPUParticles2D" parent="."]
+emitting = false
+amount = 22
+texture = ExtResource("shard")
+lifetime = 0.55
+one_shot = true
+explosiveness = 1.0
+local_coords = false
+emission_shape = 1
+emission_sphere_radius = 10.0
+particle_flag_align_y = true
+spread = 180.0
+gravity = Vector2(0, 500)
+initial_velocity_min = 90.0
+initial_velocity_max = 300.0
+scale_amount_min = 0.3
+scale_amount_max = 0.9
+scale_amount_curve = SubResource("shrink")
+color_ramp = SubResource("fade")

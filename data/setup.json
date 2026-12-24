@@ -1,16 +1,25 @@
 {
-  "hero": {
-    "name": "Gardien de braise",
-    "maxHp": 70,
-    "energy": 3,
-    "cardsPerTurn": 5,
-    "icon": "hooded-figure",
-    "class": "warrior"
-  },
-  "deck": {
-    "strike": 4,
-    "guard": 4
-  },
+  "heroes": [
+    {
+      "class": "warrior",
+      "name": "Gardien de braise",
+      "description": "Solide et direct. Il affaiblit ses ennemis, puis frappe fort.",
+      "maxHp": 70,
+      "energy": 3,
+      "cardsPerTurn": 5,
+      "icon": "hooded-figure",
+      "deck": { "strike": 4, "guard": 4 }
+    }, {
+      "class": "mage",
+      "name": "Gardienne des runes",
+      "description": "Fragile, mais patiente. Elle brûle ses ennemis et tient jusqu'à ce qu'ils tombent.",
+      "maxHp": 52,
+      "energy": 3,
+      "cardsPerTurn": 5,
+      "icon": "hooded-figure",
+      "deck": { "rune_bolt": 3, "rune_ward": 4, "ignite": 1 }
+    }
+  ],
   "rewardCards": 3,
   "restHealPercent": 30,
   "map": [

@@ -48,7 +48,7 @@ public class MapTests
     [Fact]
     public void Paths_limit_the_next_rooms()
     {
-        var run = new Run(Load(), seed: 1);
+        var run = new Run(Load(), HeroClass.Warrior, seed: 1);
         Assert.Equal([0, 1], run.AvailableRooms);
         run.Enter(1); // Le repos, qui ne mène qu'à la salle 1.
         Assert.Equal([1], run.AvailableRooms);
@@ -58,7 +58,7 @@ public class MapTests
     [Fact]
     public void A_combat_must_be_won_before_moving_on()
     {
-        var run = new Run(Load(), seed: 1);
+        var run = new Run(Load(), HeroClass.Warrior, seed: 1);
         run.Enter(0);
         Assert.Empty(run.AvailableRooms);
         Win(run.StartCombat());
@@ -69,7 +69,7 @@ public class MapTests
     [Fact]
     public void Each_room_has_its_own_enemies()
     {
-        var run = new Run(Load(), seed: 1);
+        var run = new Run(Load(), HeroClass.Warrior, seed: 1);
         run.Enter(0);
         var first = run.StartCombat();
         Win(first);
@@ -82,8 +82,8 @@ public class MapTests
     public void Hp_are_kept_and_a_rest_heals_without_passing_the_maximum()
     {
         var data = Load();
-        var max = data.Setup.Hero.MaxHp;
-        var run = new Run(data, seed: 1);
+        var max = data.HeroOf(HeroClass.Warrior).MaxHp;
+        var run = new Run(data, HeroClass.Warrior, seed: 1);
         run.Enter(0);
         var combat = run.StartCombat();
         Win(combat);
@@ -96,7 +96,7 @@ public class MapTests
         run.Enter(0); // Le boss.
         Assert.Equal(run.Hp, run.StartCombat().Player.Hp);
 
-        var rested = new Run(data, seed: 1);
+        var rested = new Run(data, HeroClass.Warrior, seed: 1);
         rested.Enter(1);
         Assert.Equal(max, rested.Hp);
     }
@@ -104,7 +104,7 @@ public class MapTests
     [Fact]
     public void Beating_the_boss_wins_the_run()
     {
-        var run = new Run(Load(), seed: 1);
+        var run = new Run(Load(), HeroClass.Warrior, seed: 1);
         foreach (var room in new[] { 1, 1, 0 })
         {
             run.Enter(room);
@@ -119,7 +119,7 @@ public class MapTests
     public void The_chosen_card_is_in_every_following_combat()
     {
         var data = Load();
-        var run = new Run(data, seed: 1);
+        var run = new Run(data, HeroClass.Warrior, seed: 1);
         run.Enter(0);
         var first = run.StartCombat();
         var size = first.DrawPile.Count;
@@ -131,7 +131,7 @@ public class MapTests
         var second = run.StartCombat();
         Assert.Equal(size + 1, second.DrawPile.Count);
         Assert.Contains(second.DrawPile, card => card.Data == chosen);
-        Assert.Equal(size, new Run(data, seed: 1).Deck.Count); // Une nouvelle partie repart du deck de base.
+        Assert.Equal(size, new Run(data, HeroClass.Warrior, seed: 1).Deck.Count); // Une nouvelle partie repart du deck de base.
     }
 
     /// <summary>Encaisse un tour, puis joue tout ce qui est jouable jusqu'à la victoire.</summary>

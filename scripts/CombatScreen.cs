@@ -13,6 +13,7 @@ public partial class CombatScreen : Control
     private const float DragThreshold = 12;
     
     private const string MapScene = "res://scenes/Map.tscn";
+    private const string HeroSelectScene = "res://scenes/HeroSelect.tscn";
     
     private enum PileListType {
         Draw,
@@ -28,6 +29,7 @@ public partial class CombatScreen : Control
     private Run _run;
     
     private Combat _combat = null!;
+    private HeroView _hero = null!;
     private HandView _hand = null!;
     private TargetArrow _arrow = null!;
     private Button _endTurn = null!;
@@ -80,9 +82,11 @@ public partial class CombatScreen : Control
     {
         _combat = _run.StartCombat();
 
-        var hero = GetNode<CreatureView>("%Hero");
-        hero.Setup(_combat.Player, _combat.Player.Data.Icon, new Color("f0b98a"));
-        _views[_combat.Player] = hero;
+        // var hero = GetNode<CreatureView>("%Hero");
+        // hero.Setup(_combat.Player, _combat.Player.Data.Icon, new Color("f0b98a"));
+        // _views[_combat.Player] = hero;
+        _hero = HeroViews.AddTo(GetNode("%HeroSlot"), _combat.Player);
+        _views[_combat.Player] = _hero;
 
         foreach (var enemy in _combat.Enemies)
         {
@@ -238,7 +242,7 @@ public partial class CombatScreen : Control
             case CardPlayed played:
                 if (played.Card.Data.LeavesCombat) _hand.Dissolve(played.Card);
                 else _hand.Remove(played.Card, _discardPile.GlobalPosition);
-                if (played.Card.Data.Type == CardType.Attack) await _views[_combat.Player].Lunge(+1);
+                await ShowAttack(played.Card.Data);
                 break;
 
             case HandDiscarded:
@@ -298,6 +302,26 @@ public partial class CombatScreen : Control
                 break;
         }
     }
+    
+    /// <summary>L'attaque du héros, si la carte en montre une. Rend la main à l'impact.</summary>
+    private async Task ShowAttack(CardData card)
+    {
+        if (card.Type != CardType.Attack && !_hero.CastsSkills) return;
+
+        // La file contient déjà tout ce que la carte vient de faire : on y lit qui elle touche.
+        var targets = _pending
+            .Select(e => e switch
+            {
+                AttackLanded hit => hit.Target,
+                StatusChanged status => status.Target,
+                _ => null,
+            })
+            .OfType<Enemy>().Distinct().Select(enemy => _views[enemy]).ToList();
+        if (targets.Count == 0) return;
+
+        var isFire = card.Effects.OfType<StatusEffect>().Any(effect => effect.Status == Status.Burn);
+        await _hero.Attack(targets, isFire);
+    }
 
     /// <summary>Remet tout l'écran d'accord avec l'état réel du combat.</summary>
     private void Refresh()
@@ -334,11 +358,11 @@ public partial class CombatScreen : Control
         LeaveCombat();
     }
 
-    /// <summary>Après une victoire, la partie continue. Sinon, on en recommence une.</summary>
+    /// <summary>Après une victoire, la partie continue. Sinon, on choisit un nouveau héros.</summary>
     private void LeaveCombat()
     {
-        if (_run.IsWon || _run.Hp == 0) Game.Run = null;
-        GetTree().ChangeSceneToFile(MapScene);
+        var isOver = _run.IsWon || _run.Hp == 0;
+        GetTree().ChangeSceneToFile(isOver ? HeroSelectScene : MapScene);
     }
 
     private void ShowOverlay(string title, string text)

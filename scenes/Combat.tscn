@@ -1,6 +1,5 @@
 [gd_scene format=3 uid="uid://deyd7g5iwu0l"]
 
-[ext_resource type="PackedScene" path="res://scenes/Hero.tscn" id="hero"]
 [ext_resource type="Texture2D" uid="uid://ciaj8g1uylhu7" path="res://assets/icons/card-burn.svg" id="8_t74xm"]
 [ext_resource type="Script" uid="uid://0srpaxnpmhiq" path="res://scripts/TargetArrow.cs" id="arrow"]
 [ext_resource type="PackedScene" uid="uid://bxqkb2ihckxlf" path="res://scenes/Card.tscn" id="card"]
@@ -64,13 +63,14 @@ theme_override_font_sizes/font_size = 22
 text = "Tour 1"
 horizontal_alignment = 1
 
-[node name="Hero" parent="." unique_id=300635941 instance=ExtResource("hero")]
+[node name="HeroSlot" type="Control" parent="." unique_id=300635941]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 130.0
 offset_top = 205.0
 offset_right = 350.0
 offset_bottom = 535.0
+mouse_filter = 2
 
 [node name="Enemies" type="HBoxContainer" parent="." unique_id=714093480]
 unique_name_in_owner = true
