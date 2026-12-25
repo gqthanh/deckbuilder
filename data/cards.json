@@ -85,5 +85,32 @@
       { "type": "status", "status": "frost", "amount": 3, "scope": "allOpponents" } ] },
 
   { "id": "shatter", "name": "Éclatement", "cost": 1, "type": "attack", "icon": "ice-cube", "rarity": "epic", "pools": "mage",
-    "effects": [ { "type": "shatter", "perFrost": 4 } ] }
+    "effects": [ { "type": "shatter", "perFrost": 4 } ] },
+
+  { "id": "cleave", "name": "Fauchage", "cost": 1, "type": "attack", "icon": "sword-spin", "pools": "none",
+    "effects": [ { "type": "damage", "amount": 6, "scope": "allOpponents" } ] },
+
+  { "id": "titan_blow", "name": "Coup titanesque", "cost": 3, "type": "attack", "icon": "hammer-drop", "rarity": "rare", "pools": "none",
+    "effects": [ { "type": "damage", "amount": 24 },
+      { "type": "status", "status": "vulnerable", "amount": 2 } ] },
+
+  { "id": "spiked_guard", "name": "Garde hérissée", "cost": 1, "type": "skill", "icon": "spiked-shield", "rarity": "rare", "pools": "none",
+    "effects": [ { "type": "block", "amount": 6 },
+      { "type": "status", "status": "thorn", "amount": 1, "scope": "self" } ] },
+
+  { "id": "meteor", "name": "Météore", "cost": 3, "type": "attack", "icon": "burning-meteor", "rarity": "rare", "pools": "none",
+    "effects": [ { "type": "damage", "amount": 12, "scope": "allOpponents" },
+      { "type": "status", "status": "burn", "amount": 4, "scope": "allOpponents" } ] },
+
+  { "id": "spark", "name": "Flammèche", "cost": 0, "type": "skill", "icon": "flamer", "pools": "none",
+    "effects": [ { "type": "status", "status": "burn", "amount": 2 } ] },
+
+  { "id": "ice_armor", "name": "Armure de glace", "cost": 2, "type": "skill", "icon": "crystal-growth", "rarity": "rare", "pools": "none",
+    "effects": [ { "type": "block", "amount": 10 },
+      { "type": "status", "status": "frost", "amount": 3, "scope": "allOpponents" } ] },
+  
+  { "id": "steam", "name": "Vapeur", "cost": 1, "type": "skill", "icon": "crystal-growth", "rarity": "rare", "pools": "none",
+    "effects": [ 
+      { "type": "status", "status": "burn", "amount": 2, "scope": "allOpponents" },
+      { "type": "status", "status": "frost", "amount": 1, "scope": "allOpponents" } ] }
 ]

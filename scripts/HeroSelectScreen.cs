@@ -28,8 +28,9 @@ public partial class HeroSelectScreen : Control
         {
             var choice = ChoiceScene.Instantiate<HeroChoice>();
             GetNode("%Heroes").AddChild(choice); // Avant Setup : _Ready doit avoir eu lieu.
-            choice.Setup(hero, _data);
+            choice.Setup(Game.TreeOf(hero).Hero, _data);
             choice.Chosen += StartRun;
+            choice.SkillsAsked += ShowSkills;
         }
     }
 
@@ -37,5 +38,11 @@ public partial class HeroSelectScreen : Control
     {
         Game.NewRun(_data, heroClass);
         GetTree().ChangeSceneToFile("res://scenes/Map.tscn");
+    }
+    
+    private void ShowSkills(HeroClass heroClass)
+    {
+        Game.TreeClass = heroClass;
+        GetTree().ChangeSceneToFile("res://scenes/SkillTree.tscn");
     }
 }

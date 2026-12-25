@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c1ups5tdy3fc0"]
 
-[ext_resource type="Script" path="res://scripts/HeroChoice.cs" id="script"]
+[ext_resource type="Script" uid="uid://pdnd72khq76h" path="res://scripts/HeroChoice.cs" id="script"]
 
 [sub_resource type="StyleBoxFlat" id="panel"]
 content_margin_left = 24.0
@@ -18,22 +18,22 @@ corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 
-[node name="HeroChoice" type="PanelContainer"]
+[node name="HeroChoice" type="PanelContainer" unique_id=5130997]
 custom_minimum_size = Vector2(400, 0)
 size_flags_vertical = 4
 theme_override_styles/panel = SubResource("panel")
 script = ExtResource("script")
 
-[node name="Box" type="VBoxContainer" parent="."]
+[node name="Box" type="VBoxContainer" parent="." unique_id=2073286000]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Portrait" type="Control" parent="Box"]
+[node name="Portrait" type="Control" parent="Box" unique_id=1605259746]
 custom_minimum_size = Vector2(0, 325)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="HeroSlot" type="Control" parent="Box/Portrait"]
+[node name="HeroSlot" type="Control" parent="Box/Portrait" unique_id=1166309171]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 5
@@ -46,7 +46,7 @@ offset_bottom = 378.0
 grow_horizontal = 2
 mouse_filter = 2
 
-[node name="Description" type="Label" parent="Box"]
+[node name="Description" type="Label" parent="Box" unique_id=99804589]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
@@ -55,7 +55,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
 
-[node name="Deck" type="Label" parent="Box"]
+[node name="Deck" type="Label" parent="Box" unique_id=1301892854]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
@@ -65,9 +65,21 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
 
-[node name="ChooseButton" type="Button" parent="Box"]
+[node name="Buttons" type="HBoxContainer" parent="Box" unique_id=1995204298]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="ChooseButton" type="Button" parent="Box/Buttons" unique_id=190962740]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4
 focus_mode = 0
 text = "Choisir"
+
+[node name="SkillsButton" type="Button" parent="Box/Buttons" unique_id=2074024095]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+text = "Compétences"

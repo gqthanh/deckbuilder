@@ -1,0 +1,103 @@
+[gd_scene format=3 uid="uid://58o3jte7i4vx"]
+
+[ext_resource type="PackedScene" uid="uid://ixv7y2ues0k6" path="res://decor/Decor.tscn" id="decor"]
+[ext_resource type="PackedScene" path="res://scenes/SkillNode.tscn" id="node"]
+[ext_resource type="Script" uid="uid://cn61kdodjrfd7" path="res://scripts/SkillTreeScreen.cs" id="screen"]
+[ext_resource type="Theme" uid="uid://cv581qu0fura0" path="res://scenes/theme.tres" id="theme"]
+
+[node name="SkillTree" type="Control" unique_id=248072845]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("theme")
+script = ExtResource("screen")
+NodeScene = ExtResource("node")
+
+[node name="Decor" parent="." unique_id=300344416 instance=ExtResource("decor")]
+layout_mode = 1
+
+[node name="Shade" type="ColorRect" parent="." unique_id=699064295]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.03, 0.035, 0.05, 0.78)
+
+[node name="Title" type="Label" parent="." unique_id=1733714356]
+layout_mode = 0
+offset_left = 140.0
+offset_top = 20.0
+offset_right = 1140.0
+offset_bottom = 80.0
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 40
+text = "Compétences"
+horizontal_alignment = 1
+
+[node name="Points" type="Label" parent="." unique_id=2075465842]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 980.0
+offset_top = 34.0
+offset_right = 1240.0
+offset_bottom = 68.0
+theme_type_variation = &"NumberLabel"
+theme_override_colors/font_color = Color(1, 0.88, 0.66, 1)
+theme_override_font_sizes/font_size = 26
+text = "Points : 0"
+horizontal_alignment = 2
+
+[node name="HeroSlot" type="Control" parent="." unique_id=1542966177]
+unique_name_in_owner = true
+anchors_preset = 0
+offset_left = 65.0
+offset_top = 200.0
+offset_right = 285.0
+offset_bottom = 530.0
+mouse_filter = 2
+
+[node name="Stats" type="Label" parent="." unique_id=1768828793]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 40.0
+offset_top = 480.0
+offset_right = 310.0
+offset_bottom = 510.0
+theme_override_colors/font_color = Color(1, 0.86, 0.66, 1)
+text = "3 énergie, 5 cartes par tour"
+horizontal_alignment = 1
+
+[node name="Nodes" type="Control" parent="." unique_id=123108790]
+unique_name_in_owner = true
+anchors_preset = 0
+offset_left = 350.0
+offset_top = 96.0
+offset_right = 1250.0
+offset_bottom = 690.0
+mouse_filter = 2
+
+[node name="ResetButton" type="Button" parent="." unique_id=1225477557]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 95.0
+offset_top = 548.0
+offset_right = 255.0
+offset_bottom = 602.0
+focus_mode = 0
+text = "Réinitialiser"
+
+[node name="BackButton" type="Button" parent="." unique_id=1607362200]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 95.0
+offset_top = 610.0
+offset_right = 255.0
+offset_bottom = 664.0
+focus_mode = 0
+text = "Retour"

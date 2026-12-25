@@ -13,9 +13,14 @@ public partial class HeroChoice : PanelContainer
     /// connus de Godot, et HeroClass vient de Core.
     /// </summary>
     public event Action<HeroClass>? Chosen;
+    /// <summary>Le joueur veut voir l'arbre de ce héros.</summary>
+    public event Action<HeroClass>? SkillsAsked;
 
-    public override void _Ready() =>
+    public override void _Ready()
+    {
         GetNode<Button>("%ChooseButton").Pressed += () => Chosen?.Invoke(_heroClass);
+        GetNode<Button>("%SkillsButton").Pressed += () => SkillsAsked?.Invoke(_heroClass);
+    }
 
     /// <summary>À appeler une fois le panneau ajouté à la scène.</summary>
     public void Setup(HeroData hero, GameData data)
@@ -25,5 +30,6 @@ public partial class HeroChoice : PanelContainer
         HeroViews.AddTo(GetNode("%HeroSlot"), new Player(hero));
         GetNode<Label>("%Description").Text = hero.Description;
         GetNode<Label>("%Deck").Text = string.Join(", ", hero.Deck.Select(entry => $"{entry.Value} × {data.Cards[entry.Key].Name}"));
+        GetNode<Button>("%SkillsButton").Text = "Compétences (" + Game.TreeOf(hero).Points + ")";
     }
 }

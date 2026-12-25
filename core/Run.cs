@@ -4,10 +4,13 @@ namespace Deckbuilder.Core;
 /// Une partie : la traversée d'un donjon, étage par étage, avec un deck qui grandit et des PV
 /// qui ne reviennent pas tout seuls. Un Combat oublie tout à la fin ; ce qui doit durer vit ici.
 /// </summary>
-public sealed class Run(GameData data, HeroClass heroClass, int seed)
+public sealed class Run(GameData data, HeroData hero, int seed)
 {
+    /// <summary>Une partie avec le héros de base, sans aucune compétence.</summary>
+    public Run(GameData data, HeroClass heroClass, int seed) : this(data, data.HeroOf(heroClass), seed) { }
+    
     private readonly Random _random = new(seed);
-    private readonly List<CardData> _deck = data.StartingDeck(data.HeroOf(heroClass)).ToList();
+    private readonly List<CardData> _deck = data.StartingDeck(hero).ToList();
     /// <summary>
     /// Retient la salle choisie
     /// </summary>
@@ -18,10 +21,10 @@ public sealed class Run(GameData data, HeroClass heroClass, int seed)
     private bool _roomDone = true;
 
     public IReadOnlyList<CardData> Deck => _deck;
-    public HeroData Hero { get; } = data.HeroOf(heroClass);
+    public HeroData Hero { get; } = hero;
 
     /// <summary>Les PV du héros entre deux combats.</summary>
-    public int Hp { get; private set; } = data.HeroOf(heroClass).MaxHp;
+    public int Hp { get; private set; } = hero.MaxHp;
 
     // ---- La carte ---------------------------------------------------------------------
 
@@ -38,6 +41,19 @@ public sealed class Run(GameData data, HeroClass heroClass, int seed)
     public RoomData? CurrentRoom => Floor == 0 ? null : Map[Floor - 1][_path[^1]];
 
     public bool IsWon => _roomDone && Floor == Map.Count;
+    
+    /// <summary>Vrai quand la partie est finie, gagnée ou perdue.</summary>
+    public bool IsOver => IsWon || Hp == 0;
+
+    /// <summary>Les points de compétence mérités : un étage perdu ne compte pas.</summary>
+    public int SkillPoints
+    {
+        get
+        {
+            var floorsCleared = _roomDone ? Floor : Floor - 1;
+            return floorsCleared * data.Setup.PointsPerFloor + (IsWon ? data.Setup.BossPoints : 0);
+        }
+    }
 
     /// <summary>Les salles de l'étage suivant où l'on peut entrer maintenant.</summary>
     public IReadOnlyList<int> AvailableRooms
@@ -85,7 +101,9 @@ public sealed class Run(GameData data, HeroClass heroClass, int seed)
     public IReadOnlyList<CardData> DrawRewards()
     {
         // Liste des cartes disponibles
-        var pool = data.Cards.Values.Where(card => (card.Pools & Hero.Pools) != 0).ToList();
+        var pool = data.Cards.Values
+            .Where(card => (card.Pools & Hero.Pools) != 0 || Hero.UnlockedCards.Contains(card.Id))
+            .ToList();
         var rewards = new List<CardData>();
         while (rewards.Count < data.Setup.RewardCards && pool.Count > 0)
         {

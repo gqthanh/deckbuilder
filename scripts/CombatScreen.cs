@@ -293,9 +293,14 @@ public partial class CombatScreen : Control
             case CombatEnded ended:
                 await Wait(0.4);
                 GetNode<Control>("%PileList").Hide();
-                if (_run!.IsWon) ShowOverlay("Donjon terminé", $"{_combat.Enemies[0].Name} est vaincu. Il te reste {_run.Hp} PV.");
-                else if (ended.Victory) ShowRewards();
-                else ShowOverlay("Défaite", $"Étage {_run.Floor}, tour {_combat.Turn}.");
+                if (!_run.IsOver)
+                {
+                    ShowRewards();
+                    break;
+                }
+                var points = $"Points de compétence gagnés : {Game.FinishRun()}.";
+                if (_run.IsWon) ShowOverlay("Donjon terminé", $"{_combat.Enemies[0].Name} est vaincu. Il te reste {_run.Hp} PV. {points}");
+                else ShowOverlay("Défaite", $"Étage {_run.Floor}, tour {_combat.Turn}. {points}");
                 // ShowOverlay(ended.Victory ? "Victoire" : "Défaite", ended.Victory
                 //     ? $"Combat gagné en {_combat.Turn} tours, avec {_combat.Player.Hp} PV restants."
                 //     : $"Tu as tenu {_combat.Turn} tours.");
@@ -376,8 +381,7 @@ public partial class CombatScreen : Control
     /// <summary>Après une victoire, la partie continue. Sinon, on choisit un nouveau héros.</summary>
     private void LeaveCombat()
     {
-        var isOver = _run.IsWon || _run.Hp == 0;
-        GetTree().ChangeSceneToFile(isOver ? HeroSelectScene : MapScene);
+        GetTree().ChangeSceneToFile(_run.IsOver ? HeroSelectScene : MapScene);
     }
 
     private void ShowOverlay(string title, string text)

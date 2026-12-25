@@ -8,7 +8,23 @@
       "energy": 3,
       "cardsPerTurn": 5,
       "icon": "hooded-figure",
-      "deck": { "strike": 4, "guard": 4 }
+      "deck": { "strike": 4, "guard": 4 },
+      "skills": [
+        { "id": "tough_skin", "name": "Peau tannée", "icon": "leather-armor", "cost": 1, "row": 0, "column": 1,
+          "maxHp": 5 },
+        { "id": "wide_swing", "name": "Grand moulinet", "icon": "sword-spin", "cost": 2, "row": 1, "column": 0,
+          "requires": ["tough_skin"], "card": "cleave" },
+        { "id": "veteran", "name": "Vétéran", "icon": "heart-plus", "cost": 2, "row": 1, "column": 2,
+          "requires": ["tough_skin"], "maxHp": 8 },
+        { "id": "hard_head", "name": "Tête dure", "icon": "stone-wall", "cost": 2, "row": 2, "column": 1,
+          "requires": ["wide_swing", "veteran"], "maxHp": 6 },
+        { "id": "titan", "name": "Bras de titan", "icon": "hammer-drop", "cost": 3, "row": 2, "column": 0,
+          "requires": ["wide_swing"], "card": "titan_blow" },
+        { "id": "spikes", "name": "Armure à pointes", "icon": "spiked-shield", "cost": 3, "row": 2, "column": 2,
+          "requires": ["veteran"], "card": "spiked_guard" },
+        { "id": "inner_fire", "name": "Braise intérieure", "icon": "campfire", "cost": 5, "row": 3, "column": 1,
+          "requires": ["titan", "spikes"], "cardsPerTurn": 1 }
+      ]
     }, {
       "class": "mage",
       "name": "Gardienne des runes",
@@ -17,10 +33,28 @@
       "energy": 3,
       "cardsPerTurn": 5,
       "icon": "hooded-figure",
-      "deck": { "rune_bolt": 3, "rune_ward": 3, "fire_orb": 1, "ice_orb": 2 }
+      "deck": { "rune_bolt": 3, "rune_ward": 3, "fire_orb": 1, "ice_orb": 2, "frostfire": 1 },
+      "skills": [
+        { "id": "warding_runes", "name": "Runes protectrices", "icon": "rune-stone", "cost": 1, "row": 0, "column": 1,
+          "maxHp": 4 },
+        { "id": "path_of_fire", "name": "Voie du feu", "icon": "flamer", "cost": 2, "row": 1, "column": 0,
+          "requires": ["warding_runes"], "card": "spark" },
+        { "id": "path_of_ice", "name": "Voie de la glace", "icon": "crystal-growth", "cost": 2, "row": 1, "column": 2,
+          "requires": ["warding_runes"], "card": "ice_armor" },
+        { "id": "blazing_mist", "name": "Brume brûlante", "icon": "steam-blast", "cost": 3, "row": 2, "column": 1,
+          "requires": ["path_of_fire", "path_of_ice"], "card": "steam" },
+        { "id": "falling_star", "name": "Étoile filante", "icon": "burning-meteor", "cost": 3, "row": 2, "column": 0,
+          "requires": ["path_of_fire"], "card": "meteor" },
+        { "id": "frozen_heart", "name": "Cœur de givre", "icon": "cold-heart", "cost": 3, "row": 2, "column": 2,
+          "requires": ["path_of_ice"], "maxHp": 6 },
+        { "id": "balance", "name": "Équilibre", "icon": "card-draw", "cost": 5, "row": 3, "column": 1,
+          "requires": ["falling_star", "frozen_heart"], "cardsPerTurn": 1 }
+      ]
     }
   ],
   "rewardCards": 3,
+  "pointsPerFloor": 1,
+  "bossPoints": 2,
   "restHealPercent": 30,
   "map": [
     [ { "type": "combat", "enemies": ["fire_bat"], "next": [0, 1] },

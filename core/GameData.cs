@@ -75,6 +75,32 @@ public sealed class GameData
             Require(count > 0, $"setup.json, « {hero.Name} » : la carte « {id} » doit avoir au moins un exemplaire.");
         }
         Require(Cards.Values.Any(c => (c.Pools & hero.Pools) != 0), $"cards.json : aucune carte dans les pools de « {hero.Name} ».");
+        ValidateSkills(hero);
+    }
+    
+    /// <summary>Un nœud impossible à acheter ou sans effet doit être signalé au lancement.</summary>
+    private void ValidateSkills(HeroData hero)
+    {
+        var skills = Index(hero.Skills.ToList(), s => s.Id, $"setup.json, arbre de « {hero.Name} »");
+        foreach (var skill in hero.Skills)
+        {
+            var name = $"setup.json, arbre de « {hero.Name} », nœud « {skill.Id} »";
+            Require(skill.Cost > 0, $"{name} : « cost » doit valoir au moins 1.");
+            Require(skill.Row >= 0 && skill.Column >= 0, $"{name} : « row » et « column » commencent à 0.");
+            Require(skill.MaxHp > 0 || skill.Energy > 0 || skill.CardsPerTurn > 0 || skill.Card is not null, $"{name} : il n'apporte rien.");
+            Require(hero.Skills.Count(s => s.Row == skill.Row && s.Column == skill.Column) == 1, $"{name} : un autre nœud occupe la même place.");
+
+            foreach (var id in skill.Requires)
+            {
+                Require(skills.ContainsKey(id), $"{name} : le nœud requis « {id} » n'existe pas.");
+                // Toujours plus haut : deux nœuds ne peuvent donc pas s'attendre l'un l'autre.
+                Require(skills[id].Row < skill.Row, $"{name} : le nœud requis « {id} » doit être sur une ligne plus haute.");
+            }
+
+            if (skill.Card is null) continue;
+            Require(Cards.ContainsKey(skill.Card), $"{name} : la carte « {skill.Card} » n'existe pas dans cards.json.");
+            Require((Cards[skill.Card].Pools & hero.Pools) == 0, $"{name} : la carte « {skill.Card} » est déjà dans les récompenses, mets ses « pools » à « none ».");
+        }
     }
     
     /// <summary>Une carte impossible à terminer doit être signalée ici, pas découverte en jouant.</summary>

@@ -80,6 +80,13 @@ public sealed record HeroData
     /// <summary>Le deck de départ : identifiant de carte et nombre d'exemplaires.</summary>
     public IReadOnlyDictionary<string, int> Deck { get; init; } = new Dictionary<string, int>();
     
+    /// <summary>L'arbre de compétences du héros.</summary>
+    public IReadOnlyList<SkillData> Skills { get; init; } = [];
+
+    /// <summary>Les cartes gagnées dans l'arbre : elles s'ajoutent à celles des pools.</summary>
+    [JsonIgnore]
+    public IReadOnlyList<string> UnlockedCards { get; init; } = [];
+    
     /// <summary>Les pools où ce héros gagne ses cartes, déduits de sa classe.</summary>
     [JsonIgnore]
     public RewardPools Pools => RewardPools.Common | Class switch
@@ -112,6 +119,12 @@ public sealed record CombatSetup
 
     /// <summary>Nombre de cartes proposées après une victoire.</summary>
     public int RewardCards { get; init; } = 3;
+    
+    /// <summary>Points de compétence gagnés par étage franchi.</summary>
+    public int PointsPerFloor { get; init; } = 1;
+
+    /// <summary>Points de compétence en plus quand le boss est vaincu.</summary>
+    public int BossPoints { get; init; } = 2;
     
     /// <summary>PV rendus par un repos, en pourcentage des PV maximum.</summary>
     public int RestHealPercent { get; init; } = 30;
