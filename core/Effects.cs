@@ -81,9 +81,9 @@ public sealed record StatusEffect(Status Status, int Amount, Scope Scope = Scope
 
     public override string Describe(Creature source) => Scope switch
     {
-        Scope.Self => $"Gagne {Amount} {Status.Name()}{(Amount <= 1 ? "" : "s")}.",
-        Scope.AllOpponents => $"Applique {Amount} {Status.Name()}{(Amount <= 1 ? "" : "s")} à tous les ennemis.",
-        _ => $"Applique {Amount} {Status.Name()}.",
+        Scope.Self => $"Gagne {Status.Count(Amount)}.",
+        Scope.AllOpponents => $"Applique {Status.Count(Amount)} à tous les ennemis.",
+        _ => $"Applique {Status.Count(Amount)}.",
     };
 }
 
@@ -145,6 +145,6 @@ public sealed record ShatterEffect(int PerFrost) : Effect
     
     public override string Describe(Creature source)
     {
-        return PerFrost <= 1 ? $"Inflige {PerFrost} dégât par gel puis le retire." : $"Inflige {PerFrost} dégâts par gel puis le retire.";
+        return $"Inflige {PerFrost} dégât{(PerFrost > 1 ? "s" : "")} par point de Gel, puis retire le Gel.";
     }
 }

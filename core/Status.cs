@@ -29,6 +29,10 @@ public static class StatusText
         Status.Frost => "Gel",
         _ => status.ToString(),
     };
+    
+    /// <summary>« 2 Brûlures », mais « 2 Gel » : seuls les états qui se comptent prennent un « s ».</summary>
+    public static string Count(this Status status, int amount) =>
+        $"{amount} {status.Name()}{(amount > 1 && status is Status.Burn or Status.Thorn ? "s" : "")}";
 
     public static string Help(this Status status) => status switch
     {

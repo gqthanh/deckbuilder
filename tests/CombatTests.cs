@@ -308,4 +308,16 @@ public class CombatTests
         var death = events.FindIndex(e => e is CreatureDied);
         Assert.DoesNotContain(events.Skip(death), e => e is StatusChanged);
     }
+    
+    [Theory]
+    [InlineData(Status.Burn, 1, "1 Brûlure")]
+    [InlineData(Status.Burn, 2, "2 Brûlures")]
+    [InlineData(Status.Frost, 2, "2 Gel")]
+    [InlineData(Status.Strength, 2, "2 Force")]
+    public void Status_amounts_read_the_same_on_every_card(Status status, int amount, string expected)
+    {
+        var hero = new Player(Hero);
+        foreach (var scope in Enum.GetValues<Scope>())
+            Assert.Contains(expected + (scope == Scope.AllOpponents ? " à" : "."), new StatusEffect(status, amount, scope).Describe(hero));
+    }
 }

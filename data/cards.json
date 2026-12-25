@@ -109,7 +109,7 @@
     "effects": [ { "type": "block", "amount": 10 },
       { "type": "status", "status": "frost", "amount": 3, "scope": "allOpponents" } ] },
   
-  { "id": "steam", "name": "Vapeur", "cost": 1, "type": "skill", "icon": "crystal-growth", "rarity": "rare", "pools": "none",
+  { "id": "steam", "name": "Vapeur", "cost": 1, "type": "skill", "icon": "steam-blast", "rarity": "rare", "pools": "none",
     "effects": [ 
       { "type": "status", "status": "burn", "amount": 2, "scope": "allOpponents" },
       { "type": "status", "status": "frost", "amount": 1, "scope": "allOpponents" } ] }

@@ -227,4 +227,16 @@ public class SkillTests
         Assert.All(tree.Skills.OrderBy(s => s.Row), skill => Assert.True(tree.Buy(skill), skill.Id));
         Assert.Equal(0, tree.Points);
     }
+    
+    [Fact]
+    public void Resetting_the_tree_gives_every_point_back()
+    {
+        var tree = TreeWith(points: 5);
+        Buy(tree, "a");
+        Buy(tree, "b");
+        tree.Reset();
+        Assert.Equal(5, tree.Points);
+        Assert.Equal(SkillState.Available, tree.StateOf(Skill(tree, "a")));
+        Assert.Equal(SkillState.Locked, tree.StateOf(Skill(tree, "b")));
+    }
 }

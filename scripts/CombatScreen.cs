@@ -26,7 +26,7 @@ public partial class CombatScreen : Control
     private readonly Dictionary<Creature, CreatureView> _views = [];
     private readonly Queue<CombatEvent> _pending = new();
 
-    private Run _run;
+    private Run _run = null!;
     
     private Combat _combat = null!;
     private HeroView _hero = null!;
