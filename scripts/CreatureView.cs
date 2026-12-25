@@ -27,6 +27,9 @@ public partial class CreatureView : Control
     public Vector2 Center => Portrait.GetGlobalRect().GetCenter();
 
     public bool Highlighted { set => _highlight.Visible = value; }
+    
+    /// <summary>La zone de clic est le cadre orange : une scène l'agrandit pour un grand ennemi.</summary>
+    public bool Contains(Vector2 point) => _highlight.GetGlobalRect().HasPoint(point);
 
     public override void _Ready()
     {
@@ -66,7 +69,12 @@ public partial class CreatureView : Control
         _blockBadge.Visible = state.Block > 0;
         _blockText.Text = state.Block.ToString();
 
-        if (!Painted) Portrait.SelfModulate = state.Statuses.ContainsKey(Status.Frost) ? Icons.Frost : _color;
+        if (Creature is Enemy)
+        {
+            var frozen = state.Statuses.ContainsKey(Status.Frost);
+            if (Painted) ((ShaderMaterial)Portrait.Material).SetShaderParameter("frost", frozen ? 1f : 0f);
+            else Portrait.SelfModulate = frozen ? Icons.Frost : _color;
+        }
         Empty(_statuses);
         foreach (var (status, amount) in state.Statuses)
         {

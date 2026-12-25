@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://cqxfp4guwa1kk" path="res://scenes/Creature.tscn" id="creature"]
+[ext_resource type="Texture2D" path="res://assets/enemies/ash_king.png" id="image"]
+[ext_resource type="Texture2D" path="res://assets/enemies/ash_king_mask.png" id="mask"]
+[ext_resource type="Shader" path="res://decor/enemy.gdshader" id="shader"]
+
+[sub_resource type="ShaderMaterial" id="paint"]
+resource_local_to_scene = true
+shader = ExtResource("shader")
+shader_parameter/mask = ExtResource("mask")
+shader_parameter/speed = 0.8
+shader_parameter/breath = 0.007
+shader_parameter/still_below = 0.75
+shader_parameter/sway = 0.014
+shader_parameter/ripple = 0.007
+shader_parameter/embers = 1.0
+
+[node name="AshKing" instance=ExtResource("creature")]
+Painted = true
+
+[node name="Highlight" parent="." index="0"]
+offset_top = -104.0
+
+[node name="Shadow" parent="." index="1"]
+offset_left = -10.0
+offset_top = 186.0
+offset_right = 230.0
+offset_bottom = 222.0
+
+[node name="Intent" parent="." index="2"]
+offset_top = -98.0
+offset_bottom = -62.0
+
+[node name="Portrait" parent="." index="3"]
+material = SubResource("paint")
+offset_left = -37.2
+offset_top = -65.2
+offset_right = 251.2
+offset_bottom = 223.3
+pivot_offset = Vector2(144.2, 288.5)
+texture = ExtResource("image")

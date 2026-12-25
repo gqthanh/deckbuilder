@@ -89,12 +89,7 @@ public partial class CombatScreen : Control
         _views[_combat.Player] = _hero;
 
         foreach (var enemy in _combat.Enemies)
-        {
-            var view = CreatureScene.Instantiate<CreatureView>();
-            GetNode("%Enemies").AddChild(view);
-            view.Setup(enemy, enemy.Data.Icon, new Color("b9a9b8"));
-            _views[enemy] = view;
-        }
+            _views[enemy] = EnemyViews.AddTo(GetNode("%Enemies"), enemy, CreatureScene);
 
         _combat.Happened += _pending.Enqueue;
         _combat.Start();
@@ -191,7 +186,7 @@ public partial class CombatScreen : Control
     }
 
     private CreatureView? EnemyAt(Vector2 point) => _views.Values.FirstOrDefault(v =>
-        v.Creature is Enemy { IsAlive: true } && v.GetGlobalRect().HasPoint(point));
+        v.Creature is Enemy { IsAlive: true } && v.Contains(point));
 
     // ---- Affichage de ce qui s'est passé ------------------------------------------------
 
