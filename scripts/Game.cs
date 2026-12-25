@@ -25,7 +25,7 @@ public static class Game
     /// <summary>Lit les données du jeu.</summary>
     /// <exception cref="InvalidDataException">Un fichier de data/ contient une erreur.</exception>
     public static GameData LoadData() =>
-        GameData.Parse(Read("cards.json"), Read("enemies.json"), Read("setup.json"));
+        GameData.Parse(Read("cards.json"), Read("enemies.json"), Read("setup.json"), Read("events.json"));
 
     /// <summary>Place le héros choisi devant le donjon.</summary>
     public static void NewRun(GameData data, HeroClass heroClass)

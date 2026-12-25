@@ -71,6 +71,7 @@ public partial class MapScreen : Control
         var (icon, tooltip) = room.Type switch
         {
             RoomType.Rest => ("campfire", $"Repos : rend {run.RestHeal} PV."),
+            RoomType.Event => ("uncertainty", "Événement : tu ne sauras qu'en entrant."),
             RoomType.Boss => ("crowned-skull", $"Boss : {EnemyNames(run, room)}"),
             _ => ("crossed-swords", $"Combat : {EnemyNames(run, room)}"),
         };
@@ -99,13 +100,21 @@ public partial class MapScreen : Control
         var hpBefore = run.Hp;
         run.Enter(room);
 
-        if (run.CurrentRoom!.Type != RoomType.Rest)
+        switch (run.CurrentRoom!.Type)
         {
-            GetTree().ChangeSceneToFile("res://scenes/Combat.tscn");
-            return;
+            case RoomType.Rest:
+                _message.Text = $"Tu te reposes près du feu : +{run.Hp - hpBefore} PV.";
+                ShowMap(run);
+                break;
+
+            case RoomType.Event:
+                GetTree().ChangeSceneToFile("res://scenes/Event.tscn");
+                break;
+
+            default:
+                GetTree().ChangeSceneToFile("res://scenes/Combat.tscn");
+                break;
         }
-        _message.Text = $"Tu te reposes près du feu : +{run.Hp - hpBefore} PV.";
-        ShowMap(run);
     }
 
     // ---- Petits utilitaires -----------------------------------------------------------

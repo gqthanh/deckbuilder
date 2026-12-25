@@ -56,20 +56,28 @@
   "pointsPerFloor": 1,
   "bossPoints": 2,
   "restHealPercent": 30,
-  "map": [
-    [ { "type": "combat", "enemies": ["fire_bat"], "next": [0, 1] },
-      { "type": "combat", "enemies": ["ash_wolf"], "next": [1, 2] } ],
+  "dungeon": {
+    "floors": [
+      { "minRooms": 2, "maxRooms": 3,
+        "types": { "combat": 1 },
+        "encounters": [ ["fire_bat"], ["ash_wolf"], ["fire_bat", "fire_bat"] ] },
 
-    [ { "type": "combat", "enemies": ["fire_bat", "fire_bat"], "next": [0] },
-      { "type": "combat", "enemies": ["ash_wolf", "fire_bat"], "next": [0, 1] },
-      { "type": "rest", "next": [1] } ],
+      { "minRooms": 2, "maxRooms": 4,
+        "types": { "combat": 3, "event": 2, "rest": 1 },
+        "encounters": [ ["fire_bat", "fire_bat"], ["ash_wolf"], ["ash_wolf", "fire_bat"] ] },
 
-    [ { "type": "combat", "enemies": ["soot_golem"], "next": [0, 1] },
-      { "type": "combat", "enemies": ["ash_wolf", "ash_wolf"], "next": [1] } ],
+      { "minRooms": 2, "maxRooms": 4,
+        "types": { "combat": 3, "event": 2, "rest": 1 },
+        "encounters": [ ["soot_golem"], ["ash_wolf", "fire_bat"], ["ash_wolf"] ] },
 
-    [ { "type": "combat", "enemies": ["soot_golem", "fire_bat"], "next": [0] },
-      { "type": "rest", "next": [0] } ],
+      { "minRooms": 2, "maxRooms": 4,
+        "types": { "combat": 3, "event": 2, "rest": 1 },
+        "encounters": [ ["soot_golem"], ["fire_bat", "fire_bat", "fire_bat"], ["ash_wolf", "fire_bat"] ] },
 
-    [ { "type": "boss", "enemies": ["ash_king"] } ]
-  ]
+      { "minRooms": 2, "maxRooms": 3, "always": "rest",
+        "types": { "combat": 2, "event": 1 },
+        "encounters": [ ["soot_golem", "fire_bat"], ["ash_wolf", "ash_wolf"] ] }
+    ],
+    "boss": ["ash_king"]
+  }
 }

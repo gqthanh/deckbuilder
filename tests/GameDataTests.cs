@@ -8,7 +8,7 @@ public class GameDataTests
 {
     private static string Read(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "data", file));
 
-    private static GameData Load() => GameData.Parse(Read("cards.json"), Read("enemies.json"), Read("setup.json"));
+    private static GameData Load() => GameData.Parse(Read("cards.json"), Read("enemies.json"), Read("setup.json"), Read("events.json"));
 
     [Fact]
     public void Real_data_files_are_valid() => Assert.NotEmpty(Load().Cards);
@@ -37,7 +37,7 @@ public class GameDataTests
         // Un joueur automatique très naïf : il joue tout ce qu'il peut, de gauche à droite,
         // prend la première carte offerte et choisit son chemin au hasard.
         var data = Load();
-        var floors = new int[data.Setup.Map.Count + 1]; // La dernière case compte les donjons terminés.
+        var floors = new int[data.Setup.Dungeon.Floors.Count + 2]; // Une case pour l'entrée, une par étage et une pour le boss.
         for (var seed = 0; seed < 200; seed++)
         {
             var run = new Run(data, heroClass, seed);
@@ -45,7 +45,8 @@ public class GameDataTests
             while (!run.IsWon && run.Hp > 0)
             {
                 run.Enter(run.AvailableRooms[choices.Next(run.AvailableRooms.Count)]);
-                if (run.CurrentRoom!.Type == RoomType.Rest) continue;
+                if (run.CurrentEvent is { } roomEvent) run.Choose(roomEvent.Choices.First(run.CanChoose));
+                if (run.AvailableRooms.Count > 0) continue; // Un repos ou un événement : pas de combat ici.
                 PlayNaively(run.StartCombat());
                 if (run.Hp > 0) run.AddCard(run.DrawRewards()[0]);
             }

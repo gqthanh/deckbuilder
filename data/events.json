@@ -1,0 +1,44 @@
+[
+  { "id": "cracked_altar", "title": "L'autel fêlé", "icon": "crystal-shrine",
+    "text": "Un cristal bat comme un cœur au milieu des ruines. La pierre autour de lui est tachée de sang séché. Il semble attendre quelque chose.",
+    "choices": [
+      { "text": "Poser la main sur le cristal",
+        "result": "Le cristal boit, puis s'apaise. Un savoir ancien remonte le long de ton bras.",
+        "effects": [ { "type": "hp", "amount": -8 }, { "type": "gainCard", "atLeast": "rare" } ] },
+      { "text": "Passer ton chemin",
+        "result": "Tu t'éloignes. Dans ton dos, le battement ralentit, puis s'arrête." }
+    ] },
+
+  { "id": "warm_spring", "title": "La source tiède", "icon": "water-fountain",
+    "text": "De l'eau claire coule d'une statue sans visage. Elle fume un peu dans l'air froid du donjon.",
+    "choices": [
+      { "text": "Boire longuement",
+        "result": "La chaleur descend dans ta poitrine et tes plaies se referment.",
+        "effects": [ { "type": "hp", "amount": 12 } ] },
+      { "text": "Plonger la tête sous l'eau",
+        "result": "Le bruit du monde disparaît. Quand tu te redresses, un vieux réflexe est resté au fond.",
+        "effects": [ { "type": "forgetCard" } ] }
+    ] },
+
+  { "id": "drowned_library", "title": "La bibliothèque noyée", "icon": "book-pile",
+    "text": "Des centaines de livres flottent dans une salle à moitié inondée. Presque tous sont illisibles, mais quelques pages brillent encore.",
+    "choices": [
+      { "text": "Attraper la page la plus proche",
+        "result": "L'encre glisse du papier et s'enroule autour de tes doigts.",
+        "effects": [ { "type": "gainCard" } ] },
+      { "text": "Nager jusqu'au livre enchaîné",
+        "result": "L'eau est glaciale et les chaînes coupent. Le livre s'ouvre enfin, et tu oublies ce qui t'encombrait.",
+        "effects": [ { "type": "hp", "amount": -5 }, { "type": "gainCard" }, { "type": "forgetCard" } ] }
+    ] },
+
+  { "id": "sleeping_golem", "title": "Le golem endormi", "icon": "golem-head",
+    "text": "Un golem de suie dort en travers du couloir. Entre ses doigts de pierre, une rune violette éclaire le plafond.",
+    "choices": [
+      { "text": "Arracher la rune",
+        "result": "Le poing du golem se referme trop tard, mais il t'envoie contre le mur.",
+        "effects": [ { "type": "hp", "amount": -12 }, { "type": "gainCard", "atLeast": "epic" } ] },
+      { "text": "T'adosser à lui et te reposer",
+        "result": "La pierre est encore chaude. Tu dors une heure au son d'un ronflement de volcan.",
+        "effects": [ { "type": "hp", "amount": 6 } ] }
+    ] }
+]

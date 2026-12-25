@@ -97,7 +97,7 @@ public sealed record HeroData
     };
 }
 
-public enum RoomType { Combat, Rest, Boss }
+public enum RoomType { Combat, Rest, Boss, Event }
 
 /// <summary>Une salle de la carte.</summary>
 public sealed record RoomData
@@ -129,7 +129,10 @@ public sealed record CombatSetup
     /// <summary>PV rendus par un repos, en pourcentage des PV maximum.</summary>
     public int RestHealPercent { get; init; } = 30;
 
-    /// <summary>Le donjon : une liste d'étages, chacun étant une liste de salles.</summary>
-    public required IReadOnlyList<IReadOnlyList<RoomData>> Map { get; init; }
+    /// <summary>La recette du donjon, dont chaque partie tire sa propre carte.</summary>
+    public required DungeonData Dungeon { get; init; }
+
+    /// <summary>Une carte écrite à la main, qui remplace le hasard si elle est présente. Pratique pour un essai.</summary>
+    public IReadOnlyList<IReadOnlyList<RoomData>>? Map { get; init; }
 }
 

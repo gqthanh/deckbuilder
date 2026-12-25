@@ -28,7 +28,9 @@ public sealed class Run(GameData data, HeroData hero, int seed)
 
     // ---- La carte ---------------------------------------------------------------------
 
-    public IReadOnlyList<IReadOnlyList<RoomData>> Map => data.Setup.Map;
+    /// <summary>La carte de cette partie. Elle a son propre hasard : même graine, même carte.</summary>
+    public IReadOnlyList<IReadOnlyList<RoomData>> Map { get; } =
+        data.Setup.Map ?? MapGenerator.Create(data.Setup.Dungeon, new Random(seed));
 
     public string EnemyName(string id) => data.Enemies[id].Name;
 
@@ -65,15 +67,19 @@ public sealed class Run(GameData data, HeroData hero, int seed)
         }
     }
 
-    /// <summary>Avance d'un étage. Un repos agit tout de suite ; un combat attend StartCombat.</summary>
+    /// <summary>Avance d'un étage. Un repos agit tout de suite ; un combat attend StartCombat, un événement attend Choose.</summary>
     public void Enter(int room)
     {
         if (!AvailableRooms.Contains(room)) throw new InvalidOperationException($"La salle {room} n'est pas accessible.");
 
         _path.Add(room);
         _roomDone = CurrentRoom!.Type == RoomType.Rest;
-        if (_roomDone) Hp = Math.Min(Hero.MaxHp, Hp + RestHeal);
+        if (_roomDone) ChangeHp(RestHeal);
+        if (CurrentRoom.Type == RoomType.Event) CurrentEvent = NextEvent();
     }
+    
+    // Les effets d'un événement passent par ici. « internal » : l'écran peut lire, mais pas tricher.
+    internal void ChangeHp(int amount) => Hp = Math.Clamp(Hp + amount, 1, Hero.MaxHp);
 
     /// <summary>Les PV rendus par un repos.</summary>
     public int RestHeal => Hero.MaxHp * data.Setup.RestHealPercent / 100;
@@ -81,7 +87,7 @@ public sealed class Run(GameData data, HeroData hero, int seed)
     /// <summary>Prépare le combat de la salle actuelle, avec les PV et le deck de la partie.</summary>
     public Combat StartCombat()
     {
-        if (_roomDone) throw new InvalidOperationException("Il n'y a pas de combat à mener ici.");
+        if (_roomDone || CurrentEvent is not null) throw new InvalidOperationException("Il n'y a pas de combat à mener ici.");
 
         var combat = data.CreateCombat(Hero, _deck, CurrentRoom!.Enemies, _random.Next(), Hp);
         combat.Happened += e =>
@@ -92,6 +98,53 @@ public sealed class Run(GameData data, HeroData hero, int seed)
         };
         return combat;
     }
+    
+    // ---- Les événements -----------------------------------------------------------------
+
+    private readonly Queue<RoomEvent> _events = [];
+
+    /// <summary>L'événement qui attend une réponse, ou null.</summary>
+    public RoomEvent? CurrentEvent { get; private set; }
+
+    /// <summary>Comme une pioche : on ne revoit un événement qu'après avoir vu tous les autres.</summary>
+    private RoomEvent NextEvent()
+    {
+        if (_events.Count == 0)
+            foreach (var roomEvent in data.Events.Values.OrderBy(_ => _random.Next()))
+                _events.Enqueue(roomEvent);
+        return _events.Dequeue();
+    }
+
+    public bool CanChoose(EventChoice choice) =>
+        CurrentEvent is not null && CurrentEvent.Choices.Contains(choice) && choice.Effects.All(effect => effect.CanApply(this));
+
+    /// <summary>Applique un choix et ouvre la suite du donjon. Renvoie ce qui s'est passé, une ligne par effet.</summary>
+    public IReadOnlyList<string> Choose(EventChoice choice)
+    {
+        if (!CanChoose(choice)) throw new InvalidOperationException("Ce choix n'est pas possible ici.");
+
+        var results = choice.Effects.Select(effect => effect.Apply(this)).ToList();
+        CurrentEvent = null;
+        _roomDone = true;
+        return results;
+    }
+
+    internal CardData GainRandomCard(Rarity atLeast)
+    {
+        var card = DrawCard(RewardPool().Where(c => c.Rarity >= atLeast).ToList());
+        _deck.Add(card);
+        return card;
+    }
+
+    internal IEnumerable<CardData> StartingCardsLeft => _deck.Where(card => Hero.Deck.ContainsKey(card.Id));
+
+    internal CardData ForgetRandomCard()
+    {
+        var cards = StartingCardsLeft.ToList();
+        var card = cards[_random.Next(cards.Count)];
+        _deck.Remove(card); // Un seul exemplaire : les autres restent.
+        return card;
+    }
 
     // ---- Les récompenses ----------------------------------------------------------------
 
@@ -100,21 +153,28 @@ public sealed class Run(GameData data, HeroData hero, int seed)
     /// <summary>Tire les cartes proposées après une victoire, toutes différentes.</summary>
     public IReadOnlyList<CardData> DrawRewards()
     {
-        // Liste des cartes disponibles
-        var pool = data.Cards.Values
-            .Where(card => (card.Pools & Hero.Pools) != 0 || Hero.UnlockedCards.Contains(card.Id))
-            .ToList();
+        var pool = RewardPool();
         var rewards = new List<CardData>();
         while (rewards.Count < data.Setup.RewardCards && pool.Count > 0)
         {
-            // La rareté d'abord, puis une carte au hasard parmi celles de cette rareté.
-            var rarity = DrawRarity(pool.Select(c => c.Rarity).Distinct().ToList());
-            var candidates = pool.Where(c => c.Rarity == rarity).ToList();
-            var card = candidates[_random.Next(candidates.Count)];
+            var card = DrawCard(pool);
             pool.Remove(card);
             rewards.Add(card);
         }
         return rewards;
+    }
+    
+    /// <summary>Les cartes que ce héros peut gagner.</summary>
+    private List<CardData> RewardPool() => data.Cards.Values
+        .Where(card => (card.Pools & Hero.Pools) != 0 || Hero.UnlockedCards.Contains(card.Id))
+        .ToList();
+
+    /// <summary>La rareté d'abord, puis une carte au hasard parmi celles de cette rareté.</summary>
+    private CardData DrawCard(IReadOnlyList<CardData> pool)
+    {
+        var rarity = DrawRarity(pool.Select(c => c.Rarity).Distinct().ToList());
+        var candidates = pool.Where(c => c.Rarity == rarity).ToList();
+        return candidates[_random.Next(candidates.Count)];
     }
 
     private Rarity DrawRarity(IReadOnlyList<Rarity> available)

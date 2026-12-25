@@ -1,0 +1,86 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" uid="uid://cv581qu0fura0" path="res://scenes/theme.tres" id="theme"]
+[ext_resource type="Script" path="res://scripts/EventScreen.cs" id="screen"]
+[ext_resource type="PackedScene" uid="uid://ixv7y2ues0k6" path="res://decor/Decor.tscn" id="decor"]
+
+[node name="Event" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("theme")
+script = ExtResource("screen")
+
+[node name="Decor" parent="." instance=ExtResource("decor")]
+layout_mode = 1
+
+[node name="Shade" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.03, 0.035, 0.05, 0.78)
+
+[node name="HpTitle" type="Label" parent="."]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 40.0
+offset_right = 70.0
+offset_bottom = 68.0
+theme_type_variation = &"NumberLabel"
+theme_override_colors/font_color = Color(1, 0.42, 0.37, 1)
+theme_override_font_sizes/font_size = 22
+text = "PV"
+
+[node name="Hp" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 76.0
+offset_top = 40.0
+offset_right = 200.0
+offset_bottom = 68.0
+theme_type_variation = &"NumberLabel"
+theme_override_font_sizes/font_size = 22
+text = "70 / 70"
+
+[node name="Panel" type="VBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 290.0
+offset_top = 96.0
+offset_right = 990.0
+offset_bottom = 660.0
+theme_override_constants/separation = 18
+
+[node name="Icon" type="TextureRect" parent="Panel"]
+unique_name_in_owner = true
+self_modulate = Color(1, 0.88, 0.66, 1)
+custom_minimum_size = Vector2(0, 110)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="Panel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 40
+horizontal_alignment = 1
+
+[node name="Text" type="Label" parent="Panel"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 150)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Choices" type="VBoxContainer" parent="Panel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 12

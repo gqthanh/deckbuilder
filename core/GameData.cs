@@ -20,20 +20,25 @@ public sealed class GameData
 
     public IReadOnlyDictionary<string, CardData> Cards { get; }
     public IReadOnlyDictionary<string, EnemyData> Enemies { get; }
+    public IReadOnlyDictionary<string, RoomEvent> Events { get; }
+    
     public CombatSetup Setup { get; }
 
-    private GameData(List<CardData> cards, List<EnemyData> enemies, CombatSetup setup)
+    private GameData(List<CardData> cards, List<EnemyData> enemies, CombatSetup setup, List<RoomEvent> events)
     {
         Cards = Index(cards, c => c.Id, "cards.json");
         Enemies = Index(enemies, e => e.Id, "enemies.json");
+        Events = Index(events, e => e.Id, "events.json");
         Setup = setup;
         Validate();
     }
 
-    public static GameData Parse(string cardsJson, string enemiesJson, string setupJson) => new(
+    /// <param name="eventsJson">Facultatif, pour les tests qui ne parlent pas d'événements.</param>
+    public static GameData Parse(string cardsJson, string enemiesJson, string setupJson, string eventsJson = "[]") => new(
         Read<List<CardData>>(cardsJson, "cards.json"),
         Read<List<EnemyData>>(enemiesJson, "enemies.json"),
-        Read<CombatSetup>(setupJson, "setup.json"));
+        Read<CombatSetup>(setupJson, "setup.json"),
+        Read<List<RoomEvent>>(eventsJson, "events.json"));
     
     public HeroData HeroOf(HeroClass heroClass) => Setup.Heroes.First(h => h.Class == heroClass);
 
@@ -62,7 +67,10 @@ public sealed class GameData
         foreach (var hero in Setup.Heroes) ValidateHero(hero);
 
         Require(Setup.RewardCards > 0, "setup.json : « rewardCards » doit valoir au moins 1.");
-        ValidateMap();
+        Require(Setup.RestHealPercent is > 0 and <= 100, "setup.json : « restHealPercent » doit être entre 1 et 100.");
+        ValidateDungeon();
+        if (Setup.Map is not null) ValidateMap(Setup.Map);
+        ValidateEvents();
     }
 
     private void ValidateHero(HeroData hero)
@@ -103,16 +111,57 @@ public sealed class GameData
         }
     }
     
-    /// <summary>Une carte impossible à terminer doit être signalée ici, pas découverte en jouant.</summary>
-    private void ValidateMap()
+    /// <summary>Une recette impossible à suivre doit être signalée ici, pas découverte en jouant.</summary>
+    private void ValidateDungeon()
     {
-        Require(Setup.RestHealPercent is > 0 and <= 100, "setup.json : « restHealPercent » doit être entre 1 et 100.");
-        Require(Setup.Map.Count > 0, "setup.json : la carte doit avoir au moins un étage.");
+        var floors = Setup.Dungeon.Floors;
+        Require(floors.Count > 0, "setup.json : le donjon doit avoir au moins un étage avant le boss.");
+        RequireEnemies(Setup.Dungeon.Boss, "setup.json, boss");
 
-        for (var floor = 0; floor < Setup.Map.Count; floor++)
+        for (var i = 0; i < floors.Count; i++)
         {
-            var rooms = Setup.Map[floor];
-            var isLast = floor == Setup.Map.Count - 1;
+            var floor = floors[i];
+            var name = $"setup.json, donjon, étage {i + 1}";
+            Require(floor.MinRooms >= 1 && floor.MinRooms <= floor.MaxRooms, $"{name} : « minRooms » doit valoir au moins 1, et pas plus que « maxRooms ».");
+            Require(floor.MaxRooms <= 5, $"{name} : l'écran n'a la place que pour 5 salles.");
+            Require(floor.Types.Values.All(weight => weight > 0), $"{name} : un poids doit valoir au moins 1. Pour écarter un type, retire-le.");
+            Require(floor.Types.ContainsKey(RoomType.Combat), $"{name} : il faut un poids pour « combat », le seul type qui peut se répéter.");
+            Require(!floor.Types.ContainsKey(RoomType.Boss) && floor.Always != RoomType.Boss, $"{name} : le boss a déjà son propre étage.");
+            Require(floor.Encounters.Count > 0, $"{name} : « encounters » est vide.");
+            foreach (var enemies in floor.Encounters) RequireEnemies(enemies, name);
+        }
+    }
+    
+    /// <summary>Un événement ne doit jamais bloquer la partie, quel que soit l'état du héros.</summary>
+    private void ValidateEvents()
+    {
+        foreach (var roomEvent in Events.Values)
+        {
+            var name = $"events.json, « {roomEvent.Id} »";
+            Require(roomEvent.Choices.Any(choice => !choice.Effects.Any(effect => effect.IsCost)), $"{name} : il faut au moins un choix sans prix à payer.");
+
+            foreach (var gain in roomEvent.Choices.SelectMany(choice => choice.Effects).OfType<GainCardEffect>())
+            foreach (var hero in Setup.Heroes)
+                Require(Cards.Values.Any(card => (card.Pools & hero.Pools) != 0 && card.Rarity >= gain.AtLeast), $"{name} : aucune carte assez rare pour « {hero.Name} ».");
+        }
+    }
+
+    private void RequireEnemies(IReadOnlyList<string> enemies, string name)
+    {
+        Require(enemies.Count > 0, $"{name} : un groupe d'ennemis est vide.");
+        foreach (var id in enemies)
+            Require(Enemies.ContainsKey(id), $"{name} : l'ennemi « {id} » n'existe pas dans enemies.json.");
+    }
+    
+    /// <summary>Une carte impossible à terminer doit être signalée ici, pas découverte en jouant.</summary>
+    private void ValidateMap(IReadOnlyList<IReadOnlyList<RoomData>> map)
+    {
+        Require(map.Count > 0, "setup.json : la carte doit avoir au moins un étage.");
+
+        for (var floor = 0; floor < map.Count; floor++)
+        {
+            var rooms = map[floor];
+            var isLast = floor == map.Count - 1;
             Require(rooms.Count > 0, $"setup.json : l'étage {floor + 1} n'a aucune salle.");
 
             for (var i = 0; i < rooms.Count; i++)
@@ -121,15 +170,15 @@ public sealed class GameData
                 var name = $"setup.json, étage {floor + 1}, salle {i}";
 
                 Require(isLast == (room.Type == RoomType.Boss), $"{name} : le boss doit être au dernier étage, et seulement là.");
-                Require((room.Type == RoomType.Rest) == (room.Enemies.Count == 0), $"{name} : il faut des ennemis dans un combat, et aucun dans un repos.");
+                Require((room.Type is RoomType.Combat or RoomType.Boss) == (room.Enemies.Count > 0), $"{name} : il faut des ennemis dans un combat, et aucun ailleurs.");
                 foreach (var id in room.Enemies)
                     Require(Enemies.ContainsKey(id), $"{name} : l'ennemi « {id} » n'existe pas dans enemies.json.");
 
                 Require(isLast == (room.Next.Count == 0), $"{name} : « next » est obligatoire, sauf au dernier étage.");
                 foreach (var next in room.Next)
-                    Require(next >= 0 && next < Setup.Map[floor + 1].Count, $"{name} : la salle {next} n'existe pas à l'étage suivant.");
+                    Require(next >= 0 && next < map[floor + 1].Count, $"{name} : la salle {next} n'existe pas à l'étage suivant.");
 
-                Require(floor == 0 || Setup.Map[floor - 1].Any(r => r.Next.Contains(i)), $"{name} : aucun chemin n'y mène.");
+                Require(floor == 0 || map[floor - 1].Any(r => r.Next.Contains(i)), $"{name} : aucun chemin n'y mène.");
             }
         }
     }
