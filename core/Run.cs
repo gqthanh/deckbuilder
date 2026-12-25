@@ -21,7 +21,7 @@ public sealed class Run(GameData data, HeroData hero, int seed)
     private bool _roomDone = true;
 
     public IReadOnlyList<CardData> Deck => _deck;
-    public HeroData Hero { get; } = hero;
+    public HeroData Hero { get; private set; } = hero;
 
     /// <summary>Les PV du héros entre deux combats.</summary>
     public int Hp { get; private set; } = hero.MaxHp;
@@ -73,13 +73,19 @@ public sealed class Run(GameData data, HeroData hero, int seed)
         if (!AvailableRooms.Contains(room)) throw new InvalidOperationException($"La salle {room} n'est pas accessible.");
 
         _path.Add(room);
-        _roomDone = CurrentRoom!.Type == RoomType.Rest;
-        if (_roomDone) ChangeHp(RestHeal);
+        _roomDone = CurrentRoom!.Type is RoomType.Rest or RoomType.Treasure;
+        if (CurrentRoom.Type == RoomType.Rest) ChangeHp(RestHeal);
+        if (CurrentRoom.Type == RoomType.Treasure) GainRandomCard(Rarity.Rare);
         if (CurrentRoom.Type == RoomType.Event) CurrentEvent = NextEvent();
     }
     
     // Les effets d'un événement passent par ici. « internal » : l'écran peut lire, mais pas tricher.
     internal void ChangeHp(int amount) => Hp = Math.Clamp(Hp + amount, 1, Hero.MaxHp);
+    
+    internal void RaiseMaxHp(int amount) {
+        Hero = Hero with { MaxHp = Math.Max(Hero.MaxHp + amount, 1) };
+        ChangeHp(amount);
+    }
 
     /// <summary>Les PV rendus par un repos.</summary>
     public int RestHeal => Hero.MaxHp * data.Setup.RestHealPercent / 100;

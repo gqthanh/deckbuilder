@@ -35,6 +35,7 @@ public sealed record EventChoice
 [JsonDerivedType(typeof(HpEffect), "hp")]
 [JsonDerivedType(typeof(GainCardEffect), "gainCard")]
 [JsonDerivedType(typeof(ForgetCardEffect), "forgetCard")]
+[JsonDerivedType(typeof(MaxHpEffect), "maxHp")]
 public abstract record RunEffect
 {
     /// <summary>Vrai si le joueur n'a pas toujours de quoi payer. Chaque événement garde un choix sans prix.</summary>
@@ -69,6 +70,29 @@ public sealed record HpEffect(int Amount) : RunEffect
             < 0 => $"Tu perds {-change} PV.",
             0 => "Tes PV étaient déjà au maximum.",
             _ => $"Tu récupères {change} PV.",
+        };
+    }
+}
+
+public sealed record MaxHpEffect(int Amount) : RunEffect
+{
+    [JsonIgnore] public override bool IsCost => Amount < 0;
+    
+    /// <summary>Un événement ne tue jamais : le choix se ferme avant.</summary>
+    public override bool CanApply(Run run) => run.Hp + Amount > 0;
+    
+    public override string Describe() => Amount < 0 ? $"Perds {-Amount} PV maximum" : $"Récupère {Amount} PV maximum";
+
+    public override string Apply(Run run)
+    {
+        var before = run.Hero.MaxHp;
+        run.RaiseMaxHp(Amount);
+        var change = run.Hero.MaxHp - before; // Peut être moins que prévu, si les PV sont déjà presque au maximum.
+        return change switch
+        {
+            < 0 => $"Tu perds {-change} PV maximum.",
+            0 => "Aucun effet.",
+            _ => $"Tu gagnes {change} PV maximum.",
         };
     }
 }

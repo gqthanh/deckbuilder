@@ -1,0 +1,6 @@
+﻿{
+  "map": [
+    [ { "type": "event", "next": [0] } ],
+    [ { "type": "boss", "enemies": ["ash_king"] } ]
+  ]
+}

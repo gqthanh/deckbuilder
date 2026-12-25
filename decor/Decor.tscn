@@ -81,10 +81,10 @@ mouse_filter = 2
 [node name="Runes" type="TextureRect" parent="." unique_id=450373734]
 material = SubResource("runes_material")
 layout_mode = 0
-offset_left = 297.3
-offset_top = 96.3
-offset_right = 557.3
-offset_bottom = 230.3
+offset_left = 287.3
+offset_top = 78.3
+offset_right = 565.3
+offset_bottom = 212.3
 mouse_filter = 2
 texture = ExtResource("runes_texture")
 expand_mode = 1
@@ -115,13 +115,13 @@ Path = PackedVector2Array(910, 128, 730, 130, 1010, 130, 1150, 200, 905, 250, 11
 Speed = 20.0
 
 [node name="TorchLeft" parent="." unique_id=1082275805 instance=ExtResource("torch")]
-position = Vector2(150, 130)
+position = Vector2(150, 100)
 
 [node name="TorchRight" parent="." unique_id=1733292582 instance=ExtResource("torch")]
-position = Vector2(800, 130)
+position = Vector2(800, 100)
 
 [node name="TorchFar" parent="." unique_id=412226447 instance=ExtResource("torch")]
-position = Vector2(1123, 130)
+position = Vector2(1123, 100)
 
 [node name="Fog" type="ColorRect" parent="." unique_id=1056173851]
 material = SubResource("fog_material")

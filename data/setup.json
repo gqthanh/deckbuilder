@@ -63,21 +63,26 @@
         "encounters": [ ["fire_bat"], ["ash_wolf"], ["fire_bat", "fire_bat"] ] },
 
       { "minRooms": 2, "maxRooms": 4,
-        "types": { "combat": 3, "event": 2, "rest": 1 },
+        "types": { "combat": 3, "event": 2, "rest": 1, "treasure": 1 },
         "encounters": [ ["fire_bat", "fire_bat"], ["ash_wolf"], ["ash_wolf", "fire_bat"] ] },
 
       { "minRooms": 2, "maxRooms": 4,
-        "types": { "combat": 3, "event": 2, "rest": 1 },
+        "types": { "combat": 3, "event": 2, "rest": 1, "treasure": 1 },
         "encounters": [ ["soot_golem"], ["ash_wolf", "fire_bat"], ["ash_wolf"] ] },
 
       { "minRooms": 2, "maxRooms": 4,
-        "types": { "combat": 3, "event": 2, "rest": 1 },
+        "types": { "combat": 3, "event": 2, "rest": 1, "treasure": 1 },
         "encounters": [ ["soot_golem"], ["fire_bat", "fire_bat", "fire_bat"], ["ash_wolf", "fire_bat"] ] },
 
-      { "minRooms": 2, "maxRooms": 3, "always": "rest",
-        "types": { "combat": 2, "event": 1 },
-        "encounters": [ ["soot_golem", "fire_bat"], ["ash_wolf", "ash_wolf"] ] }
+      { "minRooms": 3, "maxRooms": 4,
+        "types": { "combat": 2 },
+        "encounters": [ ["soot_golem", "fire_bat"], ["ash_wolf", "ash_wolf"] ] },
+      
+      { "minRooms": 1, "maxRooms": 1, "always": "rest",
+        "types": { "combat": 1, "rest": 1 },
+        "encounters": [ ["soot_golem", "fire_bat"] ] }
     ],
     "boss": ["ash_king"]
   }
 }
+    

@@ -1,11 +1,11 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://doun7b2dtvoua"]
 
-[ext_resource type="Theme" uid="uid://cv581qu0fura0" path="res://scenes/theme.tres" id="theme"]
-[ext_resource type="Script" path="res://scripts/MapScreen.cs" id="screen"]
+[ext_resource type="Texture2D" uid="uid://bn3qsvn2qvrxt" path="res://assets/icons/card-draw.svg" id="deck"]
 [ext_resource type="PackedScene" uid="uid://ixv7y2ues0k6" path="res://decor/Decor.tscn" id="decor"]
-[ext_resource type="Texture2D" path="res://assets/icons/card-draw.svg" id="deck"]
+[ext_resource type="Script" uid="uid://c37kdvoir4rpj" path="res://scripts/MapScreen.cs" id="screen"]
+[ext_resource type="Theme" uid="uid://cv581qu0fura0" path="res://scenes/theme.tres" id="theme"]
 
-[node name="Map" type="Control"]
+[node name="Map" type="Control" unique_id=805866403]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -15,10 +15,10 @@ grow_vertical = 2
 theme = ExtResource("theme")
 script = ExtResource("screen")
 
-[node name="Decor" parent="." instance=ExtResource("decor")]
+[node name="Decor" parent="." unique_id=1305052628 instance=ExtResource("decor")]
 layout_mode = 1
 
-[node name="Shade" type="ColorRect" parent="."]
+[node name="Shade" type="ColorRect" parent="." unique_id=1876579574]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -28,7 +28,7 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.03, 0.035, 0.05, 0.78)
 
-[node name="Title" type="Label" parent="."]
+[node name="Title" type="Label" parent="." unique_id=1208532648]
 layout_mode = 0
 offset_left = 340.0
 offset_top = 24.0
@@ -39,7 +39,7 @@ theme_override_font_sizes/font_size = 40
 text = "Le donjon"
 horizontal_alignment = 1
 
-[node name="HpTitle" type="Label" parent="."]
+[node name="HpTitle" type="Label" parent="." unique_id=1299011473]
 layout_mode = 0
 offset_left = 40.0
 offset_top = 40.0
@@ -50,7 +50,7 @@ theme_override_colors/font_color = Color(1, 0.42, 0.37, 1)
 theme_override_font_sizes/font_size = 22
 text = "PV"
 
-[node name="Hp" type="Label" parent="."]
+[node name="Hp" type="Label" parent="." unique_id=113231169]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 76.0
@@ -61,7 +61,8 @@ theme_type_variation = &"NumberLabel"
 theme_override_font_sizes/font_size = 22
 text = "70 / 70"
 
-[node name="DeckIcon" type="TextureRect" parent="."]
+[node name="DeckIcon" type="TextureRect" parent="." unique_id=2079258027]
+unique_name_in_owner = true
 layout_mode = 0
 offset_left = 1156.0
 offset_top = 32.0
@@ -73,7 +74,7 @@ texture = ExtResource("deck")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Deck" type="Label" parent="."]
+[node name="Deck" type="Label" parent="." unique_id=522027335]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 1208.0
@@ -84,16 +85,16 @@ theme_type_variation = &"NumberLabel"
 theme_override_font_sizes/font_size = 22
 text = "8"
 
-[node name="Rooms" type="Control" parent="."]
+[node name="Rooms" type="Control" parent="." unique_id=1946628552]
 unique_name_in_owner = true
-layout_mode = 0
+anchors_preset = 0
 offset_left = 40.0
 offset_top = 120.0
 offset_right = 1240.0
 offset_bottom = 620.0
 mouse_filter = 2
 
-[node name="Message" type="Label" parent="."]
+[node name="Message" type="Label" parent="." unique_id=77475867]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 140.0

@@ -148,4 +148,16 @@ public class MapTests
         }
         Assert.Equal(CombatOutcome.Victory, combat.Outcome);
     }
+    
+    [Fact]
+    public void A_treasure_gives_a_rare_card_without_a_fight()
+    {
+        var data = Load("""[ [ { "type": "treasure", "next": [0] } ], [ { "type": "boss", "enemies": ["ash_king"] } ] ]""");
+        var run = new Run(data, HeroClass.Warrior, seed: 1);
+        var size = run.Deck.Count;
+        run.Enter(0);
+        Assert.Equal(size + 1, run.Deck.Count);
+        Assert.True(run.Deck[^1].Rarity >= Rarity.Rare);
+        Assert.Equal([0], run.AvailableRooms);
+    }
 }

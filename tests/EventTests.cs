@@ -128,4 +128,30 @@ public class EventTests
             Assert.All(roomEvent.Choices, choice => Assert.NotEqual("", choice.Result));
         }
     }
+    
+    [Fact]
+    public void Max_hp_rise_for_the_whole_run()
+    {
+        var data = Load($"[ {Event("""{ "type": "maxHp", "amount": 5 }""")} ]");
+        var max = data.HeroOf(HeroClass.Warrior).MaxHp;
+        var run = new Run(data, HeroClass.Warrior, seed: 1);
+        run.Enter(0);
+        run.Choose(run.CurrentEvent!.Choices[0]);
+        Assert.Equal(max + 5, run.Hero.MaxHp);
+        Assert.Equal(max + 5, run.Hp);
+        Assert.Equal(max, data.HeroOf(HeroClass.Warrior).MaxHp); // La partie suivante repart de la valeur normale.
+    }
+    
+    [Fact]
+    public void Max_hp_lose_for_the_whole_run()
+    {
+        var data = Load($"[ {Event("""{ "type": "maxHp", "amount": -5 }""")} ]");
+        var max = data.HeroOf(HeroClass.Warrior).MaxHp;
+        var run = new Run(data, HeroClass.Warrior, seed: 1);
+        run.Enter(0);
+        run.Choose(run.CurrentEvent!.Choices[0]);
+        Assert.Equal(max - 5, run.Hero.MaxHp);
+        Assert.Equal(max - 5, run.Hp);
+        Assert.Equal(max, data.HeroOf(HeroClass.Warrior).MaxHp); // La partie suivante repart de la valeur normale.
+    }
 }

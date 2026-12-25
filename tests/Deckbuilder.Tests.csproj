@@ -14,5 +14,11 @@
     <ProjectReference Include="..\core\Deckbuilder.Core.csproj" />
     <!-- Les vrais fichiers du jeu, pour tester aussi les données. -->
     <None Include="..\data\*.json" LinkBase="data" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="..\data\events.json">
+      <Link>data\events.json</Link>
+    </None>
+    <None Update="..\data\setup-test.json">
+      <Link>data\setup-test.json</Link>
+    </None>
   </ItemGroup>
 </Project>

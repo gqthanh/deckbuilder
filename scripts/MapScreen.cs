@@ -21,7 +21,7 @@ public partial class MapScreen : Control
     {
         _rooms = GetNode<Control>("%Rooms");
         _message = GetNode<Label>("%Message");
-
+        
         if (Game.Run is null)
         {
             // Pas de partie sans héros.
@@ -72,6 +72,7 @@ public partial class MapScreen : Control
         {
             RoomType.Rest => ("campfire", $"Repos : rend {run.RestHeal} PV."),
             RoomType.Event => ("uncertainty", "Événement : tu ne sauras qu'en entrant."),
+            RoomType.Treasure => ("open-treasure-chest", "Trésor : une carte rare ou mieux."),
             RoomType.Boss => ("crowned-skull", $"Boss : {EnemyNames(run, room)}"),
             _ => ("crossed-swords", $"Combat : {EnemyNames(run, room)}"),
         };
@@ -104,6 +105,11 @@ public partial class MapScreen : Control
         {
             case RoomType.Rest:
                 _message.Text = $"Tu te reposes près du feu : +{run.Hp - hpBefore} PV.";
+                ShowMap(run);
+                break;
+            
+            case RoomType.Treasure:
+                _message.Text = $"Dans le coffre, tu trouve la carte : {run.Deck[^1].Name}.";
                 ShowMap(run);
                 break;
 

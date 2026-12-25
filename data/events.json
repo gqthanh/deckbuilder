@@ -40,5 +40,15 @@
       { "text": "T'adosser à lui et te reposer",
         "result": "La pierre est encore chaude. Tu dors une heure au son d'un ronflement de volcan.",
         "effects": [ { "type": "hp", "amount": 6 } ] }
+    ] },
+
+  { "id": "spellbook", "title": "Grimoire", "icon": "spell-book",
+    "text": "Vous trouvez un grimoire par terre.",
+    "choices": [
+      { "text": "L'ouvrir",
+        "result": "En l'ouvrant, une boule de feu en sort et vous blesse.",
+        "effects": [ { "type": "hp", "amount": -12 } ] },
+      { "text": "Le laisser",
+        "result": "Tu laisses le livre et poursuis ton chemin." }
     ] }
 ]

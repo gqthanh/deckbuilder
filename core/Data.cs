@@ -97,7 +97,7 @@ public sealed record HeroData
     };
 }
 
-public enum RoomType { Combat, Rest, Boss, Event }
+public enum RoomType { Combat, Rest, Boss, Event, Treasure }
 
 /// <summary>Une salle de la carte.</summary>
 public sealed record RoomData
