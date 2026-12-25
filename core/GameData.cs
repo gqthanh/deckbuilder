@@ -169,7 +169,7 @@ public sealed class GameData
         {
             var name = $"equipment.json, « {item.Id} »";
             Require(item.Level >= 1 && item.Level <= Setup.Levels.Max, $"{name} : « level » doit être entre 1 et {Setup.Levels.Max}, le niveau maximum.");
-            Require(item.MaxHp > 0 || item.Energy > 0 || item.CardsPerTurn > 0 || item.StartEffects.Count > 0, $"{name} : il n'apporte rien.");
+            Require(item.MaxHp > 0 || item.Energy > 0 || item.CardsPerTurn > 0 || item.ExperiencePercent > 0 || item.StartEffects.Count > 0, $"{name} : il n'apporte rien.");
             // Au début du combat, le joueur n'a encore désigné personne.
             Require(!item.StartEffects.Any(effect => effect.NeedsTarget), $"{name} : un effet de départ ne peut pas viser une cible. Ajoute « \"scope\": \"allOpponents\" » ou « \"self\" ».");
         }

@@ -55,7 +55,8 @@ public sealed class Run(GameData data, HeroData hero, int seed)
             if (!IsOver) return 0;
             var rules = data.Setup.Experience;
             var floorsCleared = _roomDone ? Floor : Floor - 1; // Un étage perdu ne compte pas.
-            return rules.PerRun + floorsCleared * rules.PerFloor + (IsWon ? rules.Victory : 0);
+            var experience = rules.PerRun + floorsCleared * rules.PerFloor + (IsWon ? rules.Victory : 0);
+            return experience * (100 + Hero.ExperiencePercent) / 100;
         }
     }
 

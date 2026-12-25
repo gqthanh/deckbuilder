@@ -33,6 +33,9 @@ public sealed record EquipmentData
     public int MaxHp { get; init; }
     public int Energy { get; init; }
     public int CardsPerTurn { get; init; }
+    
+    /// <summary>L'expérience en plus à la fin de la partie, en pourcentage.</summary>
+    public int ExperiencePercent { get; init; }
 
     /// <summary>Joués au début de chaque combat. Ce sont les mêmes briques que sur les cartes.</summary>
     public IReadOnlyList<Effect> StartEffects { get; init; } = [];
@@ -44,6 +47,7 @@ public sealed record EquipmentData
         if (Energy > 0) lines.Add($"+{Energy} énergie par tour");
         if (CardsPerTurn > 0) lines.Add($"+{CardsPerTurn} carte piochée par tour");
         if (StartEffects.Count > 0) lines.Add("Début du combat : " + string.Join(" ", StartEffects.Select(e => e.Describe(wearer))));
+        if (ExperiencePercent > 0) lines.Add($"+{ExperiencePercent} % d'expérience");
         return string.Join("\n", lines);
     }
 }
@@ -63,6 +67,11 @@ public sealed class Loadout(HeroData hero, HeroProgress progress, GameData data)
 {
     public LevelState Level => data.Setup.Levels.StateOf(progress.Experience);
 
+    /// <summary>Les places vides que le joueur pourrait remplir tout de suite.</summary>
+    public int FreeSlots => Enum.GetValues<EquipmentSlot>().Count(slot =>
+        Items.Any(item => item.Slot == slot && StateOf(item) == EquipmentState.Available) &&
+        !Worn.Any(item => item.Slot == slot));
+
     /// <summary>Tout ce que cette classe pourra porter un jour, du plus simple au plus puissant.</summary>
     public IReadOnlyList<EquipmentData> Items { get; } = data.Equipment.Values
         .Where(item => item.Class is null || item.Class == hero.Class)
@@ -78,6 +87,7 @@ public sealed class Loadout(HeroData hero, HeroProgress progress, GameData data)
         Energy = hero.Energy + Worn.Sum(item => item.Energy),
         CardsPerTurn = hero.CardsPerTurn + Worn.Sum(item => item.CardsPerTurn),
         StartEffects = Worn.SelectMany(item => item.StartEffects).ToList(),
+        ExperiencePercent = Worn.Sum(item => item.ExperiencePercent),
     };
 
     /// <summary>

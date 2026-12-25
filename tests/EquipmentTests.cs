@@ -159,4 +159,14 @@ public class EquipmentTests
         var items = new Loadout(data.HeroOf(heroClass), new HeroProgress(), data).Items;
         Assert.All(Enum.GetValues<EquipmentSlot>(), slot => Assert.Contains(items, item => item.Slot == slot));
     }
+    
+    [Fact]
+    public void Free_slots_are_the_empty_ones_that_can_be_filled()
+    {
+        Assert.Equal(1, LoadoutAt(level: 1).FreeSlots); // Seul le bâton est portable.
+        var loadout = LoadoutAt(level: 3);
+        Assert.Equal(3, loadout.FreeSlots);
+        Toggle(loadout, "sword");
+        Assert.Equal(2, loadout.FreeSlots);
+    }
 }

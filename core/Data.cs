@@ -87,6 +87,10 @@ public sealed record HeroData
     [JsonIgnore]
     public IReadOnlyList<string> UnlockedCards { get; init; } = [];
     
+    /// <summary>L'expérience en plus à la fin de la partie, en pourcentage. Vient des équipements portés.</summary>
+    [JsonIgnore]
+    public int ExperiencePercent { get; init; }
+    
     /// <summary>Joués au début de chaque combat : ils viennent des équipements portés.</summary>
     [JsonIgnore]
     public IReadOnlyList<Effect> StartEffects { get; init; } = [];

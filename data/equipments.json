@@ -27,6 +27,13 @@
   { "id": "rune_plate", "name": "Plastron runique", "icon": "breastplate", "slot": "armor", "level": 16,
     "maxHp": 8, "startEffects": [ { "type": "block", "amount": 4 } ] },
 
+  { "id": "fire_mantle", "name": "Manteau de feu", "icon": "fire-shield", "slot": "armor", "class": "mage", "level": 20,
+    "maxHp": 6, "startEffects": [ { "type": "block", "amount": 4 },
+    { "type": "status", "status": "burn", "amount": 2, "scope": "allOpponents" } ] },
+  
+  { "id": "book_of_lore", "name": "Livre du savoir", "icon": "spell-book", "slot": "trinket", "level": 5,
+    "experiencePercent": 20 },
+
   { "id": "swift_ring", "name": "Bague de vivacité", "icon": "ring", "slot": "trinket", "level": 6,
     "startEffects": [ { "type": "draw", "amount": 1 } ] },
 

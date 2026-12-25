@@ -37,5 +37,6 @@ public partial class HeroChoice : PanelContainer
         GetNode<Label>("%Description").Text = hero.Description;
         GetNode<Label>("%Deck").Text = string.Join(", ", hero.Deck.Select(entry => $"{entry.Value} × {data.Cards[entry.Key].Name}"));
         GetNode<Button>("%SkillsButton").Text = $"Compétences ({tree.Points})";
+        GetNode<Button>("%EquipmentButton").Text = $"Équipement ({Game.LoadoutOf(hero).FreeSlots})";
     }
 }
