@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://cqxfp4guwa1kk" path="res://scenes/Creature.tscn" id="creature"]
+[ext_resource type="Texture2D" path="res://assets/enemies/soot_golem.png" id="image"]
+[ext_resource type="Texture2D" path="res://assets/enemies/soot_golem_mask.png" id="mask"]
+[ext_resource type="Shader" path="res://decor/enemy.gdshader" id="shader"]
+
+[sub_resource type="ShaderMaterial" id="paint"]
+resource_local_to_scene = true
+shader = ExtResource("shader")
+shader_parameter/mask = ExtResource("mask")
+shader_parameter/speed = 0.8
+shader_parameter/breath = 0.008
+shader_parameter/still_below = 0.62
+shader_parameter/sway = 0.012
+shader_parameter/ripple = 0.0
+shader_parameter/embers = 1.1
+
+[node name="SootGolem" instance=ExtResource("creature")]
+Painted = true
+
+[node name="Highlight" parent="." index="0"]
+offset_top = -46.0
+
+[node name="Shadow" parent="." index="1"]
+offset_left = 0.0
+offset_top = 186.0
+offset_right = 222.0
+offset_bottom = 222.0
+
+[node name="Intent" parent="." index="2"]
+offset_top = -40.0
+offset_bottom = -4.0
+
+[node name="Portrait" parent="." index="3"]
+material = SubResource("paint")
+offset_left = -4.1
+offset_top = -8.2
+offset_right = 227.8
+offset_bottom = 223.8
+pivot_offset = Vector2(115.95, 232)
+texture = ExtResource("image")
