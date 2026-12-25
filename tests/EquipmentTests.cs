@@ -7,7 +7,7 @@ namespace Deckbuilder.Tests;
 /// <summary>Les équipements : qui peut les porter, et ce qu'ils changent en combat.</summary>
 public class EquipmentTests
 {
-    // ---- Quelques objets, indépendants de ceux de equipment.json ----
+    // ---- Quelques objets, indépendants de ceux de equipments.json ----
 
     private const string Items = """
         [ { "id": "stick", "name": "Bâton", "icon": "", "slot": "weapon", "level": 1, "maxHp": 1 },
@@ -134,7 +134,7 @@ public class EquipmentTests
         Assert.Equal("wand", loaded.Of(HeroClass.Mage).Equipment[EquipmentSlot.Weapon]);
     }
 
-    // ---- Les fautes dans equipment.json ----
+    // ---- Les fautes dans equipments.json ----
 
     [Theory]
     [InlineData("\"level\": 0, \"maxHp\": 1", "level")]
@@ -155,7 +155,7 @@ public class EquipmentTests
     [InlineData(HeroClass.Mage)]
     public void Every_class_can_fill_every_slot(HeroClass heroClass)
     {
-        var data = Load(Read("equipment.json"));
+        var data = Load(Read("equipments.json"));
         var items = new Loadout(data.HeroOf(heroClass), new HeroProgress(), data).Items;
         Assert.All(Enum.GetValues<EquipmentSlot>(), slot => Assert.Contains(items, item => item.Slot == slot));
     }
