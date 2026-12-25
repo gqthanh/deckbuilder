@@ -1,0 +1,128 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/EquipmentNode.cs" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/relic-blade.svg" id="icon"]
+
+[sub_resource type="StyleBoxFlat" id="normal"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+bg_color = Color(0.13, 0.12, 0.13, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.8, 0.5, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="hover"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+bg_color = Color(0.24, 0.2, 0.17, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.92, 0.75, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="disabled"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+bg_color = Color(0.09, 0.1, 0.125, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.36, 0.38, 0.42, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="worn"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+bg_color = Color(0.08, 0.16, 0.2, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.56, 0.77, 0.85, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="EquipmentNode" type="Button"]
+custom_minimum_size = Vector2(284, 124)
+offset_right = 284.0
+offset_bottom = 124.0
+focus_mode = 0
+theme_override_styles/normal = SubResource("normal")
+theme_override_styles/pressed = SubResource("hover")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/disabled = SubResource("disabled")
+script = ExtResource("script")
+WornStyle = SubResource("worn")
+
+[node name="Icon" type="TextureRect" parent="."]
+unique_name_in_owner = true
+self_modulate = Color(1, 0.88, 0.66, 1)
+layout_mode = 0
+offset_left = 12.0
+offset_top = 14.0
+offset_right = 60.0
+offset_bottom = 62.0
+mouse_filter = 2
+texture = ExtResource("icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 70.0
+offset_top = 14.0
+offset_right = 222.0
+offset_bottom = 40.0
+theme_type_variation = &"NumberLabel"
+text = "Nom"
+
+[node name="Bonus" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 70.0
+offset_top = 40.0
+offset_right = 276.0
+offset_bottom = 120.0
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 16
+text = "+5 PV maximum"
+autowrap_mode = 2
+
+[node name="Level" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 214.0
+offset_top = 14.0
+offset_right = 274.0
+offset_bottom = 40.0
+theme_type_variation = &"NumberLabel"
+theme_override_colors/font_color = Color(1, 0.88, 0.66, 1)
+theme_override_font_sizes/font_size = 16
+text = "Niv. 2"
+horizontal_alignment = 2

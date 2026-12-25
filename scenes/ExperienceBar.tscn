@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ExperienceBar.cs" id="script"]
+
+[sub_resource type="StyleBoxFlat" id="fill"]
+bg_color = Color(0.86, 0.58, 0.2, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.3, 0.32, 0.35, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[node name="ExperienceBar" type="HBoxContainer"]
+custom_minimum_size = Vector2(340, 26)
+size_flags_horizontal = 4
+theme_override_constants/separation = 12
+script = ExtResource("script")
+
+[node name="Level" type="Label" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(92, 0)
+layout_mode = 2
+theme_type_variation = &"NumberLabel"
+theme_override_colors/font_color = Color(1, 0.88, 0.66, 1)
+text = "Niveau 1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Bar" type="ProgressBar" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+custom_minimum_size = Vector2(0, 24)
+theme_override_styles/fill = SubResource("fill")
+max_value = 40.0
+value = 12.0
+show_percentage = false
+
+[node name="Amount" type="Label" parent="Bar"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"NumberLabel"
+theme_override_font_sizes/font_size = 16
+text = "12 / 40"
+horizontal_alignment = 1
+vertical_alignment = 1

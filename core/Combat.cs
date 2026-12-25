@@ -46,6 +46,9 @@ public sealed class Combat
     {
         if (Turn > 0) throw new InvalidOperationException("Le combat a déjà commencé.");
         StartPlayerTurn();
+        
+        // Après le début du tour, qui remet l'armure et l'énergie à leur valeur de départ.
+        RunEffects(Player.Data.StartEffects, new EffectContext(this, Player, null));
     }
 
     public PlayCheck CanPlay(Card card, Creature? target)

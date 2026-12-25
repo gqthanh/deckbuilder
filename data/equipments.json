@@ -1,0 +1,38 @@
+[
+  { "id": "guard_sword", "name": "Épée de garde", "icon": "pointy-sword", "slot": "weapon", "class": "warrior", "level": 2,
+    "startEffects": [ { "type": "block", "amount": 3 } ] },
+
+  { "id": "ember_blade", "name": "Lame de braise", "icon": "relic-blade", "slot": "weapon", "class": "warrior", "level": 8,
+    "startEffects": [ { "type": "status", "status": "burn", "amount": 2, "scope": "allOpponents" } ] },
+
+  { "id": "winged_sword", "name": "Épée ailée", "icon": "winged-sword", "slot": "weapon", "class": "warrior", "level": 14,
+    "startEffects": [ { "type": "status", "status": "strength", "amount": 1, "scope": "self" } ] },
+
+  { "id": "gnarled_staff", "name": "Bâton noueux", "icon": "wizard-staff", "slot": "weapon", "class": "mage", "level": 2,
+    "startEffects": [ { "type": "status", "status": "burn", "amount": 1, "scope": "allOpponents" } ] },
+
+  { "id": "moon_staff", "name": "Bâton de lune", "icon": "crescent-staff", "slot": "weapon", "class": "mage", "level": 8,
+    "startEffects": [ { "type": "status", "status": "frost", "amount": 2, "scope": "allOpponents" } ] },
+
+  { "id": "bone_scepter", "name": "Sceptre d'os", "icon": "skull-staff", "slot": "weapon", "class": "mage", "level": 14,
+    "startEffects": [ { "type": "status", "status": "burn", "amount": 2, "scope": "allOpponents" },
+      { "type": "status", "status": "frost", "amount": 2, "scope": "allOpponents" } ] },
+
+  { "id": "travel_cape", "name": "Cape de voyage", "icon": "cape", "slot": "armor", "level": 4,
+    "maxHp": 3 },
+
+  { "id": "chain_mail", "name": "Cotte de mailles", "icon": "chain-mail", "slot": "armor", "level": 10,
+    "maxHp": 6 },
+
+  { "id": "rune_plate", "name": "Plastron runique", "icon": "breastplate", "slot": "armor", "level": 16,
+    "maxHp": 8, "startEffects": [ { "type": "block", "amount": 4 } ] },
+
+  { "id": "swift_ring", "name": "Bague de vivacité", "icon": "ring", "slot": "trinket", "level": 6,
+    "startEffects": [ { "type": "draw", "amount": 1 } ] },
+
+  { "id": "thorn_necklace", "name": "Collier d'épines", "icon": "gem-necklace", "slot": "trinket", "level": 12,
+    "startEffects": [ { "type": "status", "status": "thorn", "amount": 1, "scope": "self" } ] },
+
+  { "id": "ash_crown", "name": "Couronne de cendre", "icon": "crown", "slot": "trinket", "level": 18,
+    "startEffects": [ { "type": "energy", "amount": 1 }, { "type": "draw", "amount": 1 } ] }
+]

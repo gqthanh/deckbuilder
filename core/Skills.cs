@@ -51,7 +51,7 @@ public enum SkillState
 }
 
 /// <summary>L'arbre d'un héros : les nœuds viennent de setup.json, les achats de la sauvegarde.</summary>
-public sealed class SkillTree(HeroData hero, HeroProgress progress)
+public sealed class SkillTree(HeroData hero, HeroProgress progress, LevelCurve levels)
 {
     public IReadOnlyList<SkillData> Skills => hero.Skills;
 
@@ -61,7 +61,9 @@ public sealed class SkillTree(HeroData hero, HeroProgress progress)
     /// Les points restants sont calculés, jamais enregistrés. Un nœud retiré de setup.json
     /// est ainsi remboursé tout seul, et un prix modifié s'applique aussitôt.
     /// </summary>
-    public int Points => Math.Max(0, progress.Earned - Owned.Sum(s => s.Cost));
+    public int Points => Math.Max(0, Level.SkillPoints - Owned.Sum(s => s.Cost));
+
+    public LevelState Level => levels.StateOf(progress.Experience);
 
     /// <summary>Le héros avec tous ses bonus : c'est lui qui part dans le donjon.</summary>
     public HeroData Hero => hero with

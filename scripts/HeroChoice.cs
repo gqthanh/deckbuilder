@@ -15,11 +15,15 @@ public partial class HeroChoice : PanelContainer
     public event Action<HeroClass>? Chosen;
     /// <summary>Le joueur veut voir l'arbre de ce héros.</summary>
     public event Action<HeroClass>? SkillsAsked;
+    
+    /// <summary>Le joueur veut changer l'équipement de ce héros.</summary>
+    public event Action<HeroClass>? EquipmentAsked;
 
     public override void _Ready()
     {
         GetNode<Button>("%ChooseButton").Pressed += () => Chosen?.Invoke(_heroClass);
         GetNode<Button>("%SkillsButton").Pressed += () => SkillsAsked?.Invoke(_heroClass);
+        GetNode<Button>("%EquipmentButton").Pressed += () => EquipmentAsked?.Invoke(_heroClass);
     }
 
     /// <summary>À appeler une fois le panneau ajouté à la scène.</summary>
@@ -28,8 +32,10 @@ public partial class HeroChoice : PanelContainer
         _heroClass = hero.Class;
         // Le même portrait qu'en combat, avec un joueur tout neuf : ses PV sont au maximum.
         HeroViews.AddTo(GetNode("%HeroSlot"), new Player(hero));
+        var tree = Game.TreeOf(hero);
+        GetNode<ExperienceBar>("%Experience").Display(tree.Level);
         GetNode<Label>("%Description").Text = hero.Description;
         GetNode<Label>("%Deck").Text = string.Join(", ", hero.Deck.Select(entry => $"{entry.Value} × {data.Cards[entry.Key].Name}"));
-        GetNode<Button>("%SkillsButton").Text = "Compétences (" + Game.TreeOf(hero).Points + ")";
+        GetNode<Button>("%SkillsButton").Text = $"Compétences ({tree.Points})";
     }
 }

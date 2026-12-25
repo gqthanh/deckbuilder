@@ -28,7 +28,7 @@ public partial class SkillNode : Button
         {
             SkillState.Owned => "Déjà acheté.",
             SkillState.Available => $"Clique pour l'acheter ({skill.Cost}).",
-            SkillState.TooExpensive => "Il te manque des points : termine d'autres étages.",
+            SkillState.TooExpensive => "Il te manque des points : chaque niveau en donne un.",
             _ => "Achète d'abord les compétences reliées au-dessus.",
         };
         if (skill.Card is not null)

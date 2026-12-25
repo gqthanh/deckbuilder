@@ -22,23 +22,27 @@ public sealed class GameData
     public IReadOnlyDictionary<string, EnemyData> Enemies { get; }
     public IReadOnlyDictionary<string, RoomEvent> Events { get; }
     
+    public IReadOnlyDictionary<string, EquipmentData> Equipment { get; }
+    
     public CombatSetup Setup { get; }
 
-    private GameData(List<CardData> cards, List<EnemyData> enemies, CombatSetup setup, List<RoomEvent> events)
+    private GameData(List<CardData> cards, List<EnemyData> enemies, CombatSetup setup, List<RoomEvent> events, List<EquipmentData> equipment)
     {
         Cards = Index(cards, c => c.Id, "cards.json");
         Enemies = Index(enemies, e => e.Id, "enemies.json");
         Events = Index(events, e => e.Id, "events.json");
+        Equipment = Index(equipment, e => e.Id, "equipment.json");
         Setup = setup;
         Validate();
     }
 
-    /// <param name="eventsJson">Facultatif, pour les tests qui ne parlent pas d'événements.</param>
-    public static GameData Parse(string cardsJson, string enemiesJson, string setupJson, string eventsJson = "[]") => new(
+    /// <param name="equipmentJson">Facultatif, pour les tests qui ne parlent pas d'équipements.</param>
+    public static GameData Parse(string cardsJson, string enemiesJson, string setupJson, string eventsJson = "[]", string equipmentJson = "[]") => new(
         Read<List<CardData>>(cardsJson, "cards.json"),
         Read<List<EnemyData>>(enemiesJson, "enemies.json"),
         Read<CombatSetup>(setupJson, "setup.json"),
-        Read<List<RoomEvent>>(eventsJson, "events.json"));
+        Read<List<RoomEvent>>(eventsJson, "events.json"),
+        Read<List<EquipmentData>>(equipmentJson, "equipment.json"));
     
     public HeroData HeroOf(HeroClass heroClass) => Setup.Heroes.First(h => h.Class == heroClass);
 
@@ -66,11 +70,13 @@ public sealed class GameData
         Require(Setup.Heroes.DistinctBy(h => h.Class).Count() == Setup.Heroes.Count, "setup.json : deux héros ont la même classe.");
         foreach (var hero in Setup.Heroes) ValidateHero(hero);
 
+        ValidateLevels();
         Require(Setup.RewardCards > 0, "setup.json : « rewardCards » doit valoir au moins 1.");
         Require(Setup.RestHealPercent is > 0 and <= 100, "setup.json : « restHealPercent » doit être entre 1 et 100.");
         ValidateDungeon();
         if (Setup.Map is not null) ValidateMap(Setup.Map);
         ValidateEvents();
+        ValidateEquipment();
     }
 
     private void ValidateHero(HeroData hero)
@@ -84,6 +90,16 @@ public sealed class GameData
         }
         Require(Cards.Values.Any(c => (c.Pools & hero.Pools) != 0), $"cards.json : aucune carte dans les pools de « {hero.Name} ».");
         ValidateSkills(hero);
+    }
+    
+    /// <summary>Un niveau gratuit ferait tourner le calcul du niveau pour rien : on le refuse ici.</summary>
+    private void ValidateLevels()
+    {
+        var (levels, experience) = (Setup.Levels, Setup.Experience);
+        Require(levels.Max >= 2, "setup.json, « levels » : « max » doit valoir au moins 2.");
+        Require(levels.First > 0 && levels.Growth >= 0, "setup.json, « levels » : « first » doit valoir au moins 1, et « growth » au moins 0.");
+        Require(experience.PerRun >= 0 && experience.PerFloor >= 0, "setup.json, « experience » : aucune valeur ne peut être négative.");
+        Require(experience.Victory > 0, "setup.json, « experience » : « victory » doit valoir au moins 1, pour qu'une victoire rapporte plus qu'une défaite.");
     }
     
     /// <summary>Un nœud impossible à acheter ou sans effet doit être signalé au lancement.</summary>
@@ -143,6 +159,19 @@ public sealed class GameData
             foreach (var gain in roomEvent.Choices.SelectMany(choice => choice.Effects).OfType<GainCardEffect>())
             foreach (var hero in Setup.Heroes)
                 Require(Cards.Values.Any(card => (card.Pools & hero.Pools) != 0 && card.Rarity >= gain.AtLeast), $"{name} : aucune carte assez rare pour « {hero.Name} ».");
+        }
+    }
+    
+    /// <summary>Un équipement impossible à porter ou sans effet doit être signalé au lancement.</summary>
+    private void ValidateEquipment()
+    {
+        foreach (var item in Equipment.Values)
+        {
+            var name = $"equipment.json, « {item.Id} »";
+            Require(item.Level >= 1 && item.Level <= Setup.Levels.Max, $"{name} : « level » doit être entre 1 et {Setup.Levels.Max}, le niveau maximum.");
+            Require(item.MaxHp > 0 || item.Energy > 0 || item.CardsPerTurn > 0 || item.StartEffects.Count > 0, $"{name} : il n'apporte rien.");
+            // Au début du combat, le joueur n'a encore désigné personne.
+            Require(!item.StartEffects.Any(effect => effect.NeedsTarget), $"{name} : un effet de départ ne peut pas viser une cible. Ajoute « \"scope\": \"allOpponents\" » ou « \"self\" ».");
         }
     }
 

@@ -27,6 +27,7 @@ public partial class SkillTreeScreen : Control
         
         _data = Game.LoadData();
         _tree = Game.TreeOf(_data.HeroOf(Game.TreeClass));
+        GetNode<ExperienceBar>("%Experience").Display(_tree.Level);
         _hero = HeroViews.AddTo(GetNode("%HeroSlot"), new Player(_tree.Hero));
         Refresh();
     }

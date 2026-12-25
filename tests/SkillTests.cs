@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Deckbuilder.Tests;
 
-/// <summary>L'arbre de compétences, les points et la sauvegarde.</summary>
+/// <summary>L'arbre de compétences et la sauvegarde. L'expérience a ses propres tests, dans LevelTests.</summary>
 public class SkillTests
 {
     // ---- Un arbre minuscule, indépendant de celui de setup.json ----
@@ -32,8 +32,7 @@ public class SkillTests
         var setup = JsonNode.Parse(Read("setup.json"))!;
         foreach (var hero in setup["heroes"]!.AsArray()) hero!["skills"] = JsonNode.Parse(skills);
         setup["rewardCards"] = 999; // Toutes les cartes possibles d'un coup.
-        setup["pointsPerFloor"] = 1;
-        setup["bossPoints"] = 2;
+        setup["levels"] = JsonNode.Parse("""{ "max": 100 }"""); // Assez de niveaux pour tous les achats.
         // Un repos, puis un boss.
         setup["map"] = JsonNode.Parse("""[ [ { "type": "rest", "next": [0] } ], [ { "type": "boss", "enemies": ["ash_king"] } ] ]""");
         var enemies = JsonNode.Parse(Read("enemies.json"))!;
@@ -44,9 +43,14 @@ public class SkillTests
     private static SkillTree TreeWith(int points, HeroProgress? progress = null)
     {
         progress ??= new HeroProgress();
-        progress.Earned = points;
-        return new SkillTree(Load().HeroOf(HeroClass.Warrior), progress);
+        var data = Load();
+        progress.Experience = data.Setup.Levels.TotalFor(points + 1);
+        return new SkillTree(data.HeroOf(HeroClass.Warrior), progress, data.Setup.Levels);
     }
+
+    /// <summary>L'arbre d'un héros qui a gagné ce nombre de points.</summary>
+    private static SkillTree TreeOf(GameData data, HeroData hero, int points) =>
+        new(hero, new HeroProgress { Experience = data.Setup.Levels.TotalFor(points + 1) }, data.Setup.Levels);
 
     private static SkillData Skill(SkillTree tree, string id) => tree.Skills.Single(s => s.Id == id);
 
@@ -105,7 +109,7 @@ public class SkillTests
     {
         var data = Load();
         var hero = data.HeroOf(HeroClass.Warrior);
-        var tree = new SkillTree(hero, new HeroProgress { Earned = 8 });
+        var tree = TreeOf(data, hero, points: 8);
         Assert.All(tree.Skills, skill => Assert.True(tree.Buy(skill)));
 
         Assert.Equal(hero.MaxHp + 8, tree.Hero.MaxHp);
@@ -126,49 +130,11 @@ public class SkillTests
     public void A_card_is_offered_only_once_unlocked()
     {
         var data = Load();
-        var tree = new SkillTree(data.HeroOf(HeroClass.Warrior), new HeroProgress { Earned = 3 });
+        var tree = TreeOf(data, data.HeroOf(HeroClass.Warrior), points: 3);
         Assert.DoesNotContain(new Run(data, tree.Hero, seed: 1).DrawRewards(), c => c.Id == "test");
         Buy(tree, "a");
         Buy(tree, "b");
         Assert.Contains(new Run(data, tree.Hero, seed: 1).DrawRewards(), c => c.Id == "test");
-    }
-
-    // ---- Les points d'une partie ----
-
-    [Fact]
-    public void Points_count_the_cleared_floors_and_the_boss()
-    {
-        var run = new Run(Load(), HeroClass.Warrior, seed: 1);
-        Assert.Equal(0, run.SkillPoints);
-        run.Enter(0);
-        Assert.Equal(1, run.SkillPoints);
-        run.Enter(0);
-        Assert.Equal(1, run.SkillPoints); // Le boss n'est pas encore vaincu.
-        Assert.False(run.IsOver);
-
-        var combat = run.StartCombat();
-        combat.Start();
-        while (combat.Outcome == CombatOutcome.Ongoing)
-        {
-            var card = combat.Hand.FirstOrDefault(c => combat.CanPlay(c, combat.Enemies[0]) == PlayCheck.Ok);
-            if (card is null) combat.EndTurn();
-            else combat.PlayCard(card, combat.Enemies[0]);
-        }
-        Assert.True(run.IsOver);
-        Assert.Equal(2 + 2, run.SkillPoints);
-    }
-
-    [Fact]
-    public void A_lost_floor_gives_nothing()
-    {
-        var run = new Run(Load(), HeroClass.Warrior, seed: 1);
-        run.Enter(0);
-        run.Enter(0);
-        var combat = run.StartCombat();
-        combat.Start();
-        while (combat.Outcome == CombatOutcome.Ongoing) combat.EndTurn();
-        Assert.True(run.IsOver);
-        Assert.Equal(1, run.SkillPoints);
     }
 
     // ---- La sauvegarde ----
@@ -177,13 +143,13 @@ public class SkillTests
     public void Progress_survives_a_save()
     {
         var progress = new Progress();
-        progress.Of(HeroClass.Mage).Earned = 7;
+        progress.Of(HeroClass.Mage).Experience = 7;
         progress.Of(HeroClass.Mage).Skills.Add("a");
 
         var loaded = Progress.Parse(progress.ToJson());
-        Assert.Equal(7, loaded.Of(HeroClass.Mage).Earned);
+        Assert.Equal(7, loaded.Of(HeroClass.Mage).Experience);
         Assert.Equal(["a"], loaded.Of(HeroClass.Mage).Skills);
-        Assert.Equal(0, loaded.Of(HeroClass.Warrior).Earned); // Chaque classe a ses points.
+        Assert.Equal(0, loaded.Of(HeroClass.Warrior).Experience); // Chaque classe a son expérience.
     }
 
     [Theory]
@@ -222,10 +188,10 @@ public class SkillTests
     [MemberData(nameof(Heroes))]
     public void Every_real_tree_can_be_completed(HeroClass heroClass)
     {
-        var hero = GameData.Parse(Read("cards.json"), Read("enemies.json"), Read("setup.json")).HeroOf(heroClass);
-        var tree = new SkillTree(hero, new HeroProgress { Earned = hero.Skills.Sum(s => s.Cost) });
+        var data = GameData.Parse(Read("cards.json"), Read("enemies.json"), Read("setup.json"));
+        // Au niveau maximum : si ce test échoue, l'arbre coûte plus de points que les niveaux n'en donnent.
+        var tree = TreeOf(data, data.HeroOf(heroClass), data.Setup.Levels.Max - 1);
         Assert.All(tree.Skills.OrderBy(s => s.Row), skill => Assert.True(tree.Buy(skill), skill.Id));
-        Assert.Equal(0, tree.Points);
     }
     
     [Fact]

@@ -12,9 +12,15 @@ public static class Game
     private const string SavePath = "user://progress.json";
 
     private static Progress? _progress;
+    
+    /// <summary>Les dernières données lues. Chaque écran appelle LoadData avant tout le reste.</summary>
+    private static GameData _data = null!;
 
     /// <summary>La progression entre les parties, lue au premier besoin.</summary>
     private static Progress Progress => _progress ??= LoadProgress();
+    
+    /// <summary>Le prix des niveaux, pour les écrans qui montrent une barre d'expérience.</summary>
+    public static LevelCurve Levels => _data.Setup.Levels;
     
     /// <summary>Nul tant qu'aucun héros n'est choisi.</summary>
     public static Run? Run { get; set; }
@@ -24,27 +30,35 @@ public static class Game
 
     /// <summary>Lit les données du jeu.</summary>
     /// <exception cref="InvalidDataException">Un fichier de data/ contient une erreur.</exception>
-    public static GameData LoadData() =>
-        GameData.Parse(Read("cards.json"), Read("enemies.json"), Read("setup.json"), Read("events.json"));
+    public static GameData LoadData()
+    {
+        _data = GameData.Parse(Read("cards.json"), Read("enemies.json"), Read("setup.json"), Read("events.json"), Read("equipments.json"));
+        Progress.ConvertOldPoints(_data.Setup.Levels); // Sans effet sur une sauvegarde déjà convertie.
+        return _data;
+    }
 
     /// <summary>Place le héros choisi devant le donjon.</summary>
     public static void NewRun(GameData data, HeroClass heroClass)
     {
         var seed = Random.Shared.Next();
         Godot.GD.Print($"Graine de la partie : {seed}"); // Pour rejouer exactement les mêmes tirages.
-        Run = new Run(data, TreeOf(data.HeroOf(heroClass)).Hero, seed);
+        Run = new Run(data, LoadoutOf(data.HeroOf(heroClass)).Hero, seed);
     }
 
     /// <summary>L'arbre d'un héros, avec ce que le joueur y a déjà acheté.</summary>
-    public static SkillTree TreeOf(HeroData hero) => new(hero, Progress.Of(hero.Class));
+    public static SkillTree TreeOf(HeroData hero) => new(hero, Progress.Of(hero.Class), _data.Setup.Levels);
 
-    /// <summary>À appeler une seule fois, quand la partie est finie. Renvoie les points gagnés.</summary>
-    public static int FinishRun()
+    /// <summary>Ce que porte un héros, par-dessus les bonus de son arbre.</summary>
+    public static Loadout LoadoutOf(HeroData hero) => new(TreeOf(hero).Hero, Progress.Of(hero.Class), _data);
+    
+    /// <summary>À appeler une seule fois, quand la partie est finie. Renvoie l'expérience d'avant et d'après.</summary>
+    public static ExperienceGain FinishRun()
     {
-        var points = Run!.SkillPoints;
-        Progress.Of(Run.Hero.Class).Earned += points;
+        var progress = Progress.Of(Run!.Hero.Class);
+        var before = progress.Experience;
+        progress.Experience += Run.Experience;
         SaveProgress();
-        return points;
+        return new ExperienceGain(before, progress.Experience);
     }
 
     public static void SaveProgress()

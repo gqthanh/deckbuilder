@@ -296,12 +296,12 @@ public partial class CombatScreen : Control
 					ShowRewards();
 					break;
 				}
-				var points = $"Points de compétence gagnés : {Game.FinishRun()}.";
-				if (_run.IsWon) ShowOverlay("Donjon terminé", $"{_combat.Enemies[0].Name} est vaincu. Il te reste {_run.Hp} PV. {points}");
-				else ShowOverlay("Défaite", $"Étage {_run.Floor}, tour {_combat.Turn}. {points}");
-				// ShowOverlay(ended.Victory ? "Victoire" : "Défaite", ended.Victory
-				//     ? $"Combat gagné en {_combat.Turn} tours, avec {_combat.Player.Hp} PV restants."
-				//     : $"Tu as tenu {_combat.Turn} tours.");
+				var gain = Game.FinishRun();
+				var earned = $"Expérience gagnée : {gain.Amount}.";
+				if (_run.IsWon) ShowOverlay("Donjon terminé", $"{_combat.Enemies[0].Name} est vaincu. Il te reste {_run.Hp} PV. {earned}");
+				else ShowOverlay("Défaite", $"Étage {_run.Floor}, tour {_combat.Turn}. {earned}");
+				
+				await ShowExperience(gain);
 				break;
 		}
 	}
@@ -368,6 +368,20 @@ public partial class CombatScreen : Control
 			view.Grabbed += ChooseReward;
 		}
 		rewards.Show();
+	}
+	
+	/// <summary>Remplit la barre, puis annonce ce que les niveaux ont rapporté.</summary>
+	private async Task ShowExperience(ExperienceGain gain)
+	{
+		var bar = GetNode<ExperienceBar>("%Experience");
+		var levels = Game.Levels;
+		bar.Show();
+		await bar.Play(gain, levels);
+
+		var points = levels.StateOf(gain.After).SkillPoints - levels.StateOf(gain.Before).SkillPoints;
+		if (points > 0) GetNode<Label>("%OverlayText").Text += $"\nPoints de compétence gagnés : {points}.";
+		var items = Game.LoadoutOf(_run.Hero).UnlockedBy(gain);
+		if (items.Count > 0) GetNode<Label>("%OverlayText").Text += $"\nÉquipements débloqués : {string.Join(", ", items.Select(item => item.Name))}.";
 	}
 
 	private void ChooseReward(CardView view)

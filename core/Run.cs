@@ -47,13 +47,15 @@ public sealed class Run(GameData data, HeroData hero, int seed)
     /// <summary>Vrai quand la partie est finie, gagnée ou perdue.</summary>
     public bool IsOver => IsWon || Hp == 0;
 
-    /// <summary>Les points de compétence mérités : un étage perdu ne compte pas.</summary>
-    public int SkillPoints
+    /// <summary>L'expérience méritée. Rien avant la fin : une partie abandonnée ne rapporte pas.</summary>
+    public int Experience
     {
         get
         {
-            var floorsCleared = _roomDone ? Floor : Floor - 1;
-            return floorsCleared * data.Setup.PointsPerFloor + (IsWon ? data.Setup.BossPoints : 0);
+            if (!IsOver) return 0;
+            var rules = data.Setup.Experience;
+            var floorsCleared = _roomDone ? Floor : Floor - 1; // Un étage perdu ne compte pas.
+            return rules.PerRun + floorsCleared * rules.PerFloor + (IsWon ? rules.Victory : 0);
         }
     }
 
