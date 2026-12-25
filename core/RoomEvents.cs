@@ -79,9 +79,9 @@ public sealed record MaxHpEffect(int Amount) : RunEffect
     [JsonIgnore] public override bool IsCost => Amount < 0;
     
     /// <summary>Un événement ne tue jamais : le choix se ferme avant.</summary>
-    public override bool CanApply(Run run) => run.Hp + Amount > 0;
+    public override bool CanApply(Run run) => run.Hero.MaxHp + Amount > 0;
     
-    public override string Describe() => Amount < 0 ? $"Perds {-Amount} PV maximum" : $"Récupère {Amount} PV maximum";
+    public override string Describe() => Amount < 0 ? $"Perds {-Amount} PV maximum" : $"Gagne {Amount} PV maximum";
 
     public override string Apply(Run run)
     {

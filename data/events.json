@@ -46,8 +46,8 @@
     "text": "Vous trouvez un grimoire par terre.",
     "choices": [
       { "text": "L'ouvrir",
-        "result": "En l'ouvrant, une boule de feu en sort et vous blesse.",
-        "effects": [ { "type": "hp", "amount": -12 } ] },
+        "result": "En l'ouvrant, une boule de feu en sort et te blesse. Mais son savoir te rend plus solide.",
+        "effects": [ { "type": "hp", "amount": -12 }, { "type": "maxHp", "amount": 8 } ] },
       { "text": "Le laisser",
         "result": "Tu laisses le livre et poursuis ton chemin." }
     ] }

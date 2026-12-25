@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://doun7b2dtvoua"]
 
+[ext_resource type="PackedScene" path="res://scenes/CardList.tscn" id="3_yyirk"]
 [ext_resource type="Texture2D" uid="uid://bn3qsvn2qvrxt" path="res://assets/icons/card-draw.svg" id="deck"]
 [ext_resource type="PackedScene" uid="uid://ixv7y2ues0k6" path="res://decor/Decor.tscn" id="decor"]
 [ext_resource type="Script" uid="uid://c37kdvoir4rpj" path="res://scripts/MapScreen.cs" id="screen"]
@@ -14,6 +15,21 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("theme")
 script = ExtResource("screen")
+
+[node name="DeckList" parent="." unique_id=1530960524 instance=ExtResource("3_yyirk")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -350.0
+offset_top = -250.0
+offset_right = 350.0
+offset_bottom = 250.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="Decor" parent="." unique_id=1305052628 instance=ExtResource("decor")]
 layout_mode = 1

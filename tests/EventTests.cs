@@ -154,4 +154,14 @@ public class EventTests
         Assert.Equal(max - 5, run.Hp);
         Assert.Equal(max, data.HeroOf(HeroClass.Warrior).MaxHp); // La partie suivante repart de la valeur normale.
     }
+    
+    [Fact]
+    public void Losing_max_hp_does_not_hurt_a_wounded_hero()
+    {
+        var run = Enter("""{ "type": "hp", "amount": -30 }, { "type": "maxHp", "amount": -5 }""");
+        var max = run.Hero.MaxHp;
+        run.Choose(run.CurrentEvent!.Choices[0]);
+        Assert.Equal(max - 5, run.Hero.MaxHp);
+        Assert.Equal(max - 30, run.Hp);
+    }
 }

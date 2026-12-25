@@ -84,7 +84,7 @@ public sealed class Run(GameData data, HeroData hero, int seed)
     
     internal void RaiseMaxHp(int amount) {
         Hero = Hero with { MaxHp = Math.Max(Hero.MaxHp + amount, 1) };
-        ChangeHp(amount);
+        ChangeHp(Math.Max(amount, 0)); // Un gain soigne d'autant. Une perte ramène seulement les PV sous le nouveau maximum.
     }
 
     /// <summary>Les PV rendus par un repos.</summary>

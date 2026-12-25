@@ -16,7 +16,8 @@ public partial class MapScreen : Control
 
     private Control _rooms = null!;
     private Label _message = null!;
-
+    private CardList _deckList = null!;
+    
     public override void _Ready()
     {
         _rooms = GetNode<Control>("%Rooms");
@@ -29,6 +30,10 @@ public partial class MapScreen : Control
             return;
         }
 
+        _deckList = GetNode<CardList>("%DeckList");
+        var deckIcon = GetNode<Control>("%DeckIcon");
+        deckIcon.GuiInput += ToggleDeck;
+        _deckList.Openers = [deckIcon];
         _message.Text = "Choisis ta prochaine salle.";
         ShowMap(Game.Run!);
     }
@@ -109,7 +114,7 @@ public partial class MapScreen : Control
                 break;
             
             case RoomType.Treasure:
-                _message.Text = $"Dans le coffre, tu trouve la carte : {run.Deck[^1].Name}.";
+                _message.Text = $"Dans le coffre, tu trouves la carte : {run.Deck[^1].Name}.";
                 ShowMap(run);
                 break;
 
@@ -121,6 +126,21 @@ public partial class MapScreen : Control
                 GetTree().ChangeSceneToFile("res://scenes/Combat.tscn");
                 break;
         }
+    }
+    
+    /// <summary>Un clic sur l'icône ouvre la liste du deck, un second la referme.</summary>
+    private void ToggleDeck(InputEvent @event)
+    {
+        if (@event is not InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true }) return;
+
+        if (_deckList.Visible)
+        {
+            _deckList.Hide();
+            return;
+        }
+        // Hors combat, le deck n'est fait que de données : on fabrique des cartes et un héros neufs, juste pour l'affichage.
+        var run = Game.Run!;
+        _deckList.ShowCards(run.Deck.Select(data => new Card(data)), new Player(run.Hero));
     }
 
     // ---- Petits utilitaires -----------------------------------------------------------
