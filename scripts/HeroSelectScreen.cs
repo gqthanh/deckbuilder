@@ -29,16 +29,16 @@ public partial class HeroSelectScreen : Control
             var choice = ChoiceScene.Instantiate<HeroChoice>();
             GetNode("%Heroes").AddChild(choice); // Avant Setup : _Ready doit avoir eu lieu.
             choice.Setup(Game.LoadoutOf(hero).Hero, _data);
-            choice.Chosen += StartRun;
+            choice.Chosen += ShowDifficulties;
             choice.SkillsAsked += ShowSkills;
             choice.EquipmentAsked += ShowEquipment;
         }
     }
 
-    private void StartRun(HeroClass heroClass)
+    private void ShowDifficulties(HeroClass heroClass)
     {
-        Game.NewRun(_data, heroClass);
-        GetTree().ChangeSceneToFile("res://scenes/Map.tscn");
+        Game.TreeClass = heroClass;
+        GetTree().ChangeSceneToFile("res://scenes/DifficultySelect.tscn");
     }
     
     private void ShowSkills(HeroClass heroClass)

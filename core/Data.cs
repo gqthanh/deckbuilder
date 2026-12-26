@@ -63,6 +63,9 @@ public sealed record EnemyData
     public required string Icon { get; init; }
     /// <summary>Jouées dans l'ordre, en boucle.</summary>
     public required IReadOnlyList<EnemyMove> Moves { get; init; }
+    
+    /// <summary>Joués au début du combat, comme ceux du héros. La difficulté en ajoute.</summary>
+    public IReadOnlyList<Effect> StartEffects { get; init; } = [];
 }
 
 public sealed record HeroData
@@ -133,6 +136,9 @@ public sealed record CombatSetup
 
     /// <summary>L'expérience que demande chaque niveau.</summary>
     public LevelCurve Levels { get; init; } = new();
+    
+    /// <summary>Les difficultés, de la plus facile à la plus dure. Sans elles, le jeu reste comme avant.</summary>
+    public IReadOnlyList<DifficultyData> Difficulties { get; init; } = [new() { Id = "normal", Name = "Normale" }];
     
     /// <summary>PV rendus par un repos, en pourcentage des PV maximum.</summary>
     public int RestHealPercent { get; init; } = 30;

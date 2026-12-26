@@ -55,6 +55,18 @@
   "rewardCards": 3,
   "experience": { "perRun": 20, "perFloor": 10, "victory": 60 },
   "levels": { "max": 20, "first": 40, "growth": 5 },
+  "difficulties": [
+    { "id": "normal", "name": "Normale" },
+
+    { "id": "hard", "name": "Difficile", "level": 5, "enemyHpPercent": 15, "experiencePercent": 50,
+      "enemyStartEffects": [ { "type": "status", "status": "strength", "amount": 1, "scope": "self" } ] },
+
+    { "id": "nightmare", "name": "Cauchemar", "level": 10, "enemyHpPercent": 30, "experiencePercent": 100,
+      "enemyStartEffects": [ { "type": "status", "status": "strength", "amount": 2, "scope": "self" } ] },
+
+    { "id": "hell", "name": "Enfer", "level": 15, "enemyHpPercent": 50, "experiencePercent": 150,
+      "enemyStartEffects": [ { "type": "status", "status": "strength", "amount": 3, "scope": "self" } ] }
+  ],
   "restHealPercent": 30,
   "dungeon": {
     "floors": [

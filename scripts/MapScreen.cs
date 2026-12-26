@@ -34,6 +34,7 @@ public partial class MapScreen : Control
         var deckIcon = GetNode<Control>("%DeckIcon");
         deckIcon.GuiInput += ToggleDeck;
         _deckList.Openers = [deckIcon];
+        GetNode<Label>("Title").Text = $"Le donjon · {Game.Run.Difficulty.Name}";
         _message.Text = "Choisis ta prochaine salle.";
         ShowMap(Game.Run!);
     }

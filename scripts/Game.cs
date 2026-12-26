@@ -25,7 +25,7 @@ public static class Game
     /// <summary>Nul tant qu'aucun héros n'est choisi.</summary>
     public static Run? Run { get; set; }
     
-    /// <summary>La classe dont l'écran des compétences montre l'arbre.</summary>
+    /// <summary>La classe choisie, pour les écrans qui suivent : compétences, équipement, difficulté.</summary>
     public static HeroClass TreeClass { get; set; }
 
     /// <summary>Lit les données du jeu.</summary>
@@ -38,11 +38,11 @@ public static class Game
     }
 
     /// <summary>Place le héros choisi devant le donjon.</summary>
-    public static void NewRun(GameData data, HeroClass heroClass)
+    public static void NewRun(GameData data, HeroClass heroClass, DifficultyData difficulty)
     {
         var seed = Random.Shared.Next();
         Godot.GD.Print($"Graine de la partie : {seed}"); // Pour rejouer exactement les mêmes tirages.
-        Run = new Run(data, LoadoutOf(data.HeroOf(heroClass)).Hero, seed);
+        Run = new Run(data, LoadoutOf(data.HeroOf(heroClass)).Hero, seed, difficulty);
     }
 
     /// <summary>L'arbre d'un héros, avec ce que le joueur y a déjà acheté.</summary>

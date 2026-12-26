@@ -49,6 +49,9 @@ public sealed class Combat
         
         // Après le début du tour, qui remet l'armure et l'énergie à leur valeur de départ.
         RunEffects(Player.Data.StartEffects, new EffectContext(this, Player, null));
+        
+        foreach (var enemy in _enemies)
+            RunEffects(enemy.Data.StartEffects, new EffectContext(this, enemy, Player));
     }
 
     public PlayCheck CanPlay(Card card, Creature? target)

@@ -4,7 +4,7 @@ namespace Deckbuilder.Core;
 /// Une partie : la traversée d'un donjon, étage par étage, avec un deck qui grandit et des PV
 /// qui ne reviennent pas tout seuls. Un Combat oublie tout à la fin ; ce qui doit durer vit ici.
 /// </summary>
-public sealed class Run(GameData data, HeroData hero, int seed)
+public sealed class Run(GameData data, HeroData hero, int seed, DifficultyData? difficulty = null)
 {
     /// <summary>Une partie avec le héros de base, sans aucune compétence.</summary>
     public Run(GameData data, HeroClass heroClass, int seed) : this(data, data.HeroOf(heroClass), seed) { }
@@ -22,6 +22,9 @@ public sealed class Run(GameData data, HeroData hero, int seed)
 
     public IReadOnlyList<CardData> Deck => _deck;
     public HeroData Hero { get; private set; } = hero;
+    
+    /// <summary>Choisie au départ, elle ne change plus. Par défaut, la première de setup.json.</summary>
+    public DifficultyData Difficulty { get; } = difficulty ?? data.Setup.Difficulties[0];
 
     /// <summary>Les PV du héros entre deux combats.</summary>
     public int Hp { get; private set; } = hero.MaxHp;
@@ -56,7 +59,7 @@ public sealed class Run(GameData data, HeroData hero, int seed)
             var rules = data.Setup.Experience;
             var floorsCleared = _roomDone ? Floor : Floor - 1; // Un étage perdu ne compte pas.
             var experience = rules.PerRun + floorsCleared * rules.PerFloor + (IsWon ? rules.Victory : 0);
-            return experience * (100 + Hero.ExperiencePercent) / 100;
+            return experience * (100 + Hero.ExperiencePercent + Difficulty.ExperiencePercent) / 100;
         }
     }
 
@@ -98,7 +101,7 @@ public sealed class Run(GameData data, HeroData hero, int seed)
     {
         if (_roomDone || CurrentEvent is not null) throw new InvalidOperationException("Il n'y a pas de combat à mener ici.");
 
-        var combat = data.CreateCombat(Hero, _deck, CurrentRoom!.Enemies, _random.Next(), Hp);
+        var combat = data.CreateCombat(Hero, _deck, CurrentRoom!.Enemies, _random.Next(), Hp, Difficulty);
         combat.Happened += e =>
         {
             if (e is not CombatEnded ended) return;

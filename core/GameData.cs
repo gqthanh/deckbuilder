@@ -51,10 +51,10 @@ public sealed class GameData
         hero.Deck.SelectMany(entry => Enumerable.Repeat(Cards[entry.Key], entry.Value));
 
     /// <summary>Un combat au choix. Sans <paramref name="heroHp"/>, le héros a tous ses PV.</summary>
-    public Combat CreateCombat(HeroData hero, IEnumerable<CardData> deck, IEnumerable<string> enemies, int seed, int? heroHp = null) => new(
+    public Combat CreateCombat(HeroData hero, IEnumerable<CardData> deck, IEnumerable<string> enemies, int seed, int? heroHp = null, DifficultyData? difficulty = null) => new(
         hero,
         deck,
-        enemies.Select(id => Enemies[id]),
+        enemies.Select(id => difficulty is null ? Enemies[id] : difficulty.Harden(Enemies[id])),
         seed,
         heroHp);
 
@@ -71,6 +71,7 @@ public sealed class GameData
         foreach (var hero in Setup.Heroes) ValidateHero(hero);
 
         ValidateLevels();
+        ValidateDifficulties();
         Require(Setup.RewardCards > 0, "setup.json : « rewardCards » doit valoir au moins 1.");
         Require(Setup.RestHealPercent is > 0 and <= 100, "setup.json : « restHealPercent » doit être entre 1 et 100.");
         ValidateDungeon();
@@ -100,6 +101,20 @@ public sealed class GameData
         Require(levels.First > 0 && levels.Growth >= 0, "setup.json, « levels » : « first » doit valoir au moins 1, et « growth » au moins 0.");
         Require(experience.PerRun >= 0 && experience.PerFloor >= 0, "setup.json, « experience » : aucune valeur ne peut être négative.");
         Require(experience.Victory > 0, "setup.json, « experience » : « victory » doit valoir au moins 1, pour qu'une victoire rapporte plus qu'une défaite.");
+    }
+    
+    /// <summary>Un héros débutant doit toujours avoir une difficulté à sa portée.</summary>
+    private void ValidateDifficulties()
+    {
+        var difficulties = Index(Setup.Difficulties.ToList(), d => d.Id, "setup.json, difficultés");
+        Require(difficulties.Values.Any(d => d.Level == 1), "setup.json, difficultés : il en faut au moins une ouverte dès le niveau 1.");
+        foreach (var difficulty in difficulties.Values)
+        {
+            var name = $"setup.json, difficulté « {difficulty.Id} »";
+            Require(difficulty.Level >= 1 && difficulty.Level <= Setup.Levels.Max, $"{name} : « level » doit être entre 1 et {Setup.Levels.Max}, le niveau maximum.");
+            Require(difficulty.EnemyHpPercent > -100, $"{name} : « enemyHpPercent » doit rester au-dessus de -100, sinon les ennemis n'ont plus de PV.");
+            Require(difficulty.ExperiencePercent > -100, $"{name} : « experiencePercent » doit rester au-dessus de -100, sinon la partie ne rapporte rien.");
+        }
     }
     
     /// <summary>Un nœud impossible à acheter ou sans effet doit être signalé au lancement.</summary>
