@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://deyd7g5iwu0l"]
 
-[ext_resource type="PackedScene" path="res://scenes/CardList.tscn" id="4_felwx"]
+[ext_resource type="PackedScene" uid="uid://ng31anhlbh3o" path="res://scenes/CardList.tscn" id="4_felwx"]
 [ext_resource type="Texture2D" uid="uid://ciaj8g1uylhu7" path="res://assets/icons/card-burn.svg" id="8_t74xm"]
 [ext_resource type="PackedScene" path="res://scenes/ExperienceBar.tscn" id="13_acsaf"]
 [ext_resource type="Script" uid="uid://0srpaxnpmhiq" path="res://scripts/TargetArrow.cs" id="arrow"]
@@ -49,21 +49,6 @@ grow_vertical = 2
 theme = ExtResource("theme")
 script = ExtResource("screen")
 CreatureScene = ExtResource("creature")
-
-[node name="PileList" parent="." unique_id=1047608385 instance=ExtResource("4_felwx")]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -24.0
-offset_top = 0.0
-offset_right = 24.0
-offset_bottom = 0.0
-grow_horizontal = 2
-grow_vertical = 2
 
 [node name="Decor" parent="." unique_id=136014460 instance=ExtResource("decor")]
 layout_mode = 1
@@ -257,6 +242,21 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("arrow")
+
+[node name="PileList" parent="." unique_id=1047608385 instance=ExtResource("4_felwx")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -350.0
+offset_top = -250.0
+offset_right = 350.0
+offset_bottom = 250.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="Overlay" type="ColorRect" parent="." unique_id=586642689]
 unique_name_in_owner = true

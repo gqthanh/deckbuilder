@@ -21,6 +21,15 @@ public sealed class HeroProgress
     
     /// <summary>L'identifiant de l'équipement porté à chaque place.</summary>
     public Dictionary<EquipmentSlot, string> Equipment { get; init; } = [];
+    
+    /// <summary>Les identifiants des difficultés déjà gagnées.</summary>
+    public List<string> Won { get; init; } = [];
+
+    /// <summary>Retient une victoire. La seconde sur la même difficulté ne change rien.</summary>
+    public void Win(string difficultyId)
+    {
+        if (!Won.Contains(difficultyId)) Won.Add(difficultyId);
+    }
 }
 
 /// <summary>

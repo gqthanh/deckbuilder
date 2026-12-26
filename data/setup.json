@@ -61,7 +61,7 @@
     { "id": "hard", "name": "Difficile", "level": 5, "enemyHpPercent": 15, "experiencePercent": 50,
       "enemyStartEffects": [ { "type": "status", "status": "strength", "amount": 1, "scope": "self" } ] },
 
-    { "id": "nightmare", "name": "Cauchemar", "level": 10, "enemyHpPercent": 30, "experiencePercent": 100,
+    { "id": "nightmare", "name": "Cauchemar", "level": 10, "enemyHpPercent": 30, "restHealPercent": -10, "experiencePercent": 100,
       "enemyStartEffects": [ { "type": "status", "status": "strength", "amount": 2, "scope": "self" } ] },
 
     { "id": "hell", "name": "Enfer", "level": 15, "enemyHpPercent": 50, "experiencePercent": 150,

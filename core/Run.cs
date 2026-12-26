@@ -94,7 +94,7 @@ public sealed class Run(GameData data, HeroData hero, int seed, DifficultyData? 
     }
 
     /// <summary>Les PV rendus par un repos.</summary>
-    public int RestHeal => Hero.MaxHp * data.Setup.RestHealPercent / 100;
+    public int RestHeal => Hero.MaxHp * (data.Setup.RestHealPercent + Difficulty.RestHealPercent) / 100;
 
     /// <summary>Prépare le combat de la salle actuelle, avec les PV et le deck de la partie.</summary>
     public Combat StartCombat()

@@ -17,6 +17,9 @@ public sealed record DifficultyData
 
     /// <summary>L'expérience en plus à la fin de la partie, en pourcentage.</summary>
     public int ExperiencePercent { get; init; }
+    
+    /// <summary>Ce que le repos rend en plus, ou en moins si c'est négatif, en points de pourcentage.</summary>
+    public int RestHealPercent { get; init; }
 
     public bool IsOpenTo(LevelState level) => level.Level >= Level;
 
@@ -38,6 +41,7 @@ public sealed record DifficultyData
         if (EnemyHpPercent != 0) lines.Add($"PV des ennemis : {EnemyHpPercent:+0;-0} %");
         if (EnemyStartEffects.Count > 0) lines.Add("Au début du combat, chaque ennemi : " + string.Join(" ", EnemyStartEffects.Select(e => e.Describe(enemy))));
         if (ExperiencePercent != 0) lines.Add($"Expérience : {ExperiencePercent:+0;-0} %");
+        if (RestHealPercent != 0) lines.Add($"PV rendus par un repos : {RestHealPercent:+0;-0} %");
         return lines.Count > 0 ? string.Join("\n", lines) : "Le donjon tel qu'il est.";
     }
 }

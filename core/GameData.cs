@@ -113,6 +113,7 @@ public sealed class GameData
             var name = $"setup.json, difficulté « {difficulty.Id} »";
             Require(difficulty.Level >= 1 && difficulty.Level <= Setup.Levels.Max, $"{name} : « level » doit être entre 1 et {Setup.Levels.Max}, le niveau maximum.");
             Require(difficulty.EnemyHpPercent > -100, $"{name} : « enemyHpPercent » doit rester au-dessus de -100, sinon les ennemis n'ont plus de PV.");
+            Require(Setup.RestHealPercent + difficulty.RestHealPercent is > 0 and <= 100, $"{name} : avec « restHealPercent », un repos doit rendre entre 1 et 100 % des PV.");
             Require(difficulty.ExperiencePercent > -100, $"{name} : « experiencePercent » doit rester au-dessus de -100, sinon la partie ne rapporte rien.");
         }
     }

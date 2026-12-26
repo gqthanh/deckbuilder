@@ -22,7 +22,7 @@ public partial class DifficultySelectScreen : Control
         {
             var node = NodeScene.Instantiate<DifficultyNode>();
             GetNode("%Difficulties").AddChild(node); // Avant Setup : _Ready doit avoir eu lieu.
-            node.Setup(difficulty, difficulty.IsOpenTo(loadout.Level), enemy);
+            node.Setup(difficulty, difficulty.IsOpenTo(loadout.Level), Game.HasWon(Game.TreeClass, difficulty), enemy);
             node.Pressed += () => StartRun(data, difficulty);
         }
     }

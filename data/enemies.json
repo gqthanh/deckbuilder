@@ -42,6 +42,7 @@
     "name": "Golem de suie",
     "maxHp": 50,
     "icon": "rock-golem",
+    "startEffects": [ { "type": "block", "amount": 8 } ],
     "moves": [
       {
         "name": "Nuage de suie",

@@ -8,9 +8,9 @@ public partial class DifficultyNode : Button
 {
     /// <summary>À appeler une fois le nœud ajouté à la scène.</summary>
     /// <param name="enemy">Un ennemi au choix, pour écrire les effets de départ.</param>
-    public void Setup(DifficultyData difficulty, bool open, Creature enemy)
+    public void Setup(DifficultyData difficulty, bool open, bool won, Creature enemy)
     {
-        GetNode<Label>("%Title").Text = difficulty.Name;
+        GetNode<Label>("%Title").Text = won ? $"{difficulty.Name} ✓" : difficulty.Name;
         GetNode<Label>("%Rules").Text = difficulty.Describe(enemy);
 
         var level = GetNode<Label>("%Level");

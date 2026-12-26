@@ -48,6 +48,8 @@ public static class Game
     /// <summary>L'arbre d'un héros, avec ce que le joueur y a déjà acheté.</summary>
     public static SkillTree TreeOf(HeroData hero) => new(hero, Progress.Of(hero.Class), _data.Setup.Levels);
 
+    public static bool HasWon(HeroClass heroClass, DifficultyData difficulty) => Progress.Of(heroClass).Won.Contains(difficulty.Id);
+    
     /// <summary>Ce que porte un héros, par-dessus les bonus de son arbre.</summary>
     public static Loadout LoadoutOf(HeroData hero) => new(TreeOf(hero).Hero, Progress.Of(hero.Class), _data);
     
@@ -57,6 +59,7 @@ public static class Game
         var progress = Progress.Of(Run!.Hero.Class);
         var before = progress.Experience;
         progress.Experience += Run.Experience;
+        if (Run.IsWon) progress.Win(Run.Difficulty.Id);
         SaveProgress();
         return new ExperienceGain(before, progress.Experience);
     }
