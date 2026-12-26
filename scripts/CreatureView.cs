@@ -95,6 +95,7 @@ public partial class CreatureView : Control
                     DamageRules.Compute(d.Amount, enemy, player) + (d.Times > 1 ? $" × {d.Times}" : "")),
                 BlockEffect => ("shield", Icons.Steel, ""),
                 StatusEffect s => (Icons.Of(s.Status).Icon, Icons.Of(s.Status).Color, ""),
+                HealEffect => ("healing", Icons.Heal, ""),
                 _ => ("perspective-dice-six-faces-random", Colors.White, ""),
             };
             _intent.AddChild(Icons.Badge(icon, color, text, $"{enemy.NextMove.Name} : {effect.Describe(enemy)}", size: 30));

@@ -20,5 +20,12 @@
     <None Update="..\data\setup-test.json">
       <Link>data\setup-test.json</Link>
     </None>
+    <None Update="..\data\lieux.json">
+      <Link>data\lieux.json</Link>
+    </None>
+    <None Update="..\data\lieux.json">
+      <LinkBase>data\</LinkBase>
+      <Link>data\lieux.json</Link>
+    </None>
   </ItemGroup>
 </Project>

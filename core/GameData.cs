@@ -54,7 +54,7 @@ public sealed class GameData
     public Combat CreateCombat(HeroData hero, IEnumerable<CardData> deck, IEnumerable<string> enemies, int seed, int? heroHp = null, DifficultyData? difficulty = null) => new(
         hero,
         deck,
-        enemies.Select(id => difficulty is null ? Enemies[id] : difficulty.Harden(Enemies[id])),
+        enemies.Select(id => (difficulty ?? Setup.Difficulties[0]).Harden(Enemies[id])),
         seed,
         heroHp);
 
@@ -64,7 +64,7 @@ public sealed class GameData
             Require(card.Effects.Count > 0 && card.Cost >= 0, $"cards.json : « {card.Id} » doit avoir un coût positif et au moins un effet.");
 
         foreach (var enemy in Enemies.Values)
-            Require(enemy.Moves.Count > 0 && enemy.MaxHp > 0, $"enemies.json : « {enemy.Id} » doit avoir des PV et au moins une action.");
+            Require(enemy.Moves.Any(move => move.Secret == 0) && enemy.MaxHp > 0, $"enemies.json : « {enemy.Id} » doit avoir des PV et au moins une action qui n'est pas secrète.");
 
         Require(Setup.Heroes.Count > 0, "setup.json : il faut au moins un héros.");
         Require(Setup.Heroes.DistinctBy(h => h.Class).Count() == Setup.Heroes.Count, "setup.json : deux héros ont la même classe.");
@@ -74,7 +74,8 @@ public sealed class GameData
         ValidateDifficulties();
         Require(Setup.RewardCards > 0, "setup.json : « rewardCards » doit valoir au moins 1.");
         Require(Setup.RestHealPercent is > 0 and <= 100, "setup.json : « restHealPercent » doit être entre 1 et 100.");
-        ValidateDungeon();
+        Require(Setup.TravelHealPercent is >= 0 and <= 100, "setup.json : « travelHealPercent » doit être entre 0 et 100.");
+        foreach (var place in Index(Setup.Places.ToList(), place => place.Id, "setup.json, lieux").Values) ValidatePlace(place);
         if (Setup.Map is not null) ValidateMap(Setup.Map);
         ValidateEvents();
         ValidateEquipment();
@@ -116,6 +117,12 @@ public sealed class GameData
             Require(Setup.RestHealPercent + difficulty.RestHealPercent is > 0 and <= 100, $"{name} : avec « restHealPercent », un repos doit rendre entre 1 et 100 % des PV.");
             Require(difficulty.ExperiencePercent > -100, $"{name} : « experiencePercent » doit rester au-dessus de -100, sinon la partie ne rapporte rien.");
         }
+        var secrets = difficulties.Values.Max(d => d.Secrets);
+        foreach (var enemy in Enemies.Values)
+        {
+            Require(enemy.Moves.All(move => move.Secret >= 0), $"enemies.json : « {enemy.Id} » a un « secret » négatif.");
+            Require(enemy.Moves.All(move => move.Secret <= secrets), $"enemies.json : « {enemy.Id} » a une action secrète qu'aucune difficulté ne révèle.");
+        }
     }
     
     /// <summary>Un nœud impossible à acheter ou sans effet doit être signalé au lancement.</summary>
@@ -144,16 +151,16 @@ public sealed class GameData
     }
     
     /// <summary>Une recette impossible à suivre doit être signalée ici, pas découverte en jouant.</summary>
-    private void ValidateDungeon()
+    private void ValidatePlace(PlaceData place)
     {
-        var floors = Setup.Dungeon.Floors;
-        Require(floors.Count > 0, "setup.json : le donjon doit avoir au moins un étage avant le boss.");
-        RequireEnemies(Setup.Dungeon.Boss, "setup.json, boss");
+        var floors = place.Floors;
+        Require(floors.Count > 0, $"setup.json, lieu « {place.Id} » : il faut au moins un étage avant le boss.");
+        RequireEnemies(place.Boss, $"setup.json, lieu « {place.Id} », boss");
 
         for (var i = 0; i < floors.Count; i++)
         {
             var floor = floors[i];
-            var name = $"setup.json, donjon, étage {i + 1}";
+            var name = $"setup.json, lieu « {place.Id} », étage {i + 1}";
             Require(floor.MinRooms >= 1 && floor.MinRooms <= floor.MaxRooms, $"{name} : « minRooms » doit valoir au moins 1, et pas plus que « maxRooms ».");
             Require(floor.MaxRooms <= 5, $"{name} : l'écran n'a la place que pour 5 salles.");
             Require(floor.Types.Values.All(weight => weight > 0), $"{name} : un poids doit valoir au moins 1. Pour écarter un type, retire-le.");

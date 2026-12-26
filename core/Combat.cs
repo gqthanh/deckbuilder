@@ -169,6 +169,10 @@ public sealed class Combat
 
     internal IReadOnlyList<Creature> OpponentsOf(Creature source) =>
         source is Player ? _enemies.Where(e => e.IsAlive).ToList() : [Player];
+    
+    /// <summary>Tout le camp d'une créature, elle comprise.</summary>
+    internal IReadOnlyList<Creature> AlliesOf(Creature source) =>
+        source is Player ? [Player] : _enemies.Where(e => e.IsAlive).ToList();
 
     internal void DealAttackDamage(Creature source, Creature target, int baseDamage)
     {
@@ -193,6 +197,16 @@ public sealed class Combat
     {
         creature.SetBlock(creature.Block + amount);
         Raise(new BlockChanged(creature, amount, creature.Snapshot()));
+    }
+
+    internal void Heal(Creature creature, int amount)
+    {
+        // Un soin ne ressuscite personne, et ne dépasse pas les PV maximum.
+        var healed = Math.Min(amount, creature.MaxHp - creature.Hp);
+        if (!creature.IsAlive || healed <= 0) return;
+
+        creature.RestoreHp(healed);
+        Raise(new Healed(creature, healed, creature.Snapshot()));
     }
 
     internal void ApplyStatus(Creature creature, Status status, int amount)

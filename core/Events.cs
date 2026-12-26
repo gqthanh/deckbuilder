@@ -16,6 +16,7 @@ public sealed record HandDiscarded : CombatEvent;
 public sealed record EnemyActing(Enemy Enemy, EnemyMove Move) : CombatEvent;
 public sealed record AttackLanded(Creature Target, int HpLost, int Blocked, CreatureState After) : CombatEvent;
 public sealed record BurnTicked(Creature Target, int HpLost, CreatureState After) : CombatEvent;
+public sealed record Healed(Creature Target, int Amount, CreatureState After) : CombatEvent;
 public sealed record BlockChanged(Creature Target, int Gained, CreatureState After) : CombatEvent;
 public sealed record StatusChanged(Creature Target, Status Status, int Change, CreatureState After) : CombatEvent;
 public sealed record CreatureDied(Creature Creature) : CombatEvent;

@@ -24,6 +24,8 @@ public abstract class Creature(string name, int maxHp, int? hp = null)
     internal void SetBlock(int value) => Block = Math.Max(0, value);
 
     internal void LoseHp(int amount) => Hp = Math.Clamp(Hp - amount, 0, MaxHp);
+    
+    internal void RestoreHp(int amount) => Hp = Math.Clamp(Hp + amount, 0, MaxHp);
 
     internal void AddStatus(Status status, int amount)
     {

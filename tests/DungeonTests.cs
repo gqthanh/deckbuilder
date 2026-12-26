@@ -12,12 +12,12 @@ public class DungeonTests
     private static GameData Load(Action<JsonNode>? change = null)
     {
         var setup = JsonNode.Parse(Read("setup.json"))!;
-        change?.Invoke(setup["dungeon"]!);
+        change?.Invoke(setup["places"]![0]!);
         return GameData.Parse(Read("cards.json"), Read("enemies.json"), setup.ToJsonString());
     }
 
     private static IEnumerable<IReadOnlyList<IReadOnlyList<RoomData>>> Maps(GameData data) =>
-        Enumerable.Range(0, 500).Select(seed => MapGenerator.Create(data.Setup.Dungeon, new Random(seed)));
+        Enumerable.Range(0, 500).Select(seed => MapGenerator.Create(data.Setup.Places[0], new Random(seed)));
 
     [Fact]
     public void Every_room_has_a_way_in_and_a_way_out()
@@ -44,7 +44,7 @@ public class DungeonTests
     [Fact]
     public void The_recipe_is_followed()
     {
-        var dungeon = Load().Setup.Dungeon;
+        var dungeon = Load().Setup.Places[0];
         foreach (var map in Maps(Load()))
         {
             Assert.Equal(dungeon.Floors.Count + 1, map.Count);

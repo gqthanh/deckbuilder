@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://ixv7y2ues0k6" path="res://decor/Decor.tscn" id="decor"]
+
+[node name="Forest" instance=ExtResource("decor")]
+modulate = Color(0.62, 0.95, 0.72, 1)

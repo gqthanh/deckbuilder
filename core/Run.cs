@@ -32,8 +32,12 @@ public sealed class Run(GameData data, HeroData hero, int seed, DifficultyData? 
     // ---- La carte ---------------------------------------------------------------------
 
     /// <summary>La carte de cette partie. Elle a son propre hasard : même graine, même carte.</summary>
-    public IReadOnlyList<IReadOnlyList<RoomData>> Map { get; } =
-        data.Setup.Map ?? MapGenerator.Create(data.Setup.Dungeon, new Random(seed));
+    /// <summary>La carte du lieu où l'on se trouve.</summary>
+    public IReadOnlyList<IReadOnlyList<RoomData>> Map { get; private set; } = CreateMap(data, seed, 0);
+
+    /// <summary>Chaque carte a son propre hasard : même graine, mêmes cartes.</summary>
+    private static IReadOnlyList<IReadOnlyList<RoomData>> CreateMap(GameData data, int seed, int place) =>
+        data.Setup.Map ?? MapGenerator.Create(data.Setup.Places[place], new Random(seed + place));
 
     public string EnemyName(string id) => data.Enemies[id].Name;
 
@@ -45,22 +49,69 @@ public sealed class Run(GameData data, HeroData hero, int seed, DifficultyData? 
 
     public RoomData? CurrentRoom => Floor == 0 ? null : Map[Floor - 1][_path[^1]];
 
-    public bool IsWon => _roomDone && Floor == Map.Count;
-    
+        // ---- Le voyage --------------------------------------------------------------------
+
+    private bool _wentHome;
+
+    /// <summary>Les étages des lieux déjà quittés. Floor, lui, repart de 0 à chaque lieu.</summary>
+    private int _floorsBehind;
+
+    /// <summary>0 pour le premier lieu.</summary>
+    public int PlaceIndex { get; private set; }
+
+    public PlaceData Place => data.Setup.Places[PlaceIndex];
+
+    private bool BossBeaten => _roomDone && Floor == Map.Count;
+
+    /// <summary>Le lieu suivant, seulement au moment où il faut choisir : boss vaincu, et partie pas finie.</summary>
+    public PlaceData? NextPlace =>
+        BossBeaten && !_wentHome && PlaceIndex + 1 < Difficulty.Places ? data.Setup.Places[PlaceIndex + 1] : null;
+
+    /// <summary>Vrai quand tous les lieux de la difficulté sont traversés.</summary>
+    public bool IsComplete => BossBeaten && PlaceIndex + 1 == Difficulty.Places;
+
+    /// <summary>Vrai quand le héros rentre vivant : au bout du voyage, ou parce qu'il s'est arrêté après un boss.</summary>
+    public bool IsWon => IsComplete || _wentHome;
+
     /// <summary>Vrai quand la partie est finie, gagnée ou perdue.</summary>
     public bool IsOver => IsWon || Hp == 0;
 
-    /// <summary>L'expérience méritée. Rien avant la fin : une partie abandonnée ne rapporte pas.</summary>
-    public int Experience
+    /// <summary>Les PV rendus en arrivant dans un nouveau lieu.</summary>
+    public int TravelHeal => Hero.MaxHp * data.Setup.TravelHealPercent / 100;
+
+    /// <summary>Continue vers le lieu suivant, avec le même deck et une nouvelle carte.</summary>
+    public void Travel()
     {
-        get
-        {
-            if (!IsOver) return 0;
-            var rules = data.Setup.Experience;
-            var floorsCleared = _roomDone ? Floor : Floor - 1; // Un étage perdu ne compte pas.
-            var experience = rules.PerRun + floorsCleared * rules.PerFloor + (IsWon ? rules.Victory : 0);
-            return experience * (100 + Hero.ExperiencePercent + Difficulty.ExperiencePercent) / 100;
-        }
+        if (NextPlace is null) throw new InvalidOperationException("Il n'y a nulle part où aller.");
+
+        _floorsBehind += Map.Count;
+        PlaceIndex++;
+        Map = CreateMap(data, seed, PlaceIndex);
+        _path.Clear();
+        ChangeHp(TravelHeal);
+    }
+
+    /// <summary>S'arrête après un boss : la partie est gagnée, mais pas terminée.</summary>
+    public void GoHome()
+    {
+        if (NextPlace is null) throw new InvalidOperationException("On ne s'arrête qu'après un boss.");
+        _wentHome = true;
+    }
+
+    /// <summary>L'expérience méritée. Rien avant la fin : une partie abandonnée ne rapporte pas.</summary>
+    public int Experience => IsOver ? ExperienceIf(IsWon) : 0;
+
+    /// <summary>
+    /// Ce que vaudrait la partie si elle s'arrêtait ici. Les étages franchis comptent toujours ;
+    /// la prime des boss, seulement si le héros rentre vivant.
+    /// </summary>
+    public int ExperienceIf(bool alive)
+    {
+        var rules = data.Setup.Experience;
+        var floorsCleared = _floorsBehind + (_roomDone ? Floor : Floor - 1); // Un étage perdu ne compte pas.
+        var bosses = PlaceIndex + (BossBeaten ? 1 : 0);
+        var experience = rules.PerRun + floorsCleared * rules.PerFloor + (alive ? bosses * rules.Victory : 0);
+        return experience * (100 + Hero.ExperiencePercent + Difficulty.ExperiencePercent) / 100;
     }
 
     /// <summary>Les salles de l'étage suivant où l'on peut entrer maintenant.</summary>

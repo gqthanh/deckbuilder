@@ -68,8 +68,9 @@ public partial class CombatScreen : Control
 		_drawPile.GuiInput += e => TogglePile(e, PileListType.Draw);
 		_exhaustPile.GuiInput += e => TogglePile(e, PileListType.Exhaust);
 		
-		// GetNode<Button>("%RestartButton").Pressed += () => GetTree().ReloadCurrentScene();
 		GetNode<Button>("%RestartButton").Pressed += LeaveCombat;
+		GetNode<Button>("%TravelButton").Pressed += Travel;
+		GetNode<Button>("%GoHomeButton").Pressed += GoHome;
 		
 		if (Game.Run is null)
 		{
@@ -78,6 +79,7 @@ public partial class CombatScreen : Control
 			return;
 		}
 		_run = Game.Run;
+		Decors.Show(this, _run.Place);
 		StartCombat();
 	}
 
@@ -268,6 +270,12 @@ public partial class CombatScreen : Control
 				_views[burn.Target].FloatText($"-{burn.HpLost}", Icons.Ember);
 				await Wait(0.35);
 				break;
+			
+			case Healed heal:
+				_views[heal.Target].Show(heal.After);
+				_views[heal.Target].FloatText($"+{heal.Amount}", Icons.Heal);
+				await Wait(0.2);
+				break;
 
 			case BlockChanged block:
 				_views[block.Target].Show(block.After);
@@ -291,17 +299,9 @@ public partial class CombatScreen : Control
 				await Wait(0.4);
 				_pileList.Hide();
 				
-				if (!_run.IsOver)
-				{
-					ShowRewards();
-					break;
-				}
-				var gain = Game.FinishRun();
-				var earned = $"Expérience gagnée : {gain.Amount}.";
-				if (_run.IsWon) ShowOverlay("Donjon terminé", $"{_combat.Enemies[0].Name} est vaincu. Il te reste {_run.Hp} PV. {earned}");
-				else ShowOverlay("Défaite", $"Étage {_run.Floor}, tour {_combat.Turn}. {earned}");
-				
-				await ShowExperience(gain);
+				if (_run.IsOver) await ShowEnd();
+				else if (_run.NextPlace is not null) ShowCrossroads(_run.NextPlace);
+				else ShowRewards($"Étage {_run.Floor} franchi avec {_run.Hp} PV.");
 				break;
 		}
 	}
@@ -351,10 +351,53 @@ public partial class CombatScreen : Control
 			_views[enemy].ShowIntent(enemy, _combat.Player);
 	}
 	
-	/// <summary>L'écran de victoire : une carte à choisir, puis le combat suivant.</summary>
-	private void ShowRewards()
+	/// <summary>La partie est finie, gagnée ou perdue : on enregistre, puis on montre ce qu'elle rapporte.</summary>
+	private async Task ShowEnd()
 	{
-		ShowOverlay("Victoire", $"Étage {_run!.Floor} franchi avec {_run.Hp} PV. Choisis une carte pour ton deck.");
+		var gain = Game.FinishRun();
+		var earned = $"Expérience gagnée : {gain.Amount}.";
+		if (_run.IsComplete) ShowOverlay("Victoire totale", $"{_combat.Enemies[0].Name} était le dernier boss. Il te reste {_run.Hp} PV. {earned}");
+		else if (_run.IsWon) ShowOverlay("Retour au camp", $"Le voyage s'arrête ici. Il te reste {_run.Hp} PV. {earned}");
+		else ShowOverlay("Défaite", $"{_run.Place.Name}, étage {_run.Floor}, tour {_combat.Turn}. {earned}");
+
+		await ShowExperience(gain);
+	}
+
+	/// <summary>Après un boss, s'il reste un lieu : continuer, ou s'arrêter là.</summary>
+	private void ShowCrossroads(PlaceData next)
+	{
+		ShowOverlay($"Boss vaincu : {_combat.Enemies[0].Name}",
+			$"Rentrer maintenant te rapporte {_run.ExperienceIf(alive: true)} d'expérience.\n" +
+			$"Continuer te rend {_run.TravelHeal} PV et peut rapporter plus. Mais si tu tombes en route, tu perds la prime des boss : il te restera au moins {_run.ExperienceIf(alive: false)}.");
+		GetNode<Button>("%TravelButton").Text = $"Continuer : {next.Name}";
+		GetNode<Control>("%Crossroads").Show();
+		GetNode<Control>("%RestartButton").Hide();
+	}
+
+	private void Travel()
+	{
+		LeaveCrossroads();
+		_run.Travel();
+		ShowRewards($"En route vers un nouveau lieu : {_run.Place.Name}. Tu as {_run.Hp} PV.");
+	}
+
+	private async void GoHome()
+	{
+		LeaveCrossroads();
+		_run.GoHome();
+		await ShowEnd();
+	}
+
+	private void LeaveCrossroads()
+	{
+		GetNode<Control>("%Crossroads").Hide();
+		GetNode<Control>("%RestartButton").Show();
+	}
+
+	/// <summary>L'écran de victoire : une carte à choisir, puis retour à la carte du lieu.</summary>
+	private void ShowRewards(string text)
+	{
+		ShowOverlay("Victoire", $"{text} Choisis une carte pour ton deck.");
 		GetNode<Button>("%RestartButton").Text = "Continuer sans carte";
 
 		// Un héros neuf : les cartes affichent leurs valeurs de base, sans la Force du combat fini.

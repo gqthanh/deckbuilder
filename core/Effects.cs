@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace Deckbuilder.Core;
 
 /// <summary>Sur qui agit un effet, du point de vue de celui qui le lance.</summary>
-public enum Scope { Target, AllOpponents, Self }
+public enum Scope { Target, AllOpponents, Self, AllAllies }
 
 /// <summary>Tout ce dont un effet a besoin pour agir.</summary>
 public sealed record EffectContext(Combat Combat, Creature Source, Creature? Target)
@@ -12,6 +12,7 @@ public sealed record EffectContext(Combat Combat, Creature Source, Creature? Tar
     {
         Scope.Self => [Source],
         Scope.AllOpponents => Combat.OpponentsOf(Source),
+        Scope.AllAllies => Combat.AlliesOf(Source),
         _ => Target is { IsAlive: true } ? [Target] : [],
     };
 }
@@ -28,6 +29,8 @@ public sealed record EffectContext(Combat Combat, Creature Source, Creature? Tar
 [JsonDerivedType(typeof(EnergyEffect), "energy")]
 [JsonDerivedType(typeof(ThermalShockEffect), "thermalShock")]
 [JsonDerivedType(typeof(ShatterEffect), "shatter")]
+[JsonDerivedType(typeof(HealEffect), "heal")]
+[JsonDerivedType(typeof(BlockDamageEffect), "blockDamage")]
 public abstract record Effect
 {
     /// <summary>Vrai si le joueur doit désigner un ennemi.</summary>
@@ -83,6 +86,7 @@ public sealed record StatusEffect(Status Status, int Amount, Scope Scope = Scope
     {
         Scope.Self => $"Gagne {Status.Count(Amount)}.",
         Scope.AllOpponents => $"Applique {Status.Count(Amount)} à tous les ennemis.",
+        Scope.AllAllies => $"Donne {Status.Count(Amount)} à tout son camp.",
         _ => $"Applique {Status.Count(Amount)}.",
     };
 }
@@ -146,5 +150,37 @@ public sealed record ShatterEffect(int PerFrost) : Effect
     public override string Describe(Creature source)
     {
         return $"Inflige {PerFrost} dégât{(PerFrost > 1 ? "s" : "")} par point de Gel, puis retire le Gel.";
+    }
+}
+
+public sealed record HealEffect(int Amount, Scope Scope = Scope.Self) : Effect
+{
+    public override void Apply(EffectContext context)
+    {
+        foreach (var target in context.Resolve(Scope))
+            context.Combat.Heal(target, Amount);
+    }
+
+    public override string Describe(Creature source) =>
+        Scope == Scope.AllAllies ? $"Rend {Amount} PV à tout son camp." : $"Récupère {Amount} PV.";
+}
+
+/// <summary>Frappe avec son armure, sans la perdre.</summary>
+public sealed record BlockDamageEffect : Effect
+{
+    [JsonIgnore] public override bool NeedsTarget => true;
+    [JsonIgnore] public override bool IsAttack => true;
+
+    public override void Apply(EffectContext context)
+    {
+        foreach (var target in context.Resolve(Scope.Target))
+            context.Combat.DealAttackDamage(context.Source, target, context.Source.Block);
+    }
+
+    public override string Describe(Creature source)
+    {
+        var damage = DamageRules.Compute(source.Block, source, target: null);
+        // Hors combat, l'armure vaut 0 : « Inflige 0 dégât » ne dirait pas ce que fait la carte.
+        return "Inflige des dégâts égaux à ton armure" + (source.Block > 0 ? $" ({damage})." : ".");
     }
 }

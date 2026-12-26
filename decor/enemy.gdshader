@@ -9,6 +9,8 @@ uniform float breath : hint_range(0.0, 0.03) = 0.014;
 uniform float still_below : hint_range(0.0, 1.5) = 0.7;
 uniform float sway : hint_range(0.0, 0.1) = 0.03;
 uniform float sway_speed : hint_range(0.0, 8.0) = 1.4;
+// Balancement de gauche à droite, pour ce qui pend au bout d'une chaîne.
+uniform float swing : hint_range(0.0, 0.1) = 0.0;
 uniform float ripple : hint_range(0.0, 0.03) = 0.006;
 uniform float embers : hint_range(0.0, 1.5) = 0.9;
 // Réglé par CreatureView : 1 quand l'ennemi porte du Gel.
@@ -41,6 +43,7 @@ void fragment() {
 	// Balancement : le masque rouge grandit de la base vers la pointe, donc la pointe bouge le plus.
 	float loose = texture(mask, UV).r;
 	offset.y += sin(t * sway_speed) * sway * loose;
+	offset.x += sin(t * sway_speed) * swing * loose;
 	// Frémissement des poils : une petite onde qui court le long du corps.
 	offset += vec2(0.6, 1.0) * sin(t * 3.1 - UV.x * 16.0) * ripple * loose;
 

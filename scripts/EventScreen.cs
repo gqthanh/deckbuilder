@@ -22,6 +22,7 @@ public partial class EventScreen : Control
         }
 
         GetNode<Label>("%Title").Text = roomEvent.Title;
+        Decors.Show(this, Game.Run.Place);
         GetNode<TextureRect>("%Icon").Texture = Icons.Load(roomEvent.Icon);
         GetNode<Label>("%Text").Text = roomEvent.Text;
         ShowHp(Game.Run);

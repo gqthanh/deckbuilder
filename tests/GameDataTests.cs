@@ -1,11 +1,16 @@
 using Deckbuilder.Core;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace Deckbuilder.Tests;
 
 /// <summary>Vérifie les vrais fichiers de data/ : à relancer après chaque carte ajoutée.</summary>
 public class GameDataTests
 {
+    private readonly ITestOutputHelper _output;
+    
+    public GameDataTests(ITestOutputHelper output) => this._output = output;
+    
     private static string Read(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "data", file));
 
     private static GameData Load() => GameData.Parse(Read("cards.json"), Read("enemies.json"), Read("setup.json"), Read("events.json"));
@@ -37,7 +42,7 @@ public class GameDataTests
         // Un joueur automatique très naïf : il joue tout ce qu'il peut, de gauche à droite,
         // prend la première carte offerte et choisit son chemin au hasard.
         var data = Load();
-        var floors = new int[data.Setup.Dungeon.Floors.Count + 2]; // Une case pour l'entrée, une par étage et une pour le boss.
+        var floors = new int[data.Setup.Places[0].Floors.Count + 2]; // Une case pour l'entrée, une par étage et une pour le boss.
         for (var seed = 0; seed < 200; seed++)
         {
             var run = new Run(data, heroClass, seed);
@@ -53,7 +58,7 @@ public class GameDataTests
             floors[run.IsWon ? run.Floor : run.Floor - 1]++;
         }
         Assert.True(floors[^1] + floors[^2] > 0, "Personne n'atteint le boss.");
-        Console.WriteLine($"Joueur naïf ({heroClass}), 200 donjons, étages franchis : {string.Join(", ", floors.Select((n, i) => $"{i} : {n}"))}");
+        _output.WriteLine($"Joueur naïf ({heroClass}), 200 donjons, étages franchis : {string.Join(", ", floors.Select((n, i) => $"{i} : {n}"))}");
     }
 
     private static void PlayNaively(Combat combat)

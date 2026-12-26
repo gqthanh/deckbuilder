@@ -112,6 +112,52 @@
     ]
   },
   {
+    "id": "frost_wraith",
+    "name": "Spectre de givre",
+    "maxHp": 26,
+    "icon": "spectre",
+    "moves": [
+      { "name": "Souffle glacé",
+        "effects": [ { "type": "damage", "amount": 5 },
+          { "type": "status", "status": "frost", "amount": 2 } ] },
+      { "name": "Étreinte",
+        "effects": [ { "type": "damage", "amount": 9 } ] },
+      { "name": "Linceul de glace",
+        "effects": [ { "type": "block", "amount": 6 },
+          { "type": "status", "status": "frost", "amount": 3 } ] }
+    ]
+  },
+  {
+    "id": "ash_priest",
+    "name": "Prêtre des cendres",
+    "maxHp": 28,
+    "icon": "cultist",
+    "moves": [
+      { "name": "Litanie",
+        "effects": [ { "type": "status", "status": "strength", "amount": 1, "scope": "allAllies" } ] },
+      { "name": "Encensoir",
+        "effects": [ { "type": "damage", "amount": 5 },
+          { "type": "status", "status": "burn", "amount": 1 } ] },
+      { "name": "Onction de cendre",
+        "effects": [ { "type": "heal", "amount": 6, "scope": "allAllies" } ] }
+    ]
+  },
+  {
+    "id": "rune_gargoyle",
+    "name": "Gargouille runique",
+    "maxHp": 40,
+    "icon": "gargoyle",
+    "startEffects": [ { "type": "status", "status": "thorn", "amount": 2, "scope": "self" } ],
+    "moves": [
+      { "name": "Griffes de pierre",
+        "effects": [ { "type": "damage", "amount": 6, "times": 2 } ] },
+      { "name": "Repli",
+        "effects": [ { "type": "block", "amount": 10 } ] },
+      { "name": "Piqué",
+        "effects": [ { "type": "damage", "amount": 13 } ] }
+    ]
+  },
+  {
     "id": "ash_king",
     "name": "Roi des cendres",
     "maxHp": 100,
@@ -124,6 +170,9 @@
           { "type": "status", "status": "vulnerable", "amount": 1 }
         ]
       },
+      { "name": "Fureur", "secret": 1,
+        "effects": [ { "type": "status", "status": "strength", "amount": 4, "scope": "self" },
+          { "type": "block", "amount": 16 } ] },
       {
         "name": "Sceptre brisé",
         "effects": [
@@ -137,6 +186,12 @@
           { "type": "status", "status": "strength", "amount": 2, "scope": "self" }
         ]
       },
+      { "name": "Pluie de braises", "secret": 2,
+        "effects": [ { "type": "damage", "amount": 3, "times": 3 },
+          { "type": "status", "status": "burn", "amount": 2 } ] },
+      { "name": "Renaissance", "secret": 3,
+        "effects": [ { "type": "heal", "amount": 15 },
+          { "type": "status", "status": "thorn", "amount": 2, "scope": "self" } ] },
       {
         "name": "Jugement",
         "effects": [
@@ -144,5 +199,69 @@
         ]
       }
     ]
+  },
+  {
+    "id": "mist_lord",
+    "name": "Seigneur des brumes",
+    "maxHp": 150,
+    "icon": "stag-head",
+    "moves": [
+      { "name": "Nappe de brume",
+        "effects": [ { "type": "status", "status": "frost", "amount": 3 },
+          { "type": "status", "status": "weak", "amount": 1 } ] },
+      { "name": "Coup de bois",
+        "effects": [ { "type": "damage", "amount": 7, "times": 2 } ] },
+      { "name": "Montée de sève", "secret": 2,
+        "effects": [ { "type": "heal", "amount": 12 },
+          { "type": "status", "status": "strength", "amount": 2, "scope": "self" } ] },
+      { "name": "Écorce hérissée",
+        "effects": [ { "type": "block", "amount": 12 },
+          { "type": "status", "status": "thorn", "amount": 1, "scope": "self" } ] },
+      { "name": "Racines voraces", "secret": 3,
+        "effects": [ { "type": "damage", "amount": 5, "times": 3 },
+          { "type": "status", "status": "vulnerable", "amount": 1 } ] },
+      { "name": "Charge du grand cerf",
+        "effects": [ { "type": "damage", "amount": 21 } ] }
+    ]
+  },
+  {
+    "id": "frost_queen",
+    "name": "Reine du givre",
+    "maxHp": 170,
+    "icon": "queen-crown",
+    "moves": [
+      { "name": "Lances de glace",
+        "effects": [ { "type": "damage", "amount": 5, "times": 3 } ] },
+      { "name": "Hiver sans fin", "secret": 3,
+        "effects": [ { "type": "status", "status": "frost", "amount": 4 },
+          { "type": "status", "status": "strength", "amount": 3, "scope": "self" } ] },
+      { "name": "Baiser de givre",
+        "effects": [ { "type": "damage", "amount": 12 },
+          { "type": "status", "status": "weak", "amount": 2 } ] },
+      { "name": "Trône de glace",
+        "effects": [ { "type": "block", "amount": 14 },
+          { "type": "status", "status": "frost", "amount": 3 } ] },
+      { "name": "Avalanche",
+        "effects": [ { "type": "damage", "amount": 23 } ] }
+    ]
+  },
+  {
+    "id": "furnace_dragon",
+    "name": "Dragon de la fournaise",
+    "maxHp": 180,
+    "icon": "dragon-head",
+    "moves": [
+      { "name": "Souffle ardent",
+        "effects": [ { "type": "damage", "amount": 6 },
+          { "type": "status", "status": "burn", "amount": 4 } ] },
+      { "name": "Griffes de basalte",
+        "effects": [ { "type": "damage", "amount": 8, "times": 2 } ] },
+      { "name": "Écailles brûlantes",
+        "effects": [ { "type": "block", "amount": 16 },
+          { "type": "status", "status": "strength", "amount": 2, "scope": "self" } ] },
+      { "name": "Brasier",
+        "effects": [ { "type": "damage", "amount": 22 } ] }
+    ]
   }
+
 ]

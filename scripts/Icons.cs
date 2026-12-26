@@ -12,6 +12,7 @@ public static class Icons
     public static readonly Color Steel = new("8fc4d8");
     public static readonly Color Pain = new("ff6b5e");
     public static readonly Color Frost = new("5fd0ff");
+    public static readonly Color Heal = new("7fd88a");
 
     public static Texture2D Load(string name)
     {

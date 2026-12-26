@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://cqxfp4guwa1kk" path="res://scenes/Creature.tscn" id="creature"]
+[ext_resource type="Texture2D" path="res://assets/enemies/ash_priest.png" id="image"]
+[ext_resource type="Texture2D" path="res://assets/enemies/ash_priest_mask.png" id="mask"]
+[ext_resource type="Shader" path="res://decor/enemy.gdshader" id="shader"]
+
+[sub_resource type="ShaderMaterial" id="paint"]
+resource_local_to_scene = true
+shader = ExtResource("shader")
+shader_parameter/mask = ExtResource("mask")
+shader_parameter/speed = 0.9
+shader_parameter/breath = 0.007
+shader_parameter/still_below = 0.85
+shader_parameter/sway = 0.0
+shader_parameter/sway_speed = 1.5
+shader_parameter/swing = 0.018
+shader_parameter/ripple = 0.0
+shader_parameter/embers = 0.8
+
+[node name="AshPriest" instance=ExtResource("creature")]
+Painted = true
+
+[node name="Highlight" parent="." index="0"]
+offset_top = -52.0
+
+[node name="Shadow" parent="." index="1"]
+offset_left = 20.0
+offset_top = 196.0
+offset_right = 200.0
+offset_bottom = 222.0
+
+[node name="Intent" parent="." index="2"]
+offset_top = -46.0
+offset_bottom = -10.0
+
+[node name="Portrait" parent="." index="3"]
+material = SubResource("paint")
+offset_left = -4.0
+offset_top = -16.0
+offset_right = 236.0
+offset_bottom = 224.0
+pivot_offset = Vector2(120.0, 240.0)
+texture = ExtResource("image")

@@ -58,43 +58,106 @@
   "difficulties": [
     { "id": "normal", "name": "Normale" },
 
-    { "id": "hard", "name": "Difficile", "level": 5, "enemyHpPercent": 15, "experiencePercent": 50,
+    { "id": "hard", "name": "Difficile", "level": 5, "places": 2, "secrets": 1, "enemyHpPercent": 15, "experiencePercent": 50,
       "enemyStartEffects": [ { "type": "status", "status": "strength", "amount": 1, "scope": "self" } ] },
 
-    { "id": "nightmare", "name": "Cauchemar", "level": 10, "enemyHpPercent": 30, "restHealPercent": -10, "experiencePercent": 100,
-      "enemyStartEffects": [ { "type": "status", "status": "strength", "amount": 2, "scope": "self" } ] },
+    { "id": "nightmare", "name": "Cauchemar", "level": 10, "places": 3 ,"secrets": 2, "enemyHpPercent": 25, "restHealPercent": -10, "experiencePercent": 100,
+      "enemyStartEffects": [ { "type": "status", "status": "strength", "amount": 1, "scope": "self" } ] },
 
-    { "id": "hell", "name": "Enfer", "level": 15, "enemyHpPercent": 50, "experiencePercent": 150,
-      "enemyStartEffects": [ { "type": "status", "status": "strength", "amount": 3, "scope": "self" } ] }
+    { "id": "hell", "name": "Enfer", "level": 15, "places": 4 ,"secrets": 3, "enemyHpPercent": 40, "experiencePercent": 150,
+      "enemyStartEffects": [ { "type": "status", "status": "strength", "amount": 2, "scope": "self" } ] }
   ],
   "restHealPercent": 30,
-  "dungeon": {
-    "floors": [
-      { "minRooms": 2, "maxRooms": 3,
-        "types": { "combat": 1 },
-        "encounters": [ ["fire_bat"], ["ash_wolf"], ["fire_bat", "fire_bat"] ] },
+  "travelHealPercent": 50,
+  "places": [
+    { "id": "ruins", "name": "Ruines magiques",
+      "floors": [
+        { "minRooms": 2, "maxRooms": 3,
+          "types": { "combat": 1 },
+          "encounters": [ ["fire_bat"], ["ash_wolf"], ["fire_bat", "fire_bat"] ] },
 
-      { "minRooms": 2, "maxRooms": 4,
-        "types": { "combat": 3, "event": 2, "rest": 1, "treasure": 1 },
-        "encounters": [ ["fire_bat", "fire_bat"], ["ash_wolf"], ["ash_wolf", "fire_bat"] ] },
+        { "minRooms": 2, "maxRooms": 4,
+          "types": { "combat": 3, "event": 2, "rest": 1, "treasure": 1 },
+          "encounters": [ ["fire_bat", "fire_bat"], ["ash_wolf"], ["ash_wolf", "fire_bat"], ["frost_wraith"] ] },
 
-      { "minRooms": 2, "maxRooms": 4,
-        "types": { "combat": 3, "event": 2, "rest": 1, "treasure": 1 },
-        "encounters": [ ["soot_golem"], ["ash_wolf", "fire_bat"], ["ash_wolf"] ] },
+        { "minRooms": 2, "maxRooms": 4,
+          "types": { "combat": 3, "event": 2, "rest": 1, "treasure": 1 },
+          "encounters": [ ["soot_golem"], ["ash_wolf", "fire_bat"], ["ash_wolf"], ["frost_wraith", "fire_bat"], ["fire_bat", "ash_priest"] ] },
 
-      { "minRooms": 2, "maxRooms": 4,
-        "types": { "combat": 3, "event": 2, "rest": 1, "treasure": 1 },
-        "encounters": [ ["soot_golem"], ["fire_bat", "fire_bat", "fire_bat"], ["ash_wolf", "fire_bat"] ] },
+        { "minRooms": 2, "maxRooms": 4,
+          "types": { "combat": 3, "event": 2, "rest": 1, "treasure": 1 },
+          "encounters": [ ["soot_golem"], ["fire_bat", "fire_bat", "fire_bat"], ["ash_wolf", "fire_bat"], ["rune_gargoyle"], ["ash_wolf", "ash_priest"] ] },
 
-      { "minRooms": 3, "maxRooms": 4,
-        "types": { "combat": 2 },
-        "encounters": [ ["soot_golem", "fire_bat"], ["ash_wolf", "ash_wolf"] ] },
-      
-      { "minRooms": 1, "maxRooms": 1, "always": "rest",
-        "types": { "combat": 1, "rest": 1 },
-        "encounters": [ ["soot_golem", "fire_bat"] ] }
-    ],
-    "boss": ["ash_king"]
-  }
+        { "minRooms": 3, "maxRooms": 4,
+          "types": { "combat": 2 },
+          "encounters": [ ["soot_golem", "fire_bat"], ["ash_wolf", "ash_wolf"], ["soot_golem", "ash_priest"], ["rune_gargoyle", "frost_wraith"] ] },
+
+        { "minRooms": 1, "maxRooms": 1, "always": "rest",
+          "types": { "combat": 1, "rest": 1 },
+          "encounters": [ ["soot_golem", "fire_bat"] ] }
+      ],
+      "boss": ["ash_king"] },
+
+    { "id": "forest", "name": "Forêt brumeuse",
+      "floors": [
+        { "minRooms": 2, "maxRooms": 3,
+          "types": { "combat": 1 },
+          "encounters": [ ["ash_wolf", "ash_wolf"], ["frost_wraith", "ash_wolf"], ["rune_gargoyle"] ] },
+
+        { "minRooms": 2, "maxRooms": 4,
+          "types": { "combat": 3, "event": 2, "rest": 1, "treasure": 1 },
+          "encounters": [ ["frost_wraith", "frost_wraith"], ["ash_wolf", "ash_priest"], ["soot_golem", "frost_wraith"] ] },
+
+        { "minRooms": 2, "maxRooms": 4,
+          "types": { "combat": 3, "event": 2, "rest": 1, "treasure": 1 },
+          "encounters": [ ["ash_wolf", "ash_wolf", "fire_bat"], ["rune_gargoyle", "ash_priest"], ["frost_wraith", "ash_wolf"] ] },
+
+        { "minRooms": 1, "maxRooms": 1, "always": "rest",
+          "types": { "combat": 1, "rest": 1 },
+          "encounters": [ ["ash_wolf"] ] }
+      ],
+      "boss": ["mist_lord"] },
+
+    { "id": "crypt", "name": "Crypte gelée",
+      "floors": [
+        { "minRooms": 2, "maxRooms": 3,
+          "types": { "combat": 1 },
+          "encounters": [ ["frost_wraith", "frost_wraith"], ["rune_gargoyle", "fire_bat"], ["soot_golem", "ash_priest"] ] },
+
+        { "minRooms": 2, "maxRooms": 4,
+          "types": { "combat": 3, "event": 2, "rest": 1, "treasure": 1 },
+          "encounters": [ ["rune_gargoyle", "frost_wraith"], ["ash_wolf", "frost_wraith", "ash_priest"], ["soot_golem", "ash_wolf"] ] },
+
+        { "minRooms": 2, "maxRooms": 4,
+          "types": { "combat": 3, "event": 2, "rest": 1, "treasure": 1 },
+          "encounters": [ ["rune_gargoyle", "rune_gargoyle"], ["frost_wraith", "frost_wraith", "ash_priest"], ["soot_golem", "frost_wraith"] ] },
+
+        { "minRooms": 1, "maxRooms": 1, "always": "rest",
+          "types": { "combat": 1, "rest": 1 },
+          "encounters": [ ["frost_wraith"] ] }
+      ],
+      "boss": ["frost_queen"] },
+
+    { "id": "forge", "name": "Forge infernale",
+      "floors": [
+        { "minRooms": 2, "maxRooms": 3,
+          "types": { "combat": 1 },
+          "encounters": [ ["soot_golem", "ash_wolf"], ["fire_bat", "fire_bat", "ash_priest"], ["rune_gargoyle", "ash_wolf"] ] },
+
+        { "minRooms": 2, "maxRooms": 4,
+          "types": { "combat": 3, "event": 2, "rest": 1, "treasure": 1 },
+          "encounters": [ ["soot_golem", "soot_golem"], ["ash_wolf", "ash_wolf", "ash_priest"], ["rune_gargoyle", "ash_priest"] ] },
+
+        { "minRooms": 2, "maxRooms": 4,
+          "types": { "combat": 3, "event": 2, "rest": 1, "treasure": 1 },
+          "encounters": [ ["soot_golem", "ash_wolf", "fire_bat"], ["rune_gargoyle", "soot_golem"], ["soot_golem", "ash_wolf", "ash_priest"] ] },
+
+        { "minRooms": 1, "maxRooms": 1, "always": "rest",
+          "types": { "combat": 1, "rest": 1 },
+          "encounters": [ ["ash_wolf"] ] }
+      ],
+      "boss": ["furnace_dragon"] }
+  ]
 }
+
     

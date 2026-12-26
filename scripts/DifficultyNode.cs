@@ -10,7 +10,8 @@ public partial class DifficultyNode : Button
     /// <param name="enemy">Un ennemi au choix, pour écrire les effets de départ.</param>
     public void Setup(DifficultyData difficulty, bool open, bool won, Creature enemy)
     {
-        GetNode<Label>("%Title").Text = won ? $"{difficulty.Name} ✓" : difficulty.Name;
+        var places = difficulty.Places > 1 ? $"{difficulty.Places} lieux" : "1 lieu";
+        GetNode<Label>("%Title").Text = $"{difficulty.Name} · {places}{(won ? " ✓" : "")}";
         GetNode<Label>("%Rules").Text = difficulty.Describe(enemy);
 
         var level = GetNode<Label>("%Level");

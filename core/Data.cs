@@ -53,6 +53,9 @@ public sealed record EnemyMove
 {
     public required string Name { get; init; }
     public required IReadOnlyList<Effect> Effects { get; init; }
+    
+    /// <summary>0 : toujours connue. Sinon, l'action attend une difficulté dont « secrets » vaut au moins ce nombre.</summary>
+    public int Secret { get; init; }
 }
 
 public sealed record EnemyData
@@ -143,10 +146,13 @@ public sealed record CombatSetup
     /// <summary>PV rendus par un repos, en pourcentage des PV maximum.</summary>
     public int RestHealPercent { get; init; } = 30;
 
-    /// <summary>La recette du donjon, dont chaque partie tire sa propre carte.</summary>
-    public required DungeonData Dungeon { get; init; }
+    /// <summary>Les PV rendus en arrivant dans un nouveau lieu, en pourcentage des PV maximum.</summary>
+    public int TravelHealPercent { get; init; } = 50;
 
-    /// <summary>Une carte écrite à la main, qui remplace le hasard si elle est présente. Pratique pour un essai.</summary>
+    /// <summary>Les lieux, dans l'ordre du voyage. La difficulté décide combien on en traverse.</summary>
+    public required IReadOnlyList<PlaceData> Places { get; init; }
+
+    /// <summary>Une carte écrite à la main, qui remplace celle de chaque lieu si elle est présente. Pratique pour un essai.</summary>
     public IReadOnlyList<IReadOnlyList<RoomData>>? Map { get; init; }
 }
 

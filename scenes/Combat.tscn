@@ -311,3 +311,20 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Rejouer"
+
+[node name="Crossroads" type="HBoxContainer" parent="Overlay/Box" unique_id=368540425]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 40
+alignment = 1
+
+[node name="TravelButton" type="Button" parent="Overlay/Box/Crossroads" unique_id=138188833]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Continuer"
+
+[node name="GoHomeButton" type="Button" parent="Overlay/Box/Crossroads" unique_id=1521911479]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Rentrer au camp"

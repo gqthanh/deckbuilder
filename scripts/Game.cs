@@ -59,7 +59,7 @@ public static class Game
         var progress = Progress.Of(Run!.Hero.Class);
         var before = progress.Experience;
         progress.Experience += Run.Experience;
-        if (Run.IsWon) progress.Win(Run.Difficulty.Id);
+        if (Run.IsComplete) progress.Win(Run.Difficulty.Id);
         SaveProgress();
         return new ExperienceGain(before, progress.Experience);
     }

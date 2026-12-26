@@ -16,9 +16,13 @@ public sealed record FloorData
     public required IReadOnlyList<IReadOnlyList<string>> Encounters { get; init; }
 }
 
-/// <summary>La recette du donjon : les étages dans l'ordre, puis le boss.</summary>
-public sealed record DungeonData
+/// <summary>La recette d'un lieu : les étages dans l'ordre, puis le boss.</summary>
+public sealed record PlaceData
 {
+    /// <summary>Aussi le nom de son décor : « forest » cherche decor/forest.tscn.</summary>
+    public required string Id { get; init; }
+    public required string Name { get; init; }
+
     public required IReadOnlyList<FloorData> Floors { get; init; }
 
     /// <summary>Les ennemis du dernier étage, qui s'ajoute après les autres.</summary>
@@ -31,10 +35,10 @@ public sealed record DungeonData
 /// </summary>
 public static class MapGenerator
 {
-    public static IReadOnlyList<IReadOnlyList<RoomData>> Create(DungeonData dungeon, Random random)
+    public static IReadOnlyList<IReadOnlyList<RoomData>> Create(PlaceData place, Random random)
     {
-        var floors = dungeon.Floors.Select(floor => CreateRooms(floor, random)).ToList();
-        floors.Add([new RoomData { Type = RoomType.Boss, Enemies = dungeon.Boss }]);
+        var floors = place.Floors.Select(floor => CreateRooms(floor, random)).ToList();
+        floors.Add([new RoomData { Type = RoomType.Boss, Enemies = place.Boss }]);
 
         // Les chemins viennent en second : il faut connaître les salles de l'étage suivant.
         for (var floor = 0; floor < floors.Count - 1; floor++)

@@ -318,6 +318,6 @@ public class CombatTests
     {
         var hero = new Player(Hero);
         foreach (var scope in Enum.GetValues<Scope>())
-            Assert.Contains(expected + (scope == Scope.AllOpponents ? " à" : "."), new StatusEffect(status, amount, scope).Describe(hero));
+            Assert.Contains(expected + (scope is Scope.AllOpponents or Scope.AllAllies ? " à" : "."), new StatusEffect(status, amount, scope).Describe(hero));
     }
 }

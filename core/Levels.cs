@@ -9,7 +9,7 @@ public sealed record ExperienceRules
     /// <summary>En plus, pour chaque étage franchi.</summary>
     public int PerFloor { get; init; } = 10;
 
-    /// <summary>En plus, quand le boss est vaincu.</summary>
+    /// <summary>En plus, pour chaque boss vaincu, si le héros rentre vivant.</summary>
     public int Victory { get; init; } = 60;
 }
 

@@ -20,6 +20,12 @@ public sealed record DifficultyData
     
     /// <summary>Ce que le repos rend en plus, ou en moins si c'est négatif, en points de pourcentage.</summary>
     public int RestHealPercent { get; init; }
+    
+    /// <summary>Les actions secrètes que les ennemis connaissent : toutes celles dont « secret » ne dépasse pas ce nombre.</summary>
+    public int Secrets { get; init; }
+    
+    /// <summary>Le nombre de lieux à traverser pour aller au bout.</summary>
+    public int Places { get; init; } = 1;
 
     public bool IsOpenTo(LevelState level) => level.Level >= Level;
 
@@ -31,6 +37,7 @@ public sealed record DifficultyData
     {
         MaxHp = Math.Max(1, enemy.MaxHp * (100 + EnemyHpPercent) / 100),
         StartEffects = [.. enemy.StartEffects, .. EnemyStartEffects],
+        Moves = enemy.Moves.Where(move => move.Secret <= Secrets).ToList(),
     };
 
     /// <summary>Écrit à partir des nombres : le texte ne peut pas contredire la règle.</summary>
