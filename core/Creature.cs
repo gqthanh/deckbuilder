@@ -43,11 +43,28 @@ public sealed class Player(HeroData data, int? hp = null) : Creature(data.Name, 
 public sealed class Enemy(EnemyData data) : Creature(data.Name, data.MaxHp)
 {
     private int _moveIndex;
+    private IReadOnlyList<EnemyMove> _moves = data.Moves;
 
     public EnemyData Data { get; } = data;
 
     /// <summary>L'action annoncée au joueur, exécutée à la fin de son tour.</summary>
-    public EnemyMove NextMove => Data.Moves[_moveIndex];
+    public EnemyMove NextMove => _moves[_moveIndex];
 
-    internal void AdvanceMove() => _moveIndex = (_moveIndex + 1) % Data.Moves.Count;
+    public bool IsEnraged { get; private set; }
+
+    /// <summary>
+    /// Le changement se décide ici, une fois l'action annoncée exécutée : l'ennemi ne
+    /// remplace jamais, au milieu du tour du joueur, ce qu'il vient d'annoncer.
+    /// </summary>
+    internal void AdvanceMove()
+    {
+        if (!IsEnraged && Data.EnragedMoves.Count > 0 && Hp * 2 <= MaxHp)
+        {
+            IsEnraged = true;
+            _moves = Data.EnragedMoves;
+            _moveIndex = 0;
+            return;
+        }
+        _moveIndex = (_moveIndex + 1) % _moves.Count;
+    }
 }

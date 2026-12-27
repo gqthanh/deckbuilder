@@ -336,6 +336,7 @@ public partial class CombatScreen : Control
 				StatusEffect { Status: Status.Frost } => Elements.Ice,
 				ThermalShockEffect => Elements.Fire | Elements.Ice,
 				ShatterEffect => Elements.Ice,
+				StokeBurnEffect => Elements.Fire,
 				_ => Elements.None,
 			};
 		return elements;
@@ -378,7 +379,7 @@ public partial class CombatScreen : Control
 	{
 		LeaveCrossroads();
 		_run.Travel();
-		ShowRewards($"En route vers un nouveau lieu : {_run.Place.Name}. Tu as {_run.Hp} PV.");
+		ShowRewards($"En route vers un nouveau lieu : {_run.Place.Name}. Tu as {_run.Hp} PV.", Rarity.Rare);
 	}
 
 	private async void GoHome()
@@ -395,7 +396,7 @@ public partial class CombatScreen : Control
 	}
 
 	/// <summary>L'écran de victoire : une carte à choisir, puis retour à la carte du lieu.</summary>
-	private void ShowRewards(string text)
+	private void ShowRewards(string text, Rarity atLeast = Rarity.Common)
 	{
 		ShowOverlay("Victoire", $"{text} Choisis une carte pour ton deck.");
 		GetNode<Button>("%RestartButton").Text = "Continuer sans carte";
@@ -403,7 +404,7 @@ public partial class CombatScreen : Control
 		// Un héros neuf : les cartes affichent leurs valeurs de base, sans la Force du combat fini.
 		var hero = new Player(_combat.Player.Data);
 		var rewards = GetNode<Container>("%Rewards");
-		foreach (var data in _run.DrawRewards())
+		foreach (var data in _run.DrawRewards(atLeast))
 		{
 			var view = _hand.CardScene.Instantiate<CardView>();
 			rewards.AddChild(view); // Avant Setup : _Ready doit avoir eu lieu.

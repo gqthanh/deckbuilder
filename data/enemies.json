@@ -80,7 +80,10 @@
             "amount": 1
           }
         ]
-      }
+      },
+      { "name": "Éruption", "secret": 3,
+        "effects": [ { "type": "damage", "amount": 5, "times": 2 },
+          { "type": "status", "status": "burn", "amount": 2 } ] }
     ]
   },
   {
@@ -198,6 +201,15 @@
           { "type": "damage", "amount": 18 }
         ]
       }
+    ],
+    "enragedMoves": [
+      { "name": "Dernière flamme",
+        "effects": [ { "type": "damage", "amount": 6 },
+          { "type": "status", "status": "burn", "amount": 2 } ] },
+      { "name": "Pluie de coups",
+        "effects": [ { "type": "damage", "amount": 3, "times": 2 } ] },
+      { "name": "Jugement",
+        "effects": [ { "type": "damage", "amount": 14 } ] }
     ]
   },
   {

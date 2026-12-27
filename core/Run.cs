@@ -214,9 +214,9 @@ public sealed class Run(GameData data, HeroData hero, int seed, DifficultyData? 
     public void AddCard(CardData card) => _deck.Add(card);
 
     /// <summary>Tire les cartes proposées après une victoire, toutes différentes.</summary>
-    public IReadOnlyList<CardData> DrawRewards()
+    public IReadOnlyList<CardData> DrawRewards(Rarity atLeast = Rarity.Common)
     {
-        var pool = RewardPool();
+        var pool = RewardPool().Where(card => card.Rarity >= atLeast).ToList();
         var rewards = new List<CardData>();
         while (rewards.Count < data.Setup.RewardCards && pool.Count > 0)
         {

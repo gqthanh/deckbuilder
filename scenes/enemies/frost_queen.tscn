@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://cqxfp4guwa1kk" path="res://scenes/Creature.tscn" id="creature"]
+[ext_resource type="Texture2D" path="res://assets/enemies/frost_queen.png" id="image"]
+[ext_resource type="Texture2D" path="res://assets/enemies/frost_queen_mask.png" id="mask"]
+[ext_resource type="Shader" path="res://decor/enemy.gdshader" id="shader"]
+
+[sub_resource type="ShaderMaterial" id="paint"]
+resource_local_to_scene = true
+shader = ExtResource("shader")
+shader_parameter/mask = ExtResource("mask")
+shader_parameter/speed = 0.85
+shader_parameter/breath = 0.012
+shader_parameter/still_below = 0.62
+shader_parameter/sway = 0.0
+shader_parameter/sway_speed = 1.3
+shader_parameter/swing = 0.022
+shader_parameter/ripple = 0.003
+shader_parameter/embers = 1.2
+shader_parameter/glow_color = Color(0.45, 0.8, 1, 1)
+shader_parameter/eye_color = Color(0.45, 0.8, 1, 1)
+
+[node name="FrostQueen" instance=ExtResource("creature")]
+Painted = true
+
+[node name="Highlight" parent="." index="0"]
+offset_top = -84.0
+
+[node name="Shadow" parent="." index="1"]
+offset_left = -20.0
+offset_top = 198.0
+offset_right = 240.0
+offset_bottom = 230.0
+
+[node name="Intent" parent="." index="2"]
+offset_top = -114.0
+offset_bottom = -78.0
+
+[node name="Portrait" parent="." index="3"]
+material = SubResource("paint")
+offset_left = -43.0
+offset_top = -79.2
+offset_right = 263.0
+offset_bottom = 226.8
+pivot_offset = Vector2(153.0, 306.0)
+texture = ExtResource("image")

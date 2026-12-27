@@ -31,6 +31,8 @@ public sealed record EffectContext(Combat Combat, Creature Source, Creature? Tar
 [JsonDerivedType(typeof(ShatterEffect), "shatter")]
 [JsonDerivedType(typeof(HealEffect), "heal")]
 [JsonDerivedType(typeof(BlockDamageEffect), "blockDamage")]
+[JsonDerivedType(typeof(ExecuteEffect), "execute")]
+[JsonDerivedType(typeof(StokeBurnEffect), "stokeBurn")]
 public abstract record Effect
 {
     /// <summary>Vrai si le joueur doit désigner un ennemi.</summary>
@@ -183,4 +185,43 @@ public sealed record BlockDamageEffect : Effect
         // Hors combat, l'armure vaut 0 : « Inflige 0 dégât » ne dirait pas ce que fait la carte.
         return "Inflige des dégâts égaux à ton armure" + (source.Block > 0 ? $" ({damage})." : ".");
     }
+}
+
+/// <summary>Frappe plus fort une cible déjà bien entamée.</summary>
+public sealed record ExecuteEffect(int Amount, int Bonus) : Effect
+{
+    [JsonIgnore] public override bool NeedsTarget => true;
+    [JsonIgnore] public override bool IsAttack => true;
+
+    public override void Apply(EffectContext context)
+    {
+        foreach (var target in context.Resolve(Scope.Target))
+        {
+            var isWounded = target.Hp * 2 <= target.MaxHp;
+            context.Combat.DealAttackDamage(context.Source, target, isWounded ? Amount + Bonus : Amount);
+        }
+    }
+
+    public override string Describe(Creature source)
+    {
+        var damage = DamageRules.Compute(Amount, source, target: null);
+        return $"Inflige {damage} dégâts, {Bonus} de plus à une cible à la moitié de ses PV ou moins.";
+    }
+}
+
+/// <summary>Multiplie la Brûlure que la cible porte déjà.</summary>
+public sealed record StokeBurnEffect(int Factor = 2) : Effect
+{
+    [JsonIgnore] public override bool NeedsTarget => true;
+
+    public override void Apply(EffectContext context)
+    {
+        foreach (var target in context.Resolve(Scope.Target))
+        {
+            var burn = target.Get(Status.Burn);
+            if (burn > 0) context.Combat.ApplyStatus(target, Status.Burn, burn * (Factor - 1));
+        }
+    }
+
+    public override string Describe(Creature source) => $"Multiplie par {Factor} la Brûlure de la cible.";
 }

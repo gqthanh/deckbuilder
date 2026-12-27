@@ -67,6 +67,9 @@ public sealed record EnemyData
     /// <summary>Jouées dans l'ordre, en boucle.</summary>
     public required IReadOnlyList<EnemyMove> Moves { get; init; }
     
+    /// <summary>Remplacent les actions normales quand l'ennemi tombe à la moitié de ses PV. Facultatif.</summary>
+    public IReadOnlyList<EnemyMove> EnragedMoves { get; init; } = [];
+    
     /// <summary>Joués au début du combat, comme ceux du héros. La difficulté en ajoute.</summary>
     public IReadOnlyList<Effect> StartEffects { get; init; } = [];
 }

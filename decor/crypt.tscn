@@ -1,6 +1,99 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" uid="uid://ixv7y2ues0k6" path="res://decor/Decor.tscn" id="decor"]
+[ext_resource type="Texture2D" path="res://assets/decor/crypt.png" id="background"]
+[ext_resource type="Shader" path="res://decor/place_light.gdshader" id="light"]
+[ext_resource type="Shader" uid="uid://cenr5qs87u177" path="res://decor/fog.gdshader" id="fog"]
+[ext_resource type="Texture2D" path="res://assets/decor/glow.png" id="glow"]
 
-[node name="Crypt" instance=ExtResource("decor")]
-modulate = Color(0.62, 0.82, 1.15, 1)
+[sub_resource type="ShaderMaterial" id="light_material"]
+shader = ExtResource("light")
+shader_parameter/key = Vector3(0.0, 0.4, 0.6)
+shader_parameter/from = 0.3
+shader_parameter/to = 0.62
+shader_parameter/strength = 0.5
+shader_parameter/speed = 0.7
+shader_parameter/glints = 1.0
+
+[sub_resource type="ShaderMaterial" id="fog0"]
+shader = ExtResource("fog")
+shader_parameter/tint = Color(0.5, 0.68, 0.85, 1)
+shader_parameter/density = 0.38
+
+[sub_resource type="CanvasItemMaterial" id="add"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="shade"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.03, 0.052, 0.092, 0, 0.03, 0.052, 0.092, 0.45, 0.03, 0.052, 0.092, 0.92)
+
+[sub_resource type="GradientTexture2D" id="shade_texture"]
+gradient = SubResource("shade")
+fill_to = Vector2(0, 1)
+
+[sub_resource type="Gradient" id="frost"]
+offsets = PackedFloat32Array(0, 0.2, 0.75, 1)
+colors = PackedColorArray(0.8, 0.93, 1, 0, 0.8, 0.93, 1, 0.6, 0.8, 0.93, 1, 0.45, 0.8, 0.93, 1, 0)
+
+[node name="Crypt" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Floor" type="ColorRect" parent="."]
+layout_mode = 0
+offset_right = 1280.0
+offset_bottom = 722.0
+mouse_filter = 2
+color = Color(0.03, 0.052, 0.092, 1)
+
+[node name="Background" type="TextureRect" parent="."]
+modulate = Color(0.8, 0.82, 0.86, 1)
+material = SubResource("light_material")
+layout_mode = 0
+offset_top = -35.0
+offset_right = 1280.0
+offset_bottom = 686.0
+mouse_filter = 2
+texture = ExtResource("background")
+expand_mode = 1
+
+[node name="Fog" type="ColorRect" parent="."]
+material = SubResource("fog0")
+layout_mode = 0
+offset_top = 280.0
+offset_right = 1280.0
+offset_bottom = 520.0
+mouse_filter = 2
+
+[node name="FrostDust" type="CPUParticles2D" parent="."]
+material = SubResource("add")
+position = Vector2(640, 130)
+amount = 55
+texture = ExtResource("glow")
+lifetime = 10.0
+preprocess = 10.0
+randomness = 0.5
+lifetime_randomness = 0.4
+emission_shape = 3
+emission_rect_extents = Vector2(660, 170)
+direction = Vector2(0.3, 1)
+spread = 25.0
+gravity = Vector2(0, 1.5)
+initial_velocity_min = 8.0
+initial_velocity_max = 22.0
+scale_amount_min = 0.02
+scale_amount_max = 0.055
+color_ramp = SubResource("frost")
+
+[node name="Shade" type="TextureRect" parent="."]
+layout_mode = 0
+offset_top = 390.0
+offset_right = 1280.0
+offset_bottom = 722.0
+mouse_filter = 2
+texture = SubResource("shade_texture")
+expand_mode = 1

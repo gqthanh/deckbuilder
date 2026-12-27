@@ -137,5 +137,15 @@
       { "type": "heal", "amount": 5 } ] },
 
   { "id": "balm", "name": "Baume", "cost": 1, "type": "skill", "icon": "healing", "exhaust": true, "rarity": "rare",
-    "effects": [ { "type": "heal", "amount": 6 } ] }
+    "effects": [ { "type": "heal", "amount": 6 } ] },
+
+  { "id": "low_blow", "name": "Coup bas", "cost": 1, "type": "attack", "icon": "stiletto", "pools": "warrior",
+    "effects": [ { "type": "damage", "amount": 5 },
+      { "type": "status", "status": "weak", "amount": 1 } ] },
+
+  { "id": "execution", "name": "Exécution", "cost": 2, "type": "attack", "icon": "guillotine", "rarity": "rare", "pools": "warrior",
+    "effects": [ { "type": "execute", "amount": 10, "bonus": 12 } ] },
+
+  { "id": "furnace", "name": "Fournaise", "cost": 1, "type": "skill", "icon": "furnace", "exhaust": true, "rarity": "epic", "pools": "mage",
+    "effects": [ { "type": "stokeBurn" } ] }
 ]

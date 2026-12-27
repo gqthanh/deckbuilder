@@ -90,7 +90,7 @@
 
         { "minRooms": 3, "maxRooms": 4,
           "types": { "combat": 2 },
-          "encounters": [ ["soot_golem", "fire_bat"], ["ash_wolf", "ash_wolf"], ["soot_golem", "ash_priest"], ["rune_gargoyle", "frost_wraith"] ] },
+          "encounters": [ ["frost_wraith", "ash_wolf", "ash_priest"], ["soot_golem", "fire_bat"], ["ash_wolf", "ash_wolf"], ["soot_golem", "ash_priest"], ["rune_gargoyle", "frost_wraith"] ] },
 
         { "minRooms": 1, "maxRooms": 1, "always": "rest",
           "types": { "combat": 1, "rest": 1 },
