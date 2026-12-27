@@ -32,7 +32,7 @@ public static class Game
     /// <exception cref="InvalidDataException">Un fichier de data/ contient une erreur.</exception>
     public static GameData LoadData()
     {
-        _data = GameData.Parse(Read("cards.json"), Read("enemies.json"), Read("setup.json"), Read("events.json"), Read("equipments.json"));
+        _data = GameData.Parse(Read("cards.json"), Read("enemies.json"), Read("setup.json"), Read("events.json"), Read("equipments.json"), Read("relics.json"));
         Progress.ConvertOldPoints(_data.Setup.Levels); // Sans effet sur une sauvegarde déjà convertie.
         return _data;
     }

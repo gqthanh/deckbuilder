@@ -21,3 +21,5 @@ public sealed record BlockChanged(Creature Target, int Gained, CreatureState Aft
 public sealed record StatusChanged(Creature Target, Status Status, int Change, CreatureState After) : CombatEvent;
 public sealed record CreatureDied(Creature Creature) : CombatEvent;
 public sealed record CombatEnded(bool Victory) : CombatEvent;
+/// <param name="Count">Le compteur à cet instant. Relic.Count, lui, aura déjà changé quand l'écran le lira.</param>
+public sealed record RelicTicked(Relic Relic, int Count, bool Acted) : CombatEvent;

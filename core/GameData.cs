@@ -24,25 +24,30 @@ public sealed class GameData
     
     public IReadOnlyDictionary<string, EquipmentData> Equipment { get; }
     
+    public IReadOnlyDictionary<string, RelicData> Relics { get; }
+    
     public CombatSetup Setup { get; }
 
-    private GameData(List<CardData> cards, List<EnemyData> enemies, CombatSetup setup, List<RoomEvent> events, List<EquipmentData> equipment)
+    private GameData(List<CardData> cards, List<EnemyData> enemies, CombatSetup setup, List<RoomEvent> events, List<EquipmentData> equipment, List<RelicData> relics)
     {
         Cards = Index(cards, c => c.Id, "cards.json");
         Enemies = Index(enemies, e => e.Id, "enemies.json");
         Events = Index(events, e => e.Id, "events.json");
         Equipment = Index(equipment, e => e.Id, "equipment.json");
+        Relics = Index(relics, r => r.Id, "relics.json");
         Setup = setup;
         Validate();
     }
 
     /// <param name="equipmentJson">Facultatif, pour les tests qui ne parlent pas d'équipements.</param>
-    public static GameData Parse(string cardsJson, string enemiesJson, string setupJson, string eventsJson = "[]", string equipmentJson = "[]") => new(
+    /// <param name="relicsJson">Facultatif aussi. Sans reliques, il n'y en a simplement aucune à trouver.</param>
+    public static GameData Parse(string cardsJson, string enemiesJson, string setupJson, string eventsJson = "[]", string equipmentJson = "[]", string relicsJson = "[]") => new(
         Read<List<CardData>>(cardsJson, "cards.json"),
         Read<List<EnemyData>>(enemiesJson, "enemies.json"),
         Read<CombatSetup>(setupJson, "setup.json"),
         Read<List<RoomEvent>>(eventsJson, "events.json"),
-        Read<List<EquipmentData>>(equipmentJson, "equipment.json"));
+        Read<List<EquipmentData>>(equipmentJson, "equipment.json"),
+        Read<List<RelicData>>(relicsJson, "relics.json"));
     
     public HeroData HeroOf(HeroClass heroClass) => Setup.Heroes.First(h => h.Class == heroClass);
 
@@ -51,12 +56,13 @@ public sealed class GameData
         hero.Deck.SelectMany(entry => Enumerable.Repeat(Cards[entry.Key], entry.Value));
 
     /// <summary>Un combat au choix. Sans <paramref name="heroHp"/>, le héros a tous ses PV.</summary>
-    public Combat CreateCombat(HeroData hero, IEnumerable<CardData> deck, IEnumerable<string> enemies, int seed, int? heroHp = null, DifficultyData? difficulty = null) => new(
+    public Combat CreateCombat(HeroData hero, IEnumerable<CardData> deck, IEnumerable<string> enemies, int seed, int? heroHp = null, DifficultyData? difficulty = null, IEnumerable<RelicData>? relics = null) => new(
         hero,
         deck,
         enemies.Select(id => (difficulty ?? Setup.Difficulties[0]).Harden(Enemies[id])),
         seed,
-        heroHp);
+        heroHp,
+        relics);
 
     private void Validate()
     {
@@ -79,6 +85,8 @@ public sealed class GameData
         if (Setup.Map is not null) ValidateMap(Setup.Map);
         ValidateEvents();
         ValidateEquipment();
+        ValidateRelics();
+        if (Relics.Count > 0) ValidateRelicOdds();
     }
 
     private void ValidateHero(HeroData hero)
@@ -156,7 +164,6 @@ public sealed class GameData
         var floors = place.Floors;
         Require(floors.Count > 0, $"setup.json, lieu « {place.Id} » : il faut au moins un étage avant le boss.");
         RequireEnemies(place.Boss, $"setup.json, lieu « {place.Id} », boss");
-
         for (var i = 0; i < floors.Count; i++)
         {
             var floor = floors[i];
@@ -166,6 +173,7 @@ public sealed class GameData
             Require(floor.Types.Values.All(weight => weight > 0), $"{name} : un poids doit valoir au moins 1. Pour écarter un type, retire-le.");
             Require(floor.Types.ContainsKey(RoomType.Combat), $"{name} : il faut un poids pour « combat », le seul type qui peut se répéter.");
             Require(!floor.Types.ContainsKey(RoomType.Boss) && floor.Always != RoomType.Boss, $"{name} : le boss a déjà son propre étage.");
+            Require(place.Elites.Count > 0 || (!floor.Types.ContainsKey(RoomType.Elite) && floor.Always != RoomType.Elite), $"{name} : une salle d'élite demande une liste « elites » dans le lieu.");
             Require(floor.Encounters.Count > 0, $"{name} : « encounters » est vide.");
             foreach (var enemies in floor.Encounters) RequireEnemies(enemies, name);
         }
@@ -197,6 +205,34 @@ public sealed class GameData
             Require(!item.StartEffects.Any(effect => effect.NeedsTarget), $"{name} : un effet de départ ne peut pas viser une cible. Ajoute « \"scope\": \"allOpponents\" » ou « \"self\" ».");
         }
     }
+    
+    /// <summary>Une relique sans effet, ou qui n'agirait jamais, doit être signalée au lancement.</summary>
+    private void ValidateRelics()
+    {
+        foreach (var relic in Relics.Values)
+        {
+            var name = $"relics.json, « {relic.Id} »";
+            Require(relic.MaxHp > 0 || relic.Energy > 0 || relic.CardsPerTurn > 0 || relic.Effects.Count > 0, $"{name} : elle n'apporte rien.");
+            Require((relic.Trigger == RelicTrigger.None) == (relic.Effects.Count == 0), $"{name} : « trigger » et « effects » vont ensemble.");
+            Require(relic.Every >= 1, $"{name} : « every » doit valoir au moins 1.");
+            // Une relique agit seule : personne n'a désigné d'ennemi.
+            Require(!relic.Effects.Any(effect => effect.NeedsTarget), $"{name} : un effet ne peut pas viser une cible. Ajoute « \"scope\": \"allOpponents\" » ou « \"self\" ».");
+        }
+    }
+    
+    private void ValidateRelicOdds()
+    {
+        foreach (var source in Enum.GetValues<RelicSource>())
+        {
+            var name = $"setup.json, « relicOdds », « {JsonNamingPolicy.CamelCase.ConvertName(source.ToString())} »";
+            Require(Setup.RelicOdds.ContainsKey(source), $"{name} : il manque cette source.");
+
+            var odds = Setup.RelicOdds[source];
+            Require(odds.Count > 0 && odds.Values.All(weight => weight > 0), $"{name} : il faut au moins une rareté, et chaque poids doit valoir au moins 1.");
+            Require(source == RelicSource.Boss || !odds.ContainsKey(Rarity.Legendary), $"{name} : seul un boss donne une relique légendaire.");
+        }
+        Require(Setup.BossRelics > 0, "setup.json : « bossRelics » doit valoir au moins 1.");
+    }
 
     private void RequireEnemies(IReadOnlyList<string> enemies, string name)
     {
@@ -222,7 +258,7 @@ public sealed class GameData
                 var name = $"setup.json, étage {floor + 1}, salle {i}";
 
                 Require(isLast == (room.Type == RoomType.Boss), $"{name} : le boss doit être au dernier étage, et seulement là.");
-                Require((room.Type is RoomType.Combat or RoomType.Boss) == (room.Enemies.Count > 0), $"{name} : il faut des ennemis dans un combat, et aucun ailleurs.");
+                Require((room.Type is RoomType.Combat or RoomType.Elite or RoomType.Boss) == (room.Enemies.Count > 0), $"{name} : il faut des ennemis dans un combat, et aucun ailleurs.");
                 foreach (var id in room.Enemies)
                     Require(Enemies.ContainsKey(id), $"{name} : l'ennemi « {id} » n'existe pas dans enemies.json.");
 

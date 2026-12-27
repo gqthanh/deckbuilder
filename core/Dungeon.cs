@@ -24,6 +24,9 @@ public sealed record PlaceData
     public required string Name { get; init; }
 
     public required IReadOnlyList<FloorData> Floors { get; init; }
+    
+    /// <summary>Les groupes d'ennemis possibles dans une salle d'élite, à tous les étages du lieu.</summary>
+    public IReadOnlyList<IReadOnlyList<string>> Elites { get; init; } = [];
 
     /// <summary>Les ennemis du dernier étage, qui s'ajoute après les autres.</summary>
     public required IReadOnlyList<string> Boss { get; init; }
@@ -37,7 +40,7 @@ public static class MapGenerator
 {
     public static IReadOnlyList<IReadOnlyList<RoomData>> Create(PlaceData place, Random random)
     {
-        var floors = place.Floors.Select(floor => CreateRooms(floor, random)).ToList();
+        var floors = place.Floors.Select(floor => CreateRooms(floor, place.Elites, random)).ToList();
         floors.Add([new RoomData { Type = RoomType.Boss, Enemies = place.Boss }]);
 
         // Les chemins viennent en second : il faut connaître les salles de l'étage suivant.
@@ -48,7 +51,7 @@ public static class MapGenerator
 
     // ---- Les salles -------------------------------------------------------------------
 
-    private static List<RoomData> CreateRooms(FloorData floor, Random random)
+    private static List<RoomData> CreateRooms(FloorData floor, IReadOnlyList<IReadOnlyList<string>> elites, Random random)
     {
         var types = DrawTypes(floor, random);
 
@@ -60,7 +63,12 @@ public static class MapGenerator
         return types.Select(type => new RoomData
         {
             Type = type,
-            Enemies = type == RoomType.Combat ? encounters[fights++ % encounters.Length] : [],
+            Enemies = type switch
+            {
+                RoomType.Combat => encounters[fights++ % encounters.Length],
+                RoomType.Elite => elites[random.Next(elites.Count)],
+                _ => [],
+            },
         }).ToList();
     }
 
@@ -70,25 +78,13 @@ public static class MapGenerator
         var types = new RoomType[random.Next(floor.MinRooms, floor.MaxRooms + 1)]; // La borne haute est exclue.
         for (var i = 0; i < types.Length; i++)
         {
-            types[i] = i == 0 && floor.Always is { } always ? always : DrawType(weights, random);
-
+            types[i] = i == 0 && floor.Always is { } always ? always : random.Draw(weights);
+            
             // Seuls les combats peuvent se répéter : un étage n'a jamais deux repos.
             if (types[i] != RoomType.Combat) weights.Remove(types[i]);
         }
         random.Shuffle(types); // Sinon, le type garanti serait toujours en haut.
         return types;
-    }
-
-    /// <summary>Le même tirage que celui des raretés : on avance d'un poids à l'autre.</summary>
-    private static RoomType DrawType(Dictionary<RoomType, int> weights, Random random)
-    {
-        var roll = random.Next(weights.Values.Sum());
-        foreach (var (type, weight) in weights)
-        {
-            roll -= weight;
-            if (roll < 0) return type;
-        }
-        throw new InvalidOperationException("Aucun type de salle disponible.");
     }
 
     // ---- Les chemins ------------------------------------------------------------------

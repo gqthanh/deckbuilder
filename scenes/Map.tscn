@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://doun7b2dtvoua"]
 
+[ext_resource type="PackedScene" path="res://scenes/RelicBar.tscn" id="relics"]
 [ext_resource type="PackedScene" uid="uid://ng31anhlbh3o" path="res://scenes/CardList.tscn" id="3_yyirk"]
 [ext_resource type="Texture2D" uid="uid://bn3qsvn2qvrxt" path="res://assets/icons/card-draw.svg" id="deck"]
 [ext_resource type="PackedScene" uid="uid://ixv7y2ues0k6" path="res://decor/Decor.tscn" id="decor"]
@@ -94,6 +95,15 @@ offset_top = 120.0
 offset_right = 1240.0
 offset_bottom = 620.0
 mouse_filter = 2
+
+[node name="Relics" parent="." instance=ExtResource("relics")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 40.0
+offset_top = 82.0
+offset_right = 1240.0
+offset_bottom = 122.0
+
 
 [node name="Message" type="Label" parent="." unique_id=77475867]
 unique_name_in_owner = true

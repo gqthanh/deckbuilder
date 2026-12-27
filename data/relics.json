@@ -1,0 +1,81 @@
+[
+  { "id": "warm_coal", "name": "Charbon tiède", "icon": "stone-pile", "rarity": "common",
+    "trigger": "combatStart", "effects": [ { "type": "status", "status": "burn", "amount": 2, "scope": "allOpponents" } ] },
+
+  { "id": "dented_buckler", "name": "Rondache cabossée", "icon": "round-shield", "rarity": "common",
+    "trigger": "combatStart", "effects": [ { "type": "block", "amount": 6 } ] },
+
+  { "id": "raven_feather", "name": "Plume de corbeau", "icon": "feather", "rarity": "common",
+    "trigger": "combatStart", "effects": [ { "type": "draw", "amount": 1 } ] },
+
+  { "id": "traveler_flask", "name": "Gourde du voyageur", "icon": "waterskin", "rarity": "common",
+    "trigger": "victory", "effects": [ { "type": "heal", "amount": 2 } ] },
+
+  { "id": "wooden_totem", "name": "Totem de bois", "icon": "totem", "rarity": "common",
+    "maxHp": 5 },
+
+  { "id": "frozen_mask", "name": "Masque gelé", "icon": "duality-mask", "rarity": "common",
+    "trigger": "combatStart", "effects": [ { "type": "status", "status": "frost", "amount": 2, "scope": "allOpponents" } ] },
+
+  { "id": "fencing_glove", "name": "Gant d'escrime", "icon": "gauntlet", "rarity": "common",
+    "trigger": "attackPlayed", "every": 3, "effects": [ { "type": "block", "amount": 4 } ] },
+
+  { "id": "cracked_bell", "name": "Clochette fêlée", "icon": "ringing-bell", "rarity": "common",
+    "trigger": "skillPlayed", "every": 3, "effects": [ { "type": "status", "status": "burn", "amount": 1, "scope": "allOpponents" } ] },
+
+  { "id": "hourglass", "name": "Sablier de sel", "icon": "hourglass", "rarity": "rare",
+    "trigger": "turnStart", "every": 3, "effects": [ { "type": "energy", "amount": 1 } ] },
+
+  { "id": "red_potion", "name": "Fiole sans fond", "icon": "potion-ball", "rarity": "rare",
+    "trigger": "victory", "effects": [ { "type": "heal", "amount": 4 } ] },
+
+  { "id": "bone_dice", "name": "Os rieurs", "icon": "skull-crossed-bones", "rarity": "rare",
+    "trigger": "enemyDied", "effects": [ { "type": "energy", "amount": 1 }, { "type": "draw", "amount": 1 } ] },
+
+  { "id": "bramble_crown", "name": "Couronne de ronces", "icon": "crown-of-thorns", "rarity": "rare",
+    "trigger": "combatStart", "effects": [ { "type": "status", "status": "thorn", "amount": 2, "scope": "self" } ] },
+
+  { "id": "heart_of_oak", "name": "Cœur de chêne", "icon": "oak", "rarity": "rare",
+    "maxHp": 10 },
+
+  { "id": "iron_knuckles", "name": "Poing de fer", "icon": "mailed-fist", "rarity": "rare",
+    "trigger": "combatStart", "effects": [ { "type": "status", "status": "strength", "amount": 1, "scope": "self" } ] },
+
+  { "id": "watching_eye", "name": "Œil de la gargouille", "icon": "eye-shield", "rarity": "rare",
+    "trigger": "combatStart", "effects": [ { "type": "status", "status": "weak", "amount": 1, "scope": "allOpponents" },
+      { "type": "status", "status": "vulnerable", "amount": 1, "scope": "allOpponents" } ] },
+
+  { "id": "eternal_brazier", "name": "Brasero éternel", "icon": "fire-bowl", "rarity": "epic",
+    "trigger": "turnStart", "effects": [ { "type": "status", "status": "burn", "amount": 1, "scope": "allOpponents" } ] },
+
+  { "id": "runic_shell", "name": "Carapace runique", "icon": "turtle-shell", "rarity": "epic",
+    "trigger": "turnStart", "effects": [ { "type": "block", "amount": 3 } ] },
+
+  { "id": "twin_daggers", "name": "Dagues jumelles", "icon": "daggers", "rarity": "epic",
+    "trigger": "attackPlayed", "every": 4, "effects": [ { "type": "status", "status": "strength", "amount": 1, "scope": "self" } ] },
+
+  { "id": "endless_book", "name": "Livre sans fin", "icon": "open-book", "rarity": "epic",
+    "trigger": "skillPlayed", "every": 3, "effects": [ { "type": "draw", "amount": 1 } ] },
+
+  { "id": "royal_chalice", "name": "Calice royal", "icon": "jeweled-chalice", "rarity": "epic",
+    "trigger": "enemyDied", "effects": [ { "type": "heal", "amount": 2 } ] },
+
+  { "id": "storm_lantern", "name": "Lanterne-tempête", "icon": "lantern", "rarity": "epic",
+    "trigger": "combatStart", "effects": [ { "type": "energy", "amount": 2 } ] },
+
+  { "id": "sun_laurels", "name": "Lauriers du soleil", "icon": "laurel-crown", "rarity": "legendary",
+    "energy": 1 },
+
+  { "id": "dungeon_eye", "name": "Troisième œil", "icon": "third-eye", "rarity": "legendary",
+    "maxHp": 8, "cardsPerTurn": 1 },
+
+  { "id": "phoenix_ember", "name": "Braise du phénix", "icon": "fire-tail", "rarity": "legendary",
+    "maxHp": 10, "trigger": "victory", "effects": [ { "type": "heal", "amount": 5 } ] },
+
+  { "id": "titan_fist", "name": "Poing du titan", "icon": "fist", "rarity": "legendary", "class": "warrior",
+    "trigger": "turnStart", "every": 2, "effects": [ { "type": "status", "status": "strength", "amount": 1, "scope": "self" } ] },
+
+  { "id": "comet_heart", "name": "Cœur de comète", "icon": "comet-spark", "rarity": "legendary", "class": "mage",
+    "trigger": "turnStart", "every": 2, "effects": [ { "type": "status", "status": "burn", "amount": 1, "scope": "allOpponents" },
+      { "type": "status", "status": "frost", "amount": 1, "scope": "allOpponents" } ] }
+]

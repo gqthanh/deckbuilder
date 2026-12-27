@@ -130,9 +130,14 @@ public sealed class Run(GameData data, HeroData hero, int seed, DifficultyData? 
         if (!AvailableRooms.Contains(room)) throw new InvalidOperationException($"La salle {room} n'est pas accessible.");
 
         _path.Add(room);
+        FoundRelic = null;
         _roomDone = CurrentRoom!.Type is RoomType.Rest or RoomType.Treasure;
         if (CurrentRoom.Type == RoomType.Rest) ChangeHp(RestHeal);
-        if (CurrentRoom.Type == RoomType.Treasure) GainRandomCard(Rarity.Rare);
+        if (CurrentRoom.Type == RoomType.Treasure)
+        {
+            GainRandomCard(Rarity.Rare);
+            GainRandomRelic(RelicSource.Treasure);
+        }
         if (CurrentRoom.Type == RoomType.Event) CurrentEvent = NextEvent();
     }
     
@@ -152,12 +157,13 @@ public sealed class Run(GameData data, HeroData hero, int seed, DifficultyData? 
     {
         if (_roomDone || CurrentEvent is not null) throw new InvalidOperationException("Il n'y a pas de combat à mener ici.");
 
-        var combat = data.CreateCombat(Hero, _deck, CurrentRoom!.Enemies, _random.Next(), Hp, Difficulty);
+        var combat = data.CreateCombat(Hero, _deck, CurrentRoom!.Enemies, _random.Next(), Hp, Difficulty, _relics);
         combat.Happened += e =>
         {
             if (e is not CombatEnded ended) return;
             Hp = combat.Player.Hp;
             _roomDone = ended.Victory;
+            if (ended.Victory && CurrentRoom.Type == RoomType.Elite) GainRandomRelic(RelicSource.Elite);
         };
         return combat;
     }
@@ -207,6 +213,63 @@ public sealed class Run(GameData data, HeroData hero, int seed, DifficultyData? 
         var card = cards[_random.Next(cards.Count)];
         _deck.Remove(card); // Un seul exemplaire : les autres restent.
         return card;
+    }
+    
+        // ---- Les reliques -------------------------------------------------------------------
+
+    private readonly List<RelicData> _relics = [];
+
+    public IReadOnlyList<RelicData> Relics => _relics;
+
+    /// <summary>La relique trouvée dans la salle actuelle, ou null. Sert à l'annoncer.</summary>
+    public RelicData? FoundRelic { get; private set; }
+
+    /// <summary>Ses bonus vont dans la copie du héros de cette partie : la suivante repart sans eux.</summary>
+    public void AddRelic(RelicData relic)
+    {
+        _relics.Add(relic);
+        FoundRelic = relic;
+        Hero = Hero with { Energy = Hero.Energy + relic.Energy, CardsPerTurn = Hero.CardsPerTurn + relic.CardsPerTurn };
+        if (relic.MaxHp > 0) RaiseMaxHp(relic.MaxHp);
+    }
+
+    /// <summary>Null quand il ne reste rien à trouver à cet endroit.</summary>
+    internal RelicData? GainRandomRelic(RelicSource source)
+    {
+        var relic = DrawRelic(source, RelicPool());
+        if (relic is not null) AddRelic(relic);
+        return relic;
+    }
+
+    /// <summary>Les reliques proposées après un boss, toutes différentes. Le joueur en garde une.</summary>
+    public IReadOnlyList<RelicData> DrawBossRelics()
+    {
+        var pool = RelicPool();
+        var choices = new List<RelicData>();
+        while (choices.Count < data.Setup.BossRelics && DrawRelic(RelicSource.Boss, pool) is { } relic)
+        {
+            pool.Remove(relic);
+            choices.Add(relic);
+        }
+        return choices;
+    }
+
+    /// <summary>Les reliques que ce héros peut porter et n'a pas encore.</summary>
+    private List<RelicData> RelicPool() => data.Relics.Values
+        .Where(relic => (relic.Class is null || relic.Class == Hero.Class) && !_relics.Contains(relic))
+        .ToList();
+
+    /// <summary>Comme pour les cartes : la rareté d'abord, puis une relique au hasard dans cette rareté.</summary>
+    private RelicData? DrawRelic(RelicSource source, List<RelicData> pool)
+    {
+        // Une rareté épuisée sort du tirage, et les autres se partagent sa place.
+        var odds = data.Setup.RelicOdds.GetValueOrDefault(source, new Dictionary<Rarity, int>())
+            .Where(entry => pool.Any(relic => relic.Rarity == entry.Key)).ToDictionary();
+        if (odds.Count == 0) return null;
+
+        var rarity = _random.Draw(odds);
+        var candidates = pool.Where(relic => relic.Rarity == rarity).ToList();
+        return candidates[_random.Next(candidates.Count)];
     }
 
     // ---- Les récompenses ----------------------------------------------------------------

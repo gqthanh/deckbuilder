@@ -161,6 +161,38 @@
     ]
   },
   {
+    "id": "fallen_knight",
+    "name": "Chevalier déchu",
+    "maxHp": 62,
+    "icon": "black-knight-helm",
+    "moves": [
+      { "name": "Garde haute",
+        "effects": [ { "type": "block", "amount": 10 },
+          { "type": "status", "status": "strength", "amount": 2, "scope": "self" } ] },
+      { "name": "Fendoir",
+        "effects": [ { "type": "damage", "amount": 12 } ] },
+      { "name": "Estocs",
+        "effects": [ { "type": "damage", "amount": 5, "times": 2 },
+          { "type": "status", "status": "vulnerable", "amount": 1 } ] }
+    ]
+  },
+  {
+    "id": "mist_ogre",
+    "name": "Ogre des brumes",
+    "maxHp": 76,
+    "icon": "ogre",
+    "moves": [
+      { "name": "Haleine de brume",
+        "effects": [ { "type": "damage", "amount": 6 },
+          { "type": "status", "status": "weak", "amount": 1 } ] },
+      { "name": "Massue",
+        "effects": [ { "type": "damage", "amount": 17 } ] },
+      { "name": "Festin",
+        "effects": [ { "type": "heal", "amount": 6 },
+          { "type": "status", "status": "strength", "amount": 2, "scope": "self" } ] }
+    ]
+  },
+  {
     "id": "ash_king",
     "name": "Roi des cendres",
     "maxHp": 100,

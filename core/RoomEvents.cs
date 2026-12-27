@@ -36,6 +36,7 @@ public sealed record EventChoice
 [JsonDerivedType(typeof(GainCardEffect), "gainCard")]
 [JsonDerivedType(typeof(ForgetCardEffect), "forgetCard")]
 [JsonDerivedType(typeof(MaxHpEffect), "maxHp")]
+[JsonDerivedType(typeof(GainRelicEffect), "gainRelic")]
 public abstract record RunEffect
 {
     /// <summary>Vrai si le joueur n'a pas toujours de quoi payer. Chaque événement garde un choix sans prix.</summary>
@@ -121,4 +122,15 @@ public sealed record ForgetCardEffect : RunEffect
     public override string Describe() => "Oublie une carte de départ au hasard";
 
     public override string Apply(Run run) => $"Tu oublies la carte « {run.ForgetRandomCard().Name} ».";
+}
+
+
+/// <summary>Donne une relique au hasard. Sa rareté dépend de « relicOdds », pas de l'événement.</summary>
+public sealed record GainRelicEffect : RunEffect
+{
+    public override string Describe() => "Gagne une relique";
+
+    public override string Apply(Run run) => run.GainRandomRelic(RelicSource.Event) is { } relic
+        ? $"Tu gagnes la relique « {relic.Name} ». {relic.Describe(new Player(run.Hero))}"
+        : "Mais l'endroit est vide : tu as déjà tout trouvé.";
 }

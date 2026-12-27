@@ -114,7 +114,7 @@ public sealed record HeroData
     };
 }
 
-public enum RoomType { Combat, Rest, Boss, Event, Treasure }
+public enum RoomType { Combat, Rest, Boss, Event, Treasure, Elite }
 
 /// <summary>Une salle de la carte.</summary>
 public sealed record RoomData
@@ -136,6 +136,13 @@ public sealed record CombatSetup
 
     /// <summary>Nombre de cartes proposées après une victoire.</summary>
     public int RewardCards { get; init; } = 3;
+    
+    /// <summary>Le poids de chaque rareté de relique, selon l'endroit où on la trouve.</summary>
+    public IReadOnlyDictionary<RelicSource, IReadOnlyDictionary<Rarity, int>> RelicOdds { get; init; } =
+        new Dictionary<RelicSource, IReadOnlyDictionary<Rarity, int>>();
+
+    /// <summary>Le nombre de reliques parmi lesquelles choisir après un boss.</summary>
+    public int BossRelics { get; init; } = 3;
     
     /// <summary>L'expérience que rapporte une partie finie.</summary>
     public ExperienceRules Experience { get; init; } = new();

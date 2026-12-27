@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/RelicBar.cs" id="script"]
+[ext_resource type="PackedScene" path="res://scenes/RelicIcon.tscn" id="icon"]
+
+[node name="RelicBar" type="HFlowContainer"]
+custom_minimum_size = Vector2(240, 40)
+offset_right = 240.0
+offset_bottom = 40.0
+mouse_filter = 2
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 4
+script = ExtResource("script")
+IconScene = ExtResource("icon")

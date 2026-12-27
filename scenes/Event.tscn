@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/RelicBar.tscn" id="relics"]
 [ext_resource type="Theme" uid="uid://cv581qu0fura0" path="res://scenes/theme.tres" id="theme"]
 [ext_resource type="Script" path="res://scripts/EventScreen.cs" id="screen"]
 [ext_resource type="PackedScene" uid="uid://ixv7y2ues0k6" path="res://decor/Decor.tscn" id="decor"]
@@ -84,3 +85,11 @@ autowrap_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 12
+
+[node name="Relics" parent="." instance=ExtResource("relics")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 40.0
+offset_top = 82.0
+offset_right = 280.0
+offset_bottom = 122.0

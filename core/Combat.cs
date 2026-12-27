@@ -18,6 +18,7 @@ public sealed class Combat
     private readonly List<Card> _hand = [];
     private readonly List<Card> _discardPile = [];
     private readonly List<Card> _exhaustPile = [];
+    private readonly List<Relic> _relics;
 
     public event Action<CombatEvent>? Happened;
 
@@ -27,13 +28,16 @@ public sealed class Combat
     public IReadOnlyList<Card> Hand => _hand;
     public IReadOnlyList<Card> DiscardPile => _discardPile;
     public IReadOnlyList<Card> ExhaustPile => _exhaustPile;
+    /// <summary>Dans l'ordre où elles ont été trouvées. C'est aussi l'ordre où elles agissent.</summary>
+    public IReadOnlyList<Relic> Relics => _relics;
     public int Energy { get; private set; }
     public int Turn { get; private set; }
     public CombatOutcome Outcome { get; private set; } = CombatOutcome.Ongoing;
 
-    public Combat(HeroData hero, IEnumerable<CardData> deck, IEnumerable<EnemyData> enemies, int seed, int? heroHp = null)
+    public Combat(HeroData hero, IEnumerable<CardData> deck, IEnumerable<EnemyData> enemies, int seed, int? heroHp = null, IEnumerable<RelicData>? relics = null)
     {
         _random = new Random(seed);
+        _relics = (relics ?? []).Select(relic => new Relic(relic)).ToList();
         Player = new Player(hero, heroHp);
         _enemies = enemies.Select(e => new Enemy(e)).ToList();
         _drawPile = deck.Select(c => new Card(c)).ToList();
@@ -52,6 +56,7 @@ public sealed class Combat
         
         foreach (var enemy in _enemies)
             RunEffects(enemy.Data.StartEffects, new EffectContext(this, enemy, Player));
+        TriggerRelics(RelicTrigger.CombatStart);
     }
 
     public PlayCheck CanPlay(Card card, Creature? target)
@@ -76,6 +81,8 @@ public sealed class Combat
         RunEffects(card.Data.Effects, new EffectContext(this, Player, target));
         (card.Data.LeavesCombat ? _exhaustPile : _discardPile).Add(card);
         RaisePiles();
+        if (card.Data.Type == CardType.Attack) TriggerRelics(RelicTrigger.AttackPlayed);
+        if (card.Data.Type == CardType.Skill) TriggerRelics(RelicTrigger.SkillPlayed);
         return check;
     }
 
@@ -104,6 +111,7 @@ public sealed class Combat
 
         SetEnergy(Player.Data.Energy);
         Draw(Player.Data.CardsPerTurn);
+        TriggerRelics(RelicTrigger.TurnStart);
     }
 
     private void RunEnemyTurn()
@@ -147,6 +155,24 @@ public sealed class Combat
         var frost = context.Source.Get(Status.Frost);
         // On retire le gel
         if (frost > 0 && effects.Any(e => e.IsAttack)) ApplyStatus(context.Source, Status.Frost, -frost); 
+    }
+    
+    /// <summary>Prévient les reliques qu'un moment du combat est arrivé.</summary>
+    private void TriggerRelics(RelicTrigger trigger)
+    {
+        foreach (var relic in _relics.Where(relic => relic.Data.Trigger == trigger))
+        {
+            if (Outcome != CombatOutcome.Ongoing) return;
+
+            var acts = relic.Tick();
+            Raise(new RelicTicked(relic, relic.Count, acts));
+            if (!acts) continue;
+
+            // Sans passer par RunEffects : une relique n'est pas une action du héros, elle ne consomme pas son Gel.
+            var context = new EffectContext(this, Player, null);
+            foreach (var effect in relic.Data.Effects)
+                if (Outcome == CombatOutcome.Ongoing) effect.Apply(context);
+        }
     }
 
     private void WearOff(Creature creature, Status status)
@@ -239,11 +265,22 @@ public sealed class Combat
 
     private void CheckDeath(Creature creature)
     {
-        if (creature.IsAlive) return;
+        if (creature.IsAlive || Outcome != CombatOutcome.Ongoing) return;
         Raise(new CreatureDied(creature));
 
-        if (creature is Player) End(CombatOutcome.Defeat);
-        else if (_enemies.All(e => !e.IsAlive)) End(CombatOutcome.Victory);
+        if (creature is Player)
+        {
+            End(CombatOutcome.Defeat);
+            return;
+        }
+
+        // Une relique peut achever d'autres ennemis, donc finir le combat avant nous.
+        TriggerRelics(RelicTrigger.EnemyDied);
+        if (Outcome != CombatOutcome.Ongoing || _enemies.Any(e => e.IsAlive)) return;
+
+        // Avant End : une fois le combat fini, plus aucun effet n'agit.
+        TriggerRelics(RelicTrigger.Victory);
+        End(CombatOutcome.Victory);
     }
 
     private void End(CombatOutcome outcome)

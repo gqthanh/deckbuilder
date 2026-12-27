@@ -53,6 +53,13 @@
     }
   ],
   "rewardCards": 3,
+  "bossRelics": 3,
+  "relicOdds": {
+    "event":    { "common": 70, "rare": 30 },
+    "treasure": { "common": 50, "rare": 40, "epic": 10 },
+    "elite":    { "common": 35, "rare": 45, "epic": 20 },
+    "boss":     { "epic": 75, "legendary": 25 }
+  },
   "experience": { "perRun": 20, "perFloor": 10, "victory": 60 },
   "levels": { "max": 20, "first": 40, "growth": 5 },
   "difficulties": [
@@ -81,21 +88,22 @@
           "encounters": [ ["fire_bat", "fire_bat"], ["ash_wolf"], ["ash_wolf", "fire_bat"], ["frost_wraith"] ] },
 
         { "minRooms": 2, "maxRooms": 4,
-          "types": { "combat": 3, "event": 2, "rest": 1, "treasure": 1 },
+          "types": { "combat": 3, "event": 2, "rest": 1, "treasure": 1, "elite": 2 },
           "encounters": [ ["soot_golem"], ["ash_wolf", "fire_bat"], ["ash_wolf"], ["frost_wraith", "fire_bat"], ["fire_bat", "ash_priest"] ] },
 
         { "minRooms": 2, "maxRooms": 4,
-          "types": { "combat": 3, "event": 2, "rest": 1, "treasure": 1 },
+          "types": { "combat": 3, "event": 2, "rest": 1, "treasure": 1, "elite": 2 },
           "encounters": [ ["soot_golem"], ["fire_bat", "fire_bat", "fire_bat"], ["ash_wolf", "fire_bat"], ["rune_gargoyle"], ["ash_wolf", "ash_priest"] ] },
 
         { "minRooms": 3, "maxRooms": 4,
-          "types": { "combat": 2 },
+          "types": { "combat": 2, "elite": 1 },
           "encounters": [ ["frost_wraith", "ash_wolf", "ash_priest"], ["soot_golem", "fire_bat"], ["ash_wolf", "ash_wolf"], ["soot_golem", "ash_priest"], ["rune_gargoyle", "frost_wraith"] ] },
 
         { "minRooms": 1, "maxRooms": 1, "always": "rest",
           "types": { "combat": 1, "rest": 1 },
           "encounters": [ ["soot_golem", "fire_bat"] ] }
       ],
+      "elites": [ ["fallen_knight"], ["mist_ogre"] ],
       "boss": ["ash_king"] },
 
     { "id": "forest", "name": "Forêt brumeuse",
@@ -105,17 +113,18 @@
           "encounters": [ ["ash_wolf", "ash_wolf"], ["frost_wraith", "ash_wolf"], ["rune_gargoyle"] ] },
 
         { "minRooms": 2, "maxRooms": 4,
-          "types": { "combat": 3, "event": 2, "rest": 1, "treasure": 1 },
+                    "types": { "combat": 3, "event": 2, "rest": 1, "treasure": 1, "elite": 2 },
           "encounters": [ ["frost_wraith", "frost_wraith"], ["ash_wolf", "ash_priest"], ["soot_golem", "frost_wraith"] ] },
 
         { "minRooms": 2, "maxRooms": 4,
-          "types": { "combat": 3, "event": 2, "rest": 1, "treasure": 1 },
+                    "types": { "combat": 3, "event": 2, "rest": 1, "treasure": 1, "elite": 2 },
           "encounters": [ ["ash_wolf", "ash_wolf", "fire_bat"], ["rune_gargoyle", "ash_priest"], ["frost_wraith", "ash_wolf"] ] },
 
         { "minRooms": 1, "maxRooms": 1, "always": "rest",
           "types": { "combat": 1, "rest": 1 },
           "encounters": [ ["ash_wolf"] ] }
       ],
+      "elites": [ ["mist_ogre"], ["fallen_knight", "fire_bat"] ],
       "boss": ["mist_lord"] },
 
     { "id": "crypt", "name": "Crypte gelée",
@@ -125,17 +134,18 @@
           "encounters": [ ["frost_wraith", "frost_wraith"], ["rune_gargoyle", "fire_bat"], ["soot_golem", "ash_priest"] ] },
 
         { "minRooms": 2, "maxRooms": 4,
-          "types": { "combat": 3, "event": 2, "rest": 1, "treasure": 1 },
+                    "types": { "combat": 3, "event": 2, "rest": 1, "treasure": 1, "elite": 2 },
           "encounters": [ ["rune_gargoyle", "frost_wraith"], ["ash_wolf", "frost_wraith", "ash_priest"], ["soot_golem", "ash_wolf"] ] },
 
         { "minRooms": 2, "maxRooms": 4,
-          "types": { "combat": 3, "event": 2, "rest": 1, "treasure": 1 },
+                    "types": { "combat": 3, "event": 2, "rest": 1, "treasure": 1, "elite": 2 },
           "encounters": [ ["rune_gargoyle", "rune_gargoyle"], ["frost_wraith", "frost_wraith", "ash_priest"], ["soot_golem", "frost_wraith"] ] },
 
         { "minRooms": 1, "maxRooms": 1, "always": "rest",
           "types": { "combat": 1, "rest": 1 },
           "encounters": [ ["frost_wraith"] ] }
       ],
+      "elites": [ ["fallen_knight", "frost_wraith"], ["mist_ogre", "frost_wraith"] ],
       "boss": ["frost_queen"] },
 
     { "id": "forge", "name": "Forge infernale",
@@ -145,17 +155,18 @@
           "encounters": [ ["soot_golem", "ash_wolf"], ["fire_bat", "fire_bat", "ash_priest"], ["rune_gargoyle", "ash_wolf"] ] },
 
         { "minRooms": 2, "maxRooms": 4,
-          "types": { "combat": 3, "event": 2, "rest": 1, "treasure": 1 },
+          "types": { "combat": 3, "event": 2, "rest": 1, "treasure": 1, "elite": 2 },
           "encounters": [ ["soot_golem", "soot_golem"], ["ash_wolf", "ash_wolf", "ash_priest"], ["rune_gargoyle", "ash_priest"] ] },
 
         { "minRooms": 2, "maxRooms": 4,
-          "types": { "combat": 3, "event": 2, "rest": 1, "treasure": 1 },
+          "types": { "combat": 3, "event": 2, "rest": 1, "treasure": 1, "elite": 2 },
           "encounters": [ ["soot_golem", "ash_wolf", "fire_bat"], ["rune_gargoyle", "soot_golem"], ["soot_golem", "ash_wolf", "ash_priest"] ] },
 
         { "minRooms": 1, "maxRooms": 1, "always": "rest",
           "types": { "combat": 1, "rest": 1 },
           "encounters": [ ["ash_wolf"] ] }
       ],
+      "elites": [ ["fallen_knight", "ash_priest"], ["mist_ogre", "fire_bat"] ],
       "boss": ["furnace_dragon"] }
   ]
 }

@@ -1,4 +1,25 @@
 [
+  { "id": "sealed_chest", "title": "Le coffre scellé", "icon": "locked-chest",
+    "text": "Un petit coffre de fer est pris dans la pierre du mur. Sa serrure porte des dents, et elles sont propres.",
+    "choices": [
+      { "text": "Glisser la main dans la serrure",
+        "result": "Les dents se referment. Tu tires d'un coup sec, et le couvercle vient avec.",
+        "effects": [ { "type": "hp", "amount": -9 }, { "type": "gainRelic" } ] },
+      { "text": "Laisser le coffre dormir",
+        "result": "Tu recules sans bruit. Derrière toi, quelque chose déglutit." }
+    ] },
+
+  { "id": "pilgrim_grave", "title": "La tombe du pèlerin", "icon": "coffin",
+    "text": "Un voyageur est mort ici, assis contre son sac. Dans la poussière, il a écrit : « Prends, et porte un peu de mon poids. »",
+    "choices": [
+      { "text": "Prendre son bien le plus précieux",
+        "result": "Il est plus lourd qu'il n'en a l'air. Tes épaules ne se redressent pas tout à fait.",
+        "effects": [ { "type": "maxHp", "amount": -5 }, { "type": "gainRelic" } ] },
+      { "text": "Refermer ses yeux et partager son feu",
+        "result": "Les braises étaient encore tièdes. Tu repars reposé.",
+        "effects": [ { "type": "hp", "amount": 7 } ] }
+    ] },
+
   { "id": "cracked_altar", "title": "L'autel fêlé", "icon": "crystal-shrine",
     "text": "Un cristal bat comme un cœur au milieu des ruines. La pierre autour de lui est tachée de sang séché. Il semble attendre quelque chose.",
     "choices": [

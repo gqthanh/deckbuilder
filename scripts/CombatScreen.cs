@@ -22,6 +22,7 @@ public partial class CombatScreen : Control
 	}
 
 	[Export] public PackedScene CreatureScene { get; set; } = null!;
+	[Export] public PackedScene RelicChoiceScene { get; set; } = null!;
 
 	private readonly Dictionary<Creature, CreatureView> _views = [];
 	private readonly Queue<CombatEvent> _pending = new();
@@ -39,6 +40,7 @@ public partial class CombatScreen : Control
 	private Control _discardPile = null!;
 	private Control _exhaustPile = null!;
 	private CardList _pileList = null!;
+	private RelicBar _relics = null!;
 	private Tween? _messageTween;
 
 	private bool _animating;
@@ -61,6 +63,7 @@ public partial class CombatScreen : Control
 		_exhaustPile = GetNode<Control>("%ExhaustPile");
 		_pileList = GetNode<CardList>("%PileList");
 		_pileList.Openers = [_drawPile, _discardPile, _exhaustPile];
+		_relics = GetNode<RelicBar>("%Relics");
 		
 		_hand.CardGrabbed += Select;
 		_endTurn.Pressed += EndTurn;
@@ -80,6 +83,7 @@ public partial class CombatScreen : Control
 		}
 		_run = Game.Run;
 		Decors.Show(this, _run.Place);
+		_relics.ShowRelics(_run);
 		StartCombat();
 	}
 
@@ -290,6 +294,11 @@ public partial class CombatScreen : Control
 				_views[status.Target].FloatText(status.Status.Name(), Icons.Of(status.Status).Color);
 				await Wait(0.2);
 				break;
+			
+			case RelicTicked tick:
+				_relics.Tick(tick);
+				if (tick.Acted) await Wait(0.15);
+				break;
 
 			case CreatureDied died:
 				await _views[died.Creature].Die();
@@ -301,7 +310,7 @@ public partial class CombatScreen : Control
 				
 				if (_run.IsOver) await ShowEnd();
 				else if (_run.NextPlace is not null) ShowCrossroads(_run.NextPlace);
-				else ShowRewards($"Étage {_run.Floor} franchi avec {_run.Hp} PV.");
+				else ShowRewards($"Étage {_run.Floor} franchi avec {_run.Hp} PV.{FoundRelicText()}");
 				break;
 		}
 	}
@@ -313,6 +322,7 @@ public partial class CombatScreen : Control
 
 		// La file contient déjà tout ce que la carte vient de faire : on y lit qui elle touche.
 		var targets = _pending
+			.TakeWhile(e => e is not RelicTicked { Relic.Data.Trigger: RelicTrigger.AttackPlayed or RelicTrigger.SkillPlayed })
 			.Select(e => e switch
 			{
 				AttackLanded hit => hit.Target,
@@ -364,12 +374,20 @@ public partial class CombatScreen : Control
 		await ShowExperience(gain);
 	}
 
+	/// <summary>Ce que l'élite gardait. La barre, elle, montre la relique tout de suite.</summary>
+	private string FoundRelicText()
+	{
+		if (_run.FoundRelic is not { } relic) return "";
+		_relics.ShowRelics(_run);
+		return $"\nRelique trouvée : {relic.Name}. {relic.Describe(new Player(_run.Hero))}\n";
+	}
+	
 	/// <summary>Après un boss, s'il reste un lieu : continuer, ou s'arrêter là.</summary>
 	private void ShowCrossroads(PlaceData next)
 	{
 		ShowOverlay($"Boss vaincu : {_combat.Enemies[0].Name}",
 			$"Rentrer maintenant te rapporte {_run.ExperienceIf(alive: true)} d'expérience.\n" +
-			$"Continuer te rend {_run.TravelHeal} PV et peut rapporter plus. Mais si tu tombes en route, tu perds la prime des boss : il te restera au moins {_run.ExperienceIf(alive: false)}.");
+			$"Continuer te rend {_run.TravelHeal} PV, t'offre une relique de boss et peut rapporter plus. Mais si tu tombes en route, tu perds la prime des boss : il te restera au moins {_run.ExperienceIf(alive: false)}.");
 		GetNode<Button>("%TravelButton").Text = $"Continuer : {next.Name}";
 		GetNode<Control>("%Crossroads").Show();
 		GetNode<Control>("%RestartButton").Hide();
@@ -379,8 +397,40 @@ public partial class CombatScreen : Control
 	{
 		LeaveCrossroads();
 		_run.Travel();
-		ShowRewards($"En route vers un nouveau lieu : {_run.Place.Name}. Tu as {_run.Hp} PV.", Rarity.Rare);
+
+		var relics = _run.DrawBossRelics();
+		if (relics.Count > 0) ShowBossRelics(relics);
+		else ShowTravelRewards();
 	}
+
+	/// <summary>Le trésor du boss : une seule relique à garder, puis la carte habituelle.</summary>
+	private void ShowBossRelics(IReadOnlyList<RelicData> relics)
+	{
+		ShowOverlay("Trésor du boss", "Tu ne peux emporter qu'une seule relique.");
+		GetNode<Control>("%RestartButton").Hide(); // Ici, il n'y a aucune raison de refuser.
+
+		var choices = GetNode<Container>("%Rewards");
+		foreach (var relic in relics)
+		{
+			var view = RelicChoiceScene.Instantiate<RelicChoice>();
+			choices.AddChild(view); // Avant Setup : _Ready doit avoir eu lieu.
+			view.Setup(relic, new Player(_run.Hero));
+			view.Pressed += () => ChooseRelic(relic);
+		}
+		choices.Show();
+	}
+
+	private void ChooseRelic(RelicData relic)
+	{
+		_run.AddRelic(relic);
+		_relics.ShowRelics(_run);
+		foreach (var child in GetNode("%Rewards").GetChildren()) child.QueueFree();
+		GetNode<Control>("%RestartButton").Show();
+		ShowTravelRewards();
+	}
+
+	private void ShowTravelRewards() =>
+		ShowRewards($"En route vers un nouveau lieu : {_run.Place.Name}. Tu as {_run.Hp} PV.", Rarity.Rare);
 
 	private async void GoHome()
 	{

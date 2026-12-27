@@ -33,6 +33,15 @@ public static class Icons
         Status.Frost => ("snowflake-1", Frost),
         _ => (Unknown, Colors.White),
     };
+    
+    /// <summary>Le nom et la couleur d'une rareté, les mêmes pour les cartes et les reliques.</summary>
+    public static (string Name, Color Color) Of(Rarity rarity) => rarity switch
+    {
+        Rarity.Rare => ("Rare", new Color("4a90e2")),
+        Rarity.Epic => ("Épique", new Color("a855f7")),
+        Rarity.Legendary => ("Légendaire", new Color("ff9f1c")),
+        _ => ("Commune", new Color("9aa0a6")),
+    };
 
     /// <summary>Une petite icône suivie d'un nombre, avec une bulle d'aide.</summary>
     public static Control Badge(string icon, Color color, string text, string tooltip, int size = 26)

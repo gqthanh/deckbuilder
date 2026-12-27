@@ -47,6 +47,7 @@ public partial class MapScreen : Control
     {
         GetNode<Label>("%Hp").Text = $"{run.Hp} / {run.Hero.MaxHp}";
         GetNode<Label>("%Deck").Text = run.Deck.Count.ToString();
+        GetNode<RelicBar>("%Relics").ShowRelics(run);
         foreach (var child in _rooms.GetChildren()) child.QueueFree();
 
         // Les chemins d'abord : les salles, ajoutées après, passent devant.
@@ -81,7 +82,8 @@ public partial class MapScreen : Control
         {
             RoomType.Rest => ("campfire", $"Repos : rend {run.RestHeal} PV."),
             RoomType.Event => ("uncertainty", "Événement : tu ne sauras qu'en entrant."),
-            RoomType.Treasure => ("open-treasure-chest", "Trésor : une carte rare ou mieux."),
+            RoomType.Treasure => ("open-treasure-chest", "Trésor : une carte rare ou mieux, et une relique."),
+            RoomType.Elite => ("horned-helm", $"Élite : {EnemyNames(run, room)}. Un combat dur, une relique au bout."),
             RoomType.Boss => ("crowned-skull", $"Boss : {EnemyNames(run, room)}"),
             _ => ("crossed-swords", $"Combat : {EnemyNames(run, room)}"),
         };
@@ -119,6 +121,8 @@ public partial class MapScreen : Control
             
             case RoomType.Treasure:
                 _message.Text = $"Dans le coffre, tu trouves la carte : {run.Deck[^1].Name}.";
+                if (run.FoundRelic is { } relic)
+                    _message.Text += $"\nEt une relique : {relic.Name}. {relic.Describe(new Player(run.Hero))}";
                 ShowMap(run);
                 break;
 

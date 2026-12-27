@@ -26,6 +26,7 @@ public partial class EventScreen : Control
         GetNode<TextureRect>("%Icon").Texture = Icons.Load(roomEvent.Icon);
         GetNode<Label>("%Text").Text = roomEvent.Text;
         ShowHp(Game.Run);
+        GetNode<RelicBar>("%Relics").ShowRelics(Game.Run);
         foreach (var choice in roomEvent.Choices) AddChoice(Game.Run, choice);
     }
 
@@ -43,7 +44,8 @@ public partial class EventScreen : Control
         var results = run.Choose(choice);
         GetNode<Label>("%Text").Text = string.Join("\n", results.Prepend(choice.Result + "\n"));
         ShowHp(run);
-
+        GetNode<RelicBar>("%Relics").ShowRelics(run);
+        
         foreach (var child in _choices.GetChildren()) child.QueueFree();
         AddButton("Continuer").Pressed += () => GetTree().ChangeSceneToFile(MapScene);
     }

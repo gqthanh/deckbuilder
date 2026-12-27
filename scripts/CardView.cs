@@ -46,13 +46,7 @@ public partial class CardView : Control
             CardType.Skill => new Color("4f8fa8"),
             _ => new Color("d1a63f"),
         };
-        var (rarityName, rarityColor) = card.Data.Rarity switch
-        {
-            Rarity.Rare => ("Rare", new Color("4a90e2")),
-            Rarity.Epic => ("Épique", new Color("a855f7")),
-            Rarity.Legendary => ("Légendaire", new Color("ff9f1c")),
-            _ => ("Commune", new Color("9aa0a6")),
-        };
+        var (rarityName, rarityColor) = Icons.Of(card.Data.Rarity);
         ((StyleBoxFlat)GetNode<Panel>("%RarityGem").GetThemeStylebox("panel")).BgColor = rarityColor;
         
         var icon = GetNode<TextureRect>("%Icon");

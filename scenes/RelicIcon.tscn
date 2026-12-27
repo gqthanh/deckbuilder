@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/RelicIcon.cs" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/oak.svg" id="icon"]
+
+[sub_resource type="StyleBoxFlat" id="frame"]
+resource_local_to_scene = true
+content_margin_left = 5.0
+content_margin_top = 5.0
+content_margin_right = 5.0
+content_margin_bottom = 5.0
+bg_color = Color(0.07, 0.07, 0.09, 0.88)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.6, 0.63, 0.65, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="RelicIcon" type="PanelContainer"]
+custom_minimum_size = Vector2(40, 40)
+offset_right = 40.0
+offset_bottom = 40.0
+theme_override_styles/panel = SubResource("frame")
+script = ExtResource("script")
+
+[node name="Icon" type="TextureRect" parent="."]
+unique_name_in_owner = true
+self_modulate = Color(1, 0.93, 0.8, 1)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Count" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 8
+theme_type_variation = &"NumberLabel"
+theme_override_colors/font_outline_color = Color(0.03, 0.03, 0.05, 1)
+theme_override_constants/outline_size = 6
+theme_override_constants/line_spacing = 0
+theme_override_font_sizes/font_size = 15
+text = "2"

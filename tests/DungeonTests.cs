@@ -54,7 +54,7 @@ public class DungeonTests
                 var recipe = dungeon.Floors[i];
                 Assert.InRange(map[i].Count, recipe.MinRooms, recipe.MaxRooms);
                 if (recipe.Always is { } always) Assert.Contains(map[i], room => room.Type == always);
-                Assert.All(map[i], room => Assert.Equal(room.Type == RoomType.Combat, room.Enemies.Count > 0));
+                Assert.All(map[i], room => Assert.Equal(room.Type is RoomType.Combat or RoomType.Elite, room.Enemies.Count > 0));
                 Assert.All(map[i].Where(room => room.Type != RoomType.Combat).CountBy(room => room.Type),
                     count => Assert.Equal(1, count.Value));
             }
