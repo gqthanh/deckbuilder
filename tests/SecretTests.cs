@@ -54,4 +54,20 @@ public class SecretTests
         var error = Assert.Throws<InvalidDataException>(() => GameData.Parse(Read("cards.json"), Read("enemies.json").Replace(from, to), Read("setup.json")));
         Assert.Contains(expectedInMessage, error.Message);
     }
+    
+    [Fact]
+    public void Enraged_moves_keep_their_secrets_too()
+    {
+        var enemy = new EnemyData
+        {
+            Id = "boss", Name = "Boss", MaxHp = 10, Icon = "", Moves = [Move("A", 0, new BlockEffect(1))],
+            EnragedMoves = [Move("B", 0, new BlockEffect(1)), Move("S3", 3, new BlockEffect(1))],
+        };
+        Assert.Single(new DifficultyData { Id = "d", Name = "D", Secrets = 2 }.Harden(enemy).EnragedMoves);
+        Assert.Equal(2, new DifficultyData { Id = "d", Name = "D", Secrets = 3 }.Harden(enemy).EnragedMoves.Count);
+
+        var broken = Read("enemies.json").Replace("\"name\": \"Dernière flamme\"", "\"name\": \"Dernière flamme\", \"secret\": 9");
+        var error = Assert.Throws<InvalidDataException>(() => GameData.Parse(Read("cards.json"), broken, Read("setup.json")));
+        Assert.Contains("aucune difficulté", error.Message);
+    }
 }

@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://cqxfp4guwa1kk" path="res://scenes/Creature.tscn" id="creature"]
+[ext_resource type="Texture2D" path="res://assets/enemies/hell_wyvern.png" id="image"]
+[ext_resource type="Texture2D" path="res://assets/enemies/hell_wyvern_mask.png" id="mask"]
+[ext_resource type="Shader" path="res://decor/enemy.gdshader" id="shader"]
+
+[sub_resource type="ShaderMaterial" id="paint"]
+resource_local_to_scene = true
+shader = ExtResource("shader")
+shader_parameter/mask = ExtResource("mask")
+shader_parameter/speed = 1.1
+shader_parameter/breath = 0.01
+shader_parameter/still_below = 0.75
+shader_parameter/sway = 0.022
+shader_parameter/sway_speed = 1.7
+shader_parameter/ripple = 0.002
+shader_parameter/embers = 1.0
+shader_parameter/eye_color = Color(1, 0.8, 0.2, 1)
+
+[node name="HellWyvern" instance=ExtResource("creature")]
+Painted = true
+
+[node name="Highlight" parent="." index="0"]
+offset_left = -40.0
+offset_top = -60.0
+offset_right = 40.0
+
+[node name="Shadow" parent="." index="1"]
+offset_left = -30.0
+offset_top = 192.0
+offset_right = 250.0
+offset_bottom = 228.0
+
+[node name="Intent" parent="." index="2"]
+offset_top = -96.0
+offset_bottom = -60.0
+
+[node name="Portrait" parent="." index="3"]
+material = SubResource("paint")
+offset_left = -40.0
+offset_top = -62.1
+offset_right = 260.0
+offset_bottom = 237.9
+pivot_offset = Vector2(150.0, 300.0)
+texture = ExtResource("image")

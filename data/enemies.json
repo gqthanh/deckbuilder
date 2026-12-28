@@ -52,12 +52,10 @@
             "status": "weak",
             "amount": 1
           },
-          {
-            "type": "block",
-            "amount": 6
-          }
-        ]
-      },
+          { "type": "block", "amount": 6 } ] },
+      { "name": "Éruption", "secret": 3,
+        "effects": [ { "type": "damage", "amount": 5, "times": 2 },
+          { "type": "status", "status": "burn", "amount": 2 } ] },
       {
         "name": "Écrasement",
         "effects": [
@@ -80,10 +78,7 @@
             "amount": 1
           }
         ]
-      },
-      { "name": "Éruption", "secret": 3,
-        "effects": [ { "type": "damage", "amount": 5, "times": 2 },
-          { "type": "status", "status": "burn", "amount": 2 } ] }
+      }
     ]
   },
   {
@@ -190,6 +185,52 @@
       { "name": "Festin",
         "effects": [ { "type": "heal", "amount": 6 },
           { "type": "status", "status": "strength", "amount": 2, "scope": "self" } ] }
+    ]
+  },
+  {
+    "id": "ice_golem",
+    "name": "Golem de glace",
+    "maxHp": 88,
+    "icon": "ice-cube",
+    "startEffects": [ { "type": "block", "amount": 10 } ],
+    "moves": [
+      { "name": "Souffle de la crypte",
+        "effects": [ { "type": "damage", "amount": 7 },
+          { "type": "status", "status": "frost", "amount": 2 } ] },
+      { "name": "Poing de glacier",
+        "effects": [ { "type": "damage", "amount": 16 } ] },
+      { "name": "Cœur de la Reine",
+        "effects": [ { "type": "block", "amount": 10 },
+          { "type": "status", "status": "strength", "amount": 2, "scope": "self" } ] },
+      { "name": "Éclats de tombeau", "secret": 3,
+        "effects": [ { "type": "damage", "amount": 4, "times": 3 },
+          { "type": "status", "status": "thorn", "amount": 1, "scope": "self" } ] }
+    ]
+  },
+  {
+    "id": "hell_wyvern",
+    "name": "Wyvern des enfers",
+    "maxHp": 92,
+    "icon": "dragon-head",
+    "moves": [
+      { "name": "Souffle de soufre",
+        "effects": [ { "type": "damage", "amount": 5 },
+          { "type": "status", "status": "burn", "amount": 3 } ] },
+      { "name": "Morsures",
+        "effects": [ { "type": "damage", "amount": 7, "times": 2 } ] },
+      { "name": "Cri de la gardienne",
+        "effects": [ { "type": "block", "amount": 8 },
+          { "type": "status", "status": "strength", "amount": 2, "scope": "self" } ] },
+      { "name": "Dard",
+        "effects": [ { "type": "damage", "amount": 13 },
+          { "type": "status", "status": "vulnerable", "amount": 1 } ] }
+    ],
+    "enragedMoves": [
+      { "name": "Frénésie",
+        "effects": [ { "type": "damage", "amount": 4, "times": 3 } ] },
+      { "name": "Dard empoisonné",
+        "effects": [ { "type": "damage", "amount": 9 },
+          { "type": "status", "status": "weak", "amount": 2 } ] }
     ]
   },
   {

@@ -67,4 +67,26 @@ public class EliteTests
         Assert.Contains("forest", error.Message);
         Assert.Contains("elites", error.Message);
     }
+    
+    [Fact]
+    public void The_wyvern_changes_its_moves_below_half_hp()
+    {
+        var data = Load();
+        var hero = data.HeroOf(HeroClass.Warrior) with { MaxHp = 999 };
+        var blow = new CardData { Id = "t", Name = "T", Cost = 0, Type = CardType.Attack, Icon = "", Effects = [new DamageEffect(50)] };
+        var combat = data.CreateCombat(hero, Enumerable.Repeat(blow, 10), ["hell_wyvern"], seed: 1);
+        combat.Start();
+        var wyvern = combat.Enemies[0];
+        combat.PlayCard(combat.Hand[0], wyvern);
+        Assert.Equal("Souffle de soufre", wyvern.NextMove.Name); // Elle tient ce qu'elle a annoncé.
+        combat.EndTurn();
+        Assert.Equal("Frénésie", wyvern.NextMove.Name);
+    }
+    
+    [Fact]
+    public void An_unknown_elite_is_reported()
+    {
+        var error = Assert.Throws<InvalidDataException>(() => Load(setup => setup["places"]![1]!["elites"] = new JsonArray(new JsonArray("dragon"))));
+        Assert.Contains("dragon", error.Message);
+    }
 }

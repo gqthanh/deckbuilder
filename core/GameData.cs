@@ -124,12 +124,14 @@ public sealed class GameData
             Require(difficulty.EnemyHpPercent > -100, $"{name} : « enemyHpPercent » doit rester au-dessus de -100, sinon les ennemis n'ont plus de PV.");
             Require(Setup.RestHealPercent + difficulty.RestHealPercent is > 0 and <= 100, $"{name} : avec « restHealPercent », un repos doit rendre entre 1 et 100 % des PV.");
             Require(difficulty.ExperiencePercent > -100, $"{name} : « experiencePercent » doit rester au-dessus de -100, sinon la partie ne rapporte rien.");
+            Require(difficulty.Places >= 1 && difficulty.Places <= Setup.Places.Count, $"{name} : « places » doit être entre 1 et {Setup.Places.Count}, le nombre de lieux.");
         }
         var secrets = difficulties.Values.Max(d => d.Secrets);
         foreach (var enemy in Enemies.Values)
         {
-            Require(enemy.Moves.All(move => move.Secret >= 0), $"enemies.json : « {enemy.Id} » a un « secret » négatif.");
-            Require(enemy.Moves.All(move => move.Secret <= secrets), $"enemies.json : « {enemy.Id} » a une action secrète qu'aucune difficulté ne révèle.");
+            IReadOnlyList<EnemyMove> moves = [.. enemy.Moves, .. enemy.EnragedMoves];
+            Require(moves.All(move => move.Secret >= 0), $"enemies.json : « {enemy.Id} » a un « secret » négatif.");
+            Require(moves.All(move => move.Secret <= secrets), $"enemies.json : « {enemy.Id} » a une action secrète qu'aucune difficulté ne révèle.");
         }
     }
     
@@ -176,6 +178,7 @@ public sealed class GameData
             Require(place.Elites.Count > 0 || (!floor.Types.ContainsKey(RoomType.Elite) && floor.Always != RoomType.Elite), $"{name} : une salle d'élite demande une liste « elites » dans le lieu.");
             Require(floor.Encounters.Count > 0, $"{name} : « encounters » est vide.");
             foreach (var enemies in floor.Encounters) RequireEnemies(enemies, name);
+            foreach (var enemies in place.Elites) RequireEnemies(enemies, $"setup.json, lieu « {place.Id} », élites");
         }
     }
     

@@ -38,6 +38,7 @@ public sealed record DifficultyData
         MaxHp = Math.Max(1, enemy.MaxHp * (100 + EnemyHpPercent) / 100),
         StartEffects = [.. enemy.StartEffects, .. EnemyStartEffects],
         Moves = enemy.Moves.Where(move => move.Secret <= Secrets).ToList(),
+        EnragedMoves = enemy.EnragedMoves.Where(move => move.Secret <= Secrets).ToList(),
     };
 
     /// <summary>Écrit à partir des nombres : le texte ne peut pas contredire la règle.</summary>

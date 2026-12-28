@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://cqxfp4guwa1kk" path="res://scenes/Creature.tscn" id="creature"]
+[ext_resource type="Texture2D" path="res://assets/enemies/ice_golem.png" id="image"]
+[ext_resource type="Texture2D" path="res://assets/enemies/ice_golem_mask.png" id="mask"]
+[ext_resource type="Shader" path="res://decor/enemy.gdshader" id="shader"]
+
+[sub_resource type="ShaderMaterial" id="paint"]
+resource_local_to_scene = true
+shader = ExtResource("shader")
+shader_parameter/mask = ExtResource("mask")
+shader_parameter/speed = 0.6
+shader_parameter/breath = 0.007
+shader_parameter/still_below = 0.62
+shader_parameter/sway = 0.014
+shader_parameter/sway_speed = 1.6
+shader_parameter/ripple = 0.0
+shader_parameter/embers = 1.0
+shader_parameter/glow_color = Color(0.15, 0.6, 1, 1)
+shader_parameter/eye_color = Color(0.5, 0.85, 1, 1)
+
+[node name="IceGolem" instance=ExtResource("creature")]
+Painted = true
+
+[node name="Highlight" parent="." index="0"]
+offset_left = -30.0
+offset_top = -60.0
+offset_right = 30.0
+
+[node name="Shadow" parent="." index="1"]
+offset_left = -20.0
+offset_top = 188.0
+offset_right = 240.0
+offset_bottom = 226.0
+
+[node name="Intent" parent="." index="2"]
+offset_top = -96.0
+offset_bottom = -60.0
+
+[node name="Portrait" parent="." index="3"]
+material = SubResource("paint")
+offset_left = -35.0
+offset_top = -64.2
+offset_right = 255.0
+offset_bottom = 225.8
+pivot_offset = Vector2(145.0, 290.0)
+texture = ExtResource("image")

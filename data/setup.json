@@ -145,7 +145,7 @@
           "types": { "combat": 1, "rest": 1 },
           "encounters": [ ["frost_wraith"] ] }
       ],
-      "elites": [ ["fallen_knight", "frost_wraith"], ["mist_ogre", "frost_wraith"] ],
+      "elites": [ ["fallen_knight", "frost_wraith"], ["mist_ogre", "frost_wraith"], ["ice_golem"] ],
       "boss": ["frost_queen"] },
 
     { "id": "forge", "name": "Forge infernale",
@@ -166,7 +166,7 @@
           "types": { "combat": 1, "rest": 1 },
           "encounters": [ ["ash_wolf"] ] }
       ],
-      "elites": [ ["fallen_knight", "ash_priest"], ["mist_ogre", "fire_bat"] ],
+      "elites": [ ["fallen_knight", "ash_priest"], ["mist_ogre", "fire_bat"], ["hell_wyvern"] ],
       "boss": ["furnace_dragon"] }
   ]
 }
