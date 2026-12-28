@@ -59,6 +59,7 @@ public partial class MerchantScreen : Control
 
     private void Refresh(Run run)
     {
+        Game.SaveRun(); // Sinon, quitter ici rembourserait les achats.
         GetNode<Label>("%Hp").Text = $"{run.Hp} / {run.Hero.MaxHp}"; // Une relique peut ajouter des PV.
         GetNode<Label>("%Gold").Text = run.Gold.ToString();
         GetNode<RelicBar>("%Relics").ShowRelics(run);

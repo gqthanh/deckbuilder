@@ -1,0 +1,95 @@
+[gd_scene format=3 uid="uid://cvw4ey7tllrcs"]
+
+[ext_resource type="PackedScene" uid="uid://ixv7y2ues0k6" path="res://decor/Decor.tscn" id="decor"]
+[ext_resource type="Script" uid="uid://c72ylop8psqsn" path="res://scripts/MainMenuScreen.cs" id="screen"]
+[ext_resource type="Theme" uid="uid://cv581qu0fura0" path="res://scenes/theme.tres" id="theme"]
+
+[sub_resource type="Gradient" id="shade_colors"]
+offsets = PackedFloat32Array(0, 0.35, 0.75)
+colors = PackedColorArray(0.02, 0.025, 0.04, 0.93, 0.02, 0.025, 0.04, 0.75, 0.02, 0.025, 0.04, 0.1)
+
+[sub_resource type="GradientTexture2D" id="shade"]
+gradient = SubResource("shade_colors")
+
+[node name="MainMenu" type="Control" unique_id=765074252]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("theme")
+script = ExtResource("screen")
+
+[node name="Decor" parent="." unique_id=1145843787 instance=ExtResource("decor")]
+layout_mode = 1
+
+[node name="Shade" type="TextureRect" parent="." unique_id=1824829094]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("shade")
+expand_mode = 1
+
+[node name="Title" type="Label" parent="." unique_id=2111639150]
+layout_mode = 0
+offset_left = 80.0
+offset_top = 90.0
+offset_right = 640.0
+offset_bottom = 270.0
+theme_type_variation = &"TitleLabel"
+theme_override_colors/font_color = Color(1, 0.86, 0.66, 1)
+theme_override_constants/line_spacing = -8
+theme_override_font_sizes/font_size = 68
+text = "The last 
+Flame"
+vertical_alignment = 1
+
+[node name="Saved" type="Label" parent="." unique_id=290633250]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 84.0
+offset_top = 290.0
+offset_right = 560.0
+offset_bottom = 360.0
+theme_override_font_sizes/font_size = 19
+vertical_alignment = 2
+autowrap_mode = 2
+
+[node name="Buttons" type="VBoxContainer" parent="." unique_id=2077583786]
+layout_mode = 0
+offset_left = 80.0
+offset_top = 380.0
+offset_right = 340.0
+offset_bottom = 600.0
+theme_override_constants/separation = 14
+
+[node name="ResumeButton" type="Button" parent="Buttons" unique_id=680968753]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+focus_mode = 0
+text = "Reprendre"
+
+[node name="NewRunButton" type="Button" parent="Buttons" unique_id=75082583]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+disabled = true
+text = "Nouvelle partie"
+
+[node name="FullscreenButton" type="Button" parent="Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Plein écran"
+
+[node name="QuitButton" type="Button" parent="Buttons" unique_id=1838160938]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Quitter"

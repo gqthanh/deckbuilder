@@ -3,7 +3,7 @@ using Godot;
 
 namespace Deckbuilder;
 
-/// <summary>Le premier écran du jeu : un panneau par héros de setup.json.</summary>
+/// <summary>Le choix du héros : un panneau par héros de setup.json.</summary>
 public partial class HeroSelectScreen : Control
 {
     [Export] public PackedScene ChoiceScene { get; set; } = null!;
@@ -12,7 +12,8 @@ public partial class HeroSelectScreen : Control
 
     public override void _Ready()
     {
-        Game.Run = null; // Revenir ici, c'est abandonner la partie en cours.
+        Game.Run = null; // La partie enregistrée, elle, attend toujours : seule l'entrée dans un donjon la remplace.
+        GetNode<Button>("%BackButton").Pressed += () => GetTree().ChangeSceneToFile("res://scenes/MainMenu.tscn");
         try
         {
             _data = Game.LoadData();

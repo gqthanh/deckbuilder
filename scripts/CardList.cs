@@ -47,6 +47,12 @@ public partial class CardList : PanelContainer
     /// <summary>Un clic en dehors ferme la liste. Un enfant reçoit _Input avant l'écran qui le contient.</summary>
     public override void _Input(InputEvent @event)
     {
+        if (Visible && @event.IsActionPressed("ui_cancel"))
+        {
+            Hide();
+            GetViewport().SetInputAsHandled(); // Échap a servi : la pause ne le reçoit pas.
+            return;
+        }
         if (!Visible || @event is not InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } click) return;
         if (Openers.Append(this).Any(control => control.GetGlobalRect().HasPoint(click.Position))) return;
 

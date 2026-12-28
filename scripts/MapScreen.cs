@@ -45,6 +45,7 @@ public partial class MapScreen : Control
     /// <summary>Efface tout et redessine : la carte est petite, c'est plus simple que de la mettre à jour.</summary>
     private void ShowMap(Run run)
     {
+        Game.SaveRun(); // La carte se redessine chaque fois que la partie avance : c'est le bon moment.
         GetNode<Label>("%Hp").Text = $"{run.Hp} / {run.Hero.MaxHp}";
         GetNode<Label>("%Gold").Text = run.Gold.ToString();
         GetNode<Label>("%Deck").Text = run.Deck.Count.ToString();
@@ -117,6 +118,7 @@ public partial class MapScreen : Control
     private void Enter(Run run, int room)
     {
         var hpBefore = run.Hp;
+        Game.SaveRun(entering: room);
         run.Enter(room);
 
         switch (run.CurrentRoom!.Type)

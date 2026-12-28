@@ -4,12 +4,17 @@ namespace Deckbuilder.Core;
 /// Une partie : la traversée d'un donjon, étage par étage, avec un deck qui grandit et des PV
 /// qui ne reviennent pas tout seuls. Un Combat oublie tout à la fin ; ce qui doit durer vit ici.
 /// </summary>
-public sealed class Run(GameData data, HeroData hero, int seed, DifficultyData? difficulty = null)
+public sealed partial class Run(GameData data, HeroData hero, int seed, DifficultyData? difficulty = null)
 {
     /// <summary>Une partie avec le héros de base, sans aucune compétence.</summary>
     public Run(GameData data, HeroClass heroClass, int seed) : this(data, data.HeroOf(heroClass), seed) { }
     
-    private readonly Random _random = new(seed);
+    /// <summary>Le hasard de la salle actuelle. Chaque salle a le sien, prévu d'avance.</summary>
+    private Random _random = new(seed);
+
+    /// <summary>La graine de la prochaine salle : le seul nombre à enregistrer pour retrouver le même hasard.</summary>
+    private int _nextSeed = new Random(seed).Next();
+
     private readonly List<CardData> _deck = data.StartingDeck(hero).ToList();
     /// <summary>
     /// Retient la salle choisie
@@ -130,6 +135,8 @@ public sealed class Run(GameData data, HeroData hero, int seed, DifficultyData? 
         if (!AvailableRooms.Contains(room)) throw new InvalidOperationException($"La salle {room} n'est pas accessible.");
 
         _path.Add(room);
+        _random = new Random(_nextSeed);
+        _nextSeed = _random.Next();
         FoundRelic = null;
         FoundGold = 0;
         _roomDone = CurrentRoom!.Type is RoomType.Rest or RoomType.Treasure or RoomType.Merchant;

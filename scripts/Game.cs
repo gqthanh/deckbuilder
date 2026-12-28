@@ -10,6 +10,9 @@ public static class Game
 {
     /// <summary>« user:// » : un dossier propre au joueur, où un jeu exporté a encore le droit d'écrire.</summary>
     private const string SavePath = "user://progress.json";
+    
+    /// <summary>La partie en cours. À part, pour qu'un fichier abîmé n'emporte pas l'autre.</summary>
+    private const string RunPath = "user://run.json";
 
     private static Progress? _progress;
     
@@ -22,7 +25,7 @@ public static class Game
     /// <summary>Le prix des niveaux, pour les écrans qui montrent une barre d'expérience.</summary>
     public static LevelCurve Levels => _data.Setup.Levels;
     
-    /// <summary>Nul tant qu'aucun héros n'est choisi.</summary>
+    /// <summary>La partie que l'on joue en ce moment. Nul au menu et dans le choix du héros.</summary>
     public static Run? Run { get; set; }
     
     /// <summary>La classe choisie, pour les écrans qui suivent : compétences, équipement, difficulté.</summary>
@@ -61,30 +64,55 @@ public static class Game
         progress.Experience += Run.Experience;
         if (Run.IsComplete) progress.Win(Run.Difficulty.Id);
         SaveProgress();
+        DeleteRun(); // Terminée : on ne la reprend plus.
         return new ExperienceGain(before, progress.Experience);
     }
 
-    public static void SaveProgress()
+    public static void SaveProgress() => Write(SavePath, Progress.ToJson());
+
+    // ---- La partie en cours ---------------------------------------------------------------
+
+    /// <summary>Enregistre la partie, si l'on est entre deux salles.</summary>
+    /// <param name="entering">La salle où l'on entre : la reprise y ramènera.</param>
+    public static void SaveRun(int? entering = null)
     {
-        // « using » ferme le fichier à la fin de la méthode : sans cela, il peut rester vide.
-        using var file = Godot.FileAccess.Open(SavePath, Godot.FileAccess.ModeFlags.Write);
-        if (file is null) Godot.GD.PushError($"Sauvegarde impossible : {Godot.FileAccess.GetOpenError()}");
-        else file.StoreString(Progress.ToJson());
+        if (Run is { CanSave: true }) Write(RunPath, (Run.Save() with { Entering = entering }).ToJson());
     }
 
-    private static Progress LoadProgress()
+    /// <summary>La partie enregistrée, ou null s'il n'y en a pas. C'est à l'écran de décider s'il la reprend.</summary>
+    public static Run? LoadRun(GameData data) => ReadSave(RunPath, json => Run.Restore(data, RunSave.Parse(json)));
+
+    public static void DeleteRun()
     {
-        if (!Godot.FileAccess.FileExists(SavePath)) return new Progress(); // Première partie.
+        if (Godot.FileAccess.FileExists(RunPath)) Godot.DirAccess.RemoveAbsolute(RunPath);
+    }
+
+    // ---- Les fichiers -----------------------------------------------------------------------
+
+    private static void Write(string path, string text)
+    {
+        // « using » ferme le fichier à la fin de la méthode : sans cela, il peut rester vide.
+        using var file = Godot.FileAccess.Open(path, Godot.FileAccess.ModeFlags.Write);
+        if (file is null) Godot.GD.PushError($"Sauvegarde impossible : {Godot.FileAccess.GetOpenError()}");
+        else file.StoreString(text);
+    }
+
+    private static Progress LoadProgress() => ReadSave(SavePath, Progress.Parse) ?? new Progress();
+
+    /// <summary>Lit un fichier du joueur. Null s'il n'existe pas encore, ou s'il est illisible.</summary>
+    private static T? ReadSave<T>(string path, Func<string, T> parse) where T : class
+    {
+        if (!Godot.FileAccess.FileExists(path)) return null;
         try
         {
-            return Progress.Parse(Godot.FileAccess.GetFileAsString(SavePath));
+            return parse(Godot.FileAccess.GetFileAsString(path));
         }
-        catch (System.Text.Json.JsonException e)
+        catch (Exception e) when (e is System.Text.Json.JsonException or InvalidDataException)
         {
-            // On repart de zéro, mais le fichier abîmé reste à côté : il est peut-être réparable.
+            // On repart sans lui, mais le fichier abîmé reste à côté : il est peut-être réparable.
             Godot.GD.PushError($"Sauvegarde illisible, mise de côté : {e.Message}");
-            Godot.DirAccess.RenameAbsolute(SavePath, SavePath + ".illisible");
-            return new Progress();
+            Godot.DirAccess.RenameAbsolute(path, path + ".illisible");
+            return null;
         }
     }
     

@@ -17,8 +17,8 @@ public partial class Slash : AttackEffect
         CreateTween().TweenProperty(cut.Material, "shader_parameter/progress", 1f, SweepTime);
 
         // L'impact tombe quand la lame arrive au milieu de la cible.
-        await ToSignal(GetTree().CreateTimer(SweepTime * 0.3), SceneTreeTimer.SignalName.Timeout);
-
+        await ToSignal(GetTree().CreateTimer(SweepTime * 0.3, processAlways: false), SceneTreeTimer.SignalName.Timeout);
+        
         var sparks = GetNode<CpuParticles2D>("Sparks");
         sparks.Emitting = true;
         sparks.Finished += QueueFree;

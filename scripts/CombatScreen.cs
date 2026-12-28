@@ -134,6 +134,7 @@ public partial class CombatScreen : Control
 			case InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true }:
 			case InputEventKey { Keycode: Key.Escape, Pressed: true }:
 				Deselect();
+				GetViewport().SetInputAsHandled(); // Échap a déjà servi : la pause ne doit pas s'ouvrir aussi.
 				break;
 		}
 	}
@@ -508,8 +509,9 @@ public partial class CombatScreen : Control
 		_messageTween.TweenProperty(_message, "modulate:a", 0f, 0.4).SetDelay(1.4);
 	}
 
+	/// <summary>Une minuterie ignore la pause, sauf si on lui dit le contraire.</summary>
 	private SignalAwaiter Wait(double seconds) =>
-		ToSignal(GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
+		ToSignal(GetTree().CreateTimer(seconds, processAlways: false), SceneTreeTimer.SignalName.Timeout);
 	
 	private void TogglePile(InputEvent @event, PileListType type)
 	{

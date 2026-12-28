@@ -52,6 +52,7 @@ public partial class EventScreen : Control
     private void Choose(Run run, EventChoice choice, CardData? card)
     {
         var results = run.Choose(choice, card);
+        Game.SaveRun();
         GetNode<Label>("%Text").Text = string.Join("\n", results.Prepend(choice.Result + "\n"));
         ShowHp(run);
         GetNode<RelicBar>("%Relics").ShowRelics(run);
