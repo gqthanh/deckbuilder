@@ -59,7 +59,6 @@ public partial class PauseMenu : CanvasLayer
     private void Open()
     {
         _abandon.Text = AbandonText;
-        var inRoom = GetTree().CurrentScene is CombatScreen || Game.Run!.CurrentEvent is not null;
         GetNode<Label>("%Note").Text = NoteFor(Game.Run!, GetTree().CurrentScene is CombatScreen);
         _panel.Show();
         GetTree().Paused = true;
