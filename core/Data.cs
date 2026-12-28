@@ -114,7 +114,7 @@ public sealed record HeroData
     };
 }
 
-public enum RoomType { Combat, Rest, Boss, Event, Treasure, Elite }
+public enum RoomType { Combat, Rest, Boss, Event, Treasure, Elite, Merchant }
 
 /// <summary>Une salle de la carte.</summary>
 public sealed record RoomData
@@ -144,6 +144,12 @@ public sealed record CombatSetup
     /// <summary>Le nombre de reliques parmi lesquelles choisir après un boss.</summary>
     public int BossRelics { get; init; } = 3;
     
+    /// <summary>L'or gagné dans chaque type de salle. Un type absent n'en donne pas.</summary>
+    public required IReadOnlyDictionary<RoomType, GoldRange> Gold { get; init; }
+    
+    /// <summary>Ce que vend le marchand.</summary>
+    public required ShopRules Shop { get; init; }
+    
     /// <summary>L'expérience que rapporte une partie finie.</summary>
     public ExperienceRules Experience { get; init; } = new();
 
@@ -164,5 +170,8 @@ public sealed record CombatSetup
 
     /// <summary>Une carte écrite à la main, qui remplace celle de chaque lieu si elle est présente. Pratique pour un essai.</summary>
     public IReadOnlyList<IReadOnlyList<RoomData>>? Map { get; init; }
+    
+    /// <summary>Une somme tirée au hasard entre deux bornes, comprises toutes les deux.</summary>
+    public sealed record GoldRange(int Min, int Max);
 }
 

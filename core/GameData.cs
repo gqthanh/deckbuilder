@@ -83,10 +83,12 @@ public sealed class GameData
         Require(Setup.TravelHealPercent is >= 0 and <= 100, "setup.json : « travelHealPercent » doit être entre 0 et 100.");
         foreach (var place in Index(Setup.Places.ToList(), place => place.Id, "setup.json, lieux").Values) ValidatePlace(place);
         if (Setup.Map is not null) ValidateMap(Setup.Map);
+        ValidateGold();
         ValidateEvents();
         ValidateEquipment();
         ValidateRelics();
         if (Relics.Count > 0) ValidateRelicOdds();
+        ValidateShop();
     }
 
     private void ValidateHero(HeroData hero)
@@ -189,7 +191,8 @@ public sealed class GameData
         {
             var name = $"events.json, « {roomEvent.Id} »";
             Require(roomEvent.Choices.Any(choice => !choice.Effects.Any(effect => effect.IsCost)), $"{name} : il faut au moins un choix sans prix à payer.");
-
+            Require(roomEvent.Choices.All(choice => choice.Effects.Count(effect => effect is RemoveCardEffect or ForgetCardEffect) <= 1), $"{name} : un choix ne peut contenir qu'un seul « removeCard » ou « forgetCard ».");
+            
             foreach (var gain in roomEvent.Choices.SelectMany(choice => choice.Effects).OfType<GainCardEffect>())
             foreach (var hero in Setup.Heroes)
                 Require(Cards.Values.Any(card => (card.Pools & hero.Pools) != 0 && card.Rarity >= gain.AtLeast), $"{name} : aucune carte assez rare pour « {hero.Name} ».");
@@ -235,6 +238,33 @@ public sealed class GameData
             Require(source == RelicSource.Boss || !odds.ContainsKey(Rarity.Legendary), $"{name} : seul un boss donne une relique légendaire.");
         }
         Require(Setup.BossRelics > 0, "setup.json : « bossRelics » doit valoir au moins 1.");
+    }
+    
+    private void ValidateGold()
+    {
+        foreach (var (type, range) in Setup.Gold)
+        {
+            var name = $"setup.json, « gold », « {JsonNamingPolicy.CamelCase.ConvertName(type.ToString())} »";
+            Require(type is RoomType.Combat or RoomType.Elite or RoomType.Boss or RoomType.Treasure, $"{name} : seuls les combats et les coffres donnent de l'or.");
+            Require(range.Min >= 0 && range.Min <= range.Max, $"{name} : « min » doit valoir au moins 0, et pas plus que « max ».");
+        }
+    }
+    
+    private void ValidateShop()
+    {
+        var shop = Setup.Shop;
+        Require(shop.Cards is >= 1 and <= 6, "setup.json, « shop » : « cards » doit être entre 1 et 6, la place sur l'étal.");
+        Require(shop.Relics is >= 0 and <= 2, "setup.json, « shop » : « relics » doit être entre 0 et 2, la place sur l'étal.");
+        Require(shop.RemovalPrice > 0, "setup.json, « shop » : « removalPrice » doit valoir au moins 1.");
+        RequirePrices(shop.CardPrices, Enum.GetValues<Rarity>(), "cardPrices");
+        if (Setup.RelicOdds.TryGetValue(RelicSource.Merchant, out var odds)) RequirePrices(shop.RelicPrices, odds.Keys, "relicPrices");
+    }
+
+    /// <summary>Chaque rareté qui peut sortir doit avoir son prix.</summary>
+    private static void RequirePrices(IReadOnlyDictionary<Rarity, int> prices, IEnumerable<Rarity> rarities, string field)
+    {
+        foreach (var rarity in rarities)
+            Require(prices.GetValueOrDefault(rarity) > 0, $"setup.json, « shop », « {field} » : il faut un prix d'au moins 1 pour la rareté {rarity}.");
     }
 
     private void RequireEnemies(IReadOnlyList<string> enemies, string name)

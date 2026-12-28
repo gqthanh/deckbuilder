@@ -35,13 +35,23 @@ public partial class EventScreen : Control
         var effects = string.Join(". ", choice.Effects.Select(effect => effect.Describe()));
         var button = AddButton(effects == "" ? choice.Text : $"{choice.Text}\n{effects}.");
         button.Disabled = !run.CanChoose(choice);
-        button.Pressed += () => Choose(run, choice);
+        button.Pressed += () => Pick(run, choice);
     }
 
-    /// <summary>Remplace les choix par la suite de l'histoire et un bouton pour repartir.</summary>
-    private void Choose(Run run, EventChoice choice)
+    /// <summary>Demande d'abord la carte, si le choix en a besoin. Fermer la liste ramène aux choix.</summary>
+    private void Pick(Run run, EventChoice choice)
     {
-        var results = run.Choose(choice);
+        if (choice.NeedsCard)
+            GetNode<CardList>("%DeckList").ShowCards(run.Deck.Select(data => new Card(data)), new Player(run.Hero),
+                "Quelle carte retirer ? Un clic à côté annule.", card => Choose(run, choice, card));
+        else Choose(run, choice, null);
+    }
+
+
+    /// <summary>Remplace les choix par la suite de l'histoire et un bouton pour repartir.</summary>
+    private void Choose(Run run, EventChoice choice, CardData? card)
+    {
+        var results = run.Choose(choice, card);
         GetNode<Label>("%Text").Text = string.Join("\n", results.Prepend(choice.Result + "\n"));
         ShowHp(run);
         GetNode<RelicBar>("%Relics").ShowRelics(run);

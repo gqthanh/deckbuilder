@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ShopStall.cs" id="script"]
+[ext_resource type="PackedScene" path="res://scenes/Card.tscn" id="card"]
+[ext_resource type="PackedScene" path="res://scenes/RelicChoice.tscn" id="relic"]
+[ext_resource type="Texture2D" path="res://assets/icons/two-coins.svg" id="coin"]
+
+[node name="ShopStall" type="VBoxContainer"]
+custom_minimum_size = Vector2(156, 252)
+offset_right = 156.0
+offset_bottom = 252.0
+mouse_filter = 2
+theme_override_constants/separation = 4
+script = ExtResource("script")
+CardScene = ExtResource("card")
+RelicScene = ExtResource("relic")
+
+[node name="Slot" type="MarginContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="PriceRow" type="HBoxContainer" parent="."]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="Coin" type="TextureRect" parent="PriceRow"]
+unique_name_in_owner = true
+self_modulate = Color(1, 0.8, 0.35, 1)
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("coin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Price" type="Label" parent="PriceRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"NumberLabel"
+theme_override_font_sizes/font_size = 22
+text = "45"

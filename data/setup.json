@@ -53,11 +53,26 @@
     }
   ],
   "rewardCards": 3,
+  "gold": {
+    "combat":   { "min": 22, "max": 30 },
+    "elite":    { "min": 40, "max": 50 },
+    "treasure": { "min": 20, "max": 30 },
+    "boss":     { "min": 50, "max": 60 }
+  },
+  "shop": {
+    "cards": 6,
+    "relics": 2,
+    "removalPrice": 50,
+    "removalPriceGrowth": 25,
+    "cardPrices":  { "common": 45, "rare": 70, "epic": 120, "legendary": 180 },
+    "relicPrices": { "common": 90, "rare": 150, "epic": 230 }
+  },
   "bossRelics": 3,
   "relicOdds": {
     "event":    { "common": 70, "rare": 30 },
     "treasure": { "common": 50, "rare": 40, "epic": 10 },
     "elite":    { "common": 35, "rare": 45, "epic": 20 },
+    "merchant": { "common": 45, "rare": 40, "epic": 15 },
     "boss":     { "epic": 75, "legendary": 25 }
   },
   "experience": { "perRun": 20, "perFloor": 10, "victory": 60 },
@@ -91,7 +106,7 @@
           "types": { "combat": 3, "event": 2, "rest": 1, "treasure": 1, "elite": 2 },
           "encounters": [ ["soot_golem"], ["ash_wolf", "fire_bat"], ["ash_wolf"], ["frost_wraith", "fire_bat"], ["fire_bat", "ash_priest"] ] },
 
-        { "minRooms": 2, "maxRooms": 4,
+        { "minRooms": 2, "maxRooms": 4, "always": "merchant",
           "types": { "combat": 3, "event": 2, "rest": 1, "treasure": 1, "elite": 2 },
           "encounters": [ ["soot_golem"], ["fire_bat", "fire_bat", "fire_bat"], ["ash_wolf", "fire_bat"], ["rune_gargoyle"], ["ash_wolf", "ash_priest"] ] },
 
@@ -116,7 +131,7 @@
                     "types": { "combat": 3, "event": 2, "rest": 1, "treasure": 1, "elite": 2 },
           "encounters": [ ["frost_wraith", "frost_wraith"], ["ash_wolf", "ash_priest"], ["soot_golem", "frost_wraith"] ] },
 
-        { "minRooms": 2, "maxRooms": 4,
+        { "minRooms": 2, "maxRooms": 4, "always": "merchant",
                     "types": { "combat": 3, "event": 2, "rest": 1, "treasure": 1, "elite": 2 },
           "encounters": [ ["ash_wolf", "ash_wolf", "fire_bat"], ["rune_gargoyle", "ash_priest"], ["frost_wraith", "ash_wolf"] ] },
 
@@ -137,7 +152,7 @@
                     "types": { "combat": 3, "event": 2, "rest": 1, "treasure": 1, "elite": 2 },
           "encounters": [ ["rune_gargoyle", "frost_wraith"], ["ash_wolf", "frost_wraith", "ash_priest"], ["soot_golem", "ash_wolf"] ] },
 
-        { "minRooms": 2, "maxRooms": 4,
+        { "minRooms": 2, "maxRooms": 4, "always": "merchant",
                     "types": { "combat": 3, "event": 2, "rest": 1, "treasure": 1, "elite": 2 },
           "encounters": [ ["rune_gargoyle", "rune_gargoyle"], ["frost_wraith", "frost_wraith", "ash_priest"], ["soot_golem", "frost_wraith"] ] },
 
@@ -158,7 +173,7 @@
           "types": { "combat": 3, "event": 2, "rest": 1, "treasure": 1, "elite": 2 },
           "encounters": [ ["soot_golem", "soot_golem"], ["ash_wolf", "ash_wolf", "ash_priest"], ["rune_gargoyle", "ash_priest"] ] },
 
-        { "minRooms": 2, "maxRooms": 4,
+        { "minRooms": 2, "maxRooms": 4, "always": "merchant",
           "types": { "combat": 3, "event": 2, "rest": 1, "treasure": 1, "elite": 2 },
           "encounters": [ ["soot_golem", "ash_wolf", "fire_bat"], ["rune_gargoyle", "soot_golem"], ["soot_golem", "ash_wolf", "ash_priest"] ] },
 

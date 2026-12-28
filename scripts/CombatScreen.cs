@@ -310,7 +310,7 @@ public partial class CombatScreen : Control
 				
 				if (_run.IsOver) await ShowEnd();
 				else if (_run.NextPlace is not null) ShowCrossroads(_run.NextPlace);
-				else ShowRewards($"Étage {_run.Floor} franchi avec {_run.Hp} PV.{FoundRelicText()}");
+				else ShowRewards($"Étage {_run.Floor} franchi avec {_run.Hp} PV.{FoundGoldText()}{FoundRelicText()}");
 				break;
 		}
 	}
@@ -373,6 +373,8 @@ public partial class CombatScreen : Control
 
 		await ShowExperience(gain);
 	}
+	
+	private string FoundGoldText() => _run.FoundGold > 0 ? $" Tu ramasses {_run.FoundGold} pièces d'or." : "";
 
 	/// <summary>Ce que l'élite gardait. La barre, elle, montre la relique tout de suite.</summary>
 	private string FoundRelicText()
@@ -386,7 +388,7 @@ public partial class CombatScreen : Control
 	private void ShowCrossroads(PlaceData next)
 	{
 		ShowOverlay($"Boss vaincu : {_combat.Enemies[0].Name}",
-			$"Rentrer maintenant te rapporte {_run.ExperienceIf(alive: true)} d'expérience.\n" +
+			$"{FoundGoldText().TrimStart()} Rentrer maintenant te rapporte {_run.ExperienceIf(alive: true)} d'expérience.\n" +
 			$"Continuer te rend {_run.TravelHeal} PV, t'offre une relique de boss et peut rapporter plus. Mais si tu tombes en route, tu perds la prime des boss : il te restera au moins {_run.ExperienceIf(alive: false)}.");
 		GetNode<Button>("%TravelButton").Text = $"Continuer : {next.Name}";
 		GetNode<Control>("%Crossroads").Show();

@@ -46,6 +46,7 @@ public partial class MapScreen : Control
     private void ShowMap(Run run)
     {
         GetNode<Label>("%Hp").Text = $"{run.Hp} / {run.Hero.MaxHp}";
+        GetNode<Label>("%Gold").Text = run.Gold.ToString();
         GetNode<Label>("%Deck").Text = run.Deck.Count.ToString();
         GetNode<RelicBar>("%Relics").ShowRelics(run);
         foreach (var child in _rooms.GetChildren()) child.QueueFree();
@@ -78,12 +79,14 @@ public partial class MapScreen : Control
     {
         var room = run.Map[floor][index];
         var reachable = floor == run.Floor && run.AvailableRooms.Contains(index);
+        var canReturn = run.CurrentShop is not null && floor == run.Floor - 1 && IsVisited(run, floor, index);
         var (icon, tooltip) = room.Type switch
         {
             RoomType.Rest => ("campfire", $"Repos : rend {run.RestHeal} PV."),
             RoomType.Event => ("uncertainty", "Événement : tu ne sauras qu'en entrant."),
             RoomType.Treasure => ("open-treasure-chest", "Trésor : une carte rare ou mieux, et une relique."),
             RoomType.Elite => ("horned-helm", $"Élite : {EnemyNames(run, room)}. Un combat dur, une relique au bout."),
+            RoomType.Merchant => ("shop", "Marchand : des cartes et des reliques contre ton or."),
             RoomType.Boss => ("crowned-skull", $"Boss : {EnemyNames(run, room)}"),
             _ => ("crossed-swords", $"Combat : {EnemyNames(run, room)}"),
         };
@@ -94,7 +97,7 @@ public partial class MapScreen : Control
             ExpandIcon = true,
             IconAlignment = HorizontalAlignment.Center,
             TooltipText = tooltip,
-            Disabled = !reachable,
+            Disabled = !reachable && !canReturn,
             FocusMode = FocusModeEnum.None,
             Size = RoomSize,
             Position = Center(run, floor, index) - RoomSize / 2,
@@ -102,7 +105,11 @@ public partial class MapScreen : Control
         // Un bouton désactivé a sa propre couleur d'icône : on y montre le chemin déjà fait.
         button.AddThemeColorOverride("icon_normal_color", Reachable);
         button.AddThemeColorOverride("icon_disabled_color", IsVisited(run, floor, index) ? Visited : Faded);
-        button.Pressed += () => Enter(run, index);
+        button.Pressed += () =>
+        {
+            if (canReturn) GetTree().ChangeSceneToFile("res://scenes/Merchant.tscn");
+            else Enter(run, index);
+        };
         _rooms.AddChild(button);
         if (reachable) Pulse(button);
     }
@@ -123,9 +130,14 @@ public partial class MapScreen : Control
                 _message.Text = $"Dans le coffre, tu trouves la carte : {run.Deck[^1].Name}.";
                 if (run.FoundRelic is { } relic)
                     _message.Text += $"\nEt une relique : {relic.Name}. {relic.Describe(new Player(run.Hero))}";
+                if (run.FoundGold > 0) _message.Text += $"\nTu ramasses aussi {run.FoundGold} pièces d'or.";
                 ShowMap(run);
                 break;
-
+            
+            case RoomType.Merchant:
+                GetTree().ChangeSceneToFile("res://scenes/Merchant.tscn");
+                break;
+            
             case RoomType.Event:
                 GetTree().ChangeSceneToFile("res://scenes/Event.tscn");
                 break;

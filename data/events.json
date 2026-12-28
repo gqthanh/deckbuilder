@@ -1,4 +1,25 @@
 [
+  { "id": "toll_gate", "title": "Le péage", "icon": "locked-chest",
+    "text": "Une grille barre un petit couloir. Derrière, une main ridée se tend entre les barreaux, paume vers le haut.",
+    "choices": [
+      { "text": "Payer le passage",
+        "result": "La main compte, soupire d'aise, et te glisse quelque chose en échange.",
+        "effects": [ { "type": "gold", "amount": -40 }, { "type": "gainCard", "atLeast": "epic" } ] },
+      { "text": "Prendre un autre chemin",
+        "result": "La main se referme. Tu l'entends encore tapoter le métal, longtemps après." }
+    ] },
+  
+  { "id": "silent_fire", "title": "Le feu sans fumée", "icon": "campfire",
+    "text": "Un feu brûle seul au milieu de la salle. Il ne fait ni bruit ni fumée. Dans ses cendres, tu reconnais des écritures à moitié effacées.",
+    "choices": [
+      { "text": "Lui confier un savoir",
+        "result": "La flamme se redresse, lit, puis referme les doigts. Tu ne sais déjà plus ce que tu lui as donné.",
+        "effects": [ { "type": "removeCard" } ] },
+      { "text": "Te réchauffer les mains",
+        "result": "La chaleur remonte jusqu'aux épaules. Tu repars sans rien laisser.",
+        "effects": [ { "type": "hp", "amount": 5 } ] }
+    ] },
+  
   { "id": "sealed_chest", "title": "Le coffre scellé", "icon": "locked-chest",
     "text": "Un petit coffre de fer est pris dans la pierre du mur. Sa serrure porte des dents, et elles sont propres.",
     "choices": [

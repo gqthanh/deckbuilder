@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://doun7b2dtvoua"]
 
+[ext_resource type="Texture2D" path="res://assets/icons/two-coins.svg" id="coin"]
 [ext_resource type="PackedScene" path="res://scenes/RelicBar.tscn" id="relics"]
 [ext_resource type="PackedScene" uid="uid://ng31anhlbh3o" path="res://scenes/CardList.tscn" id="3_yyirk"]
 [ext_resource type="Texture2D" uid="uid://bn3qsvn2qvrxt" path="res://assets/icons/card-draw.svg" id="deck"]
@@ -62,6 +63,31 @@ offset_bottom = 68.0
 theme_type_variation = &"NumberLabel"
 theme_override_font_sizes/font_size = 22
 text = "70 / 70"
+
+[node name="GoldIcon" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 210.0
+offset_top = 40.0
+offset_right = 238.0
+offset_bottom = 68.0
+tooltip_text = "Ton or"
+mouse_filter = 0
+self_modulate = Color(1, 0.8, 0.35, 1)
+texture = ExtResource("coin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Gold" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 246.0
+offset_top = 40.0
+offset_right = 330.0
+offset_bottom = 68.0
+theme_type_variation = &"NumberLabel"
+theme_override_font_sizes/font_size = 22
+text = "0"
+
 
 [node name="DeckIcon" type="TextureRect" parent="." unique_id=2079258027]
 unique_name_in_owner = true

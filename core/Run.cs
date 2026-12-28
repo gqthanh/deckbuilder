@@ -131,12 +131,15 @@ public sealed class Run(GameData data, HeroData hero, int seed, DifficultyData? 
 
         _path.Add(room);
         FoundRelic = null;
-        _roomDone = CurrentRoom!.Type is RoomType.Rest or RoomType.Treasure;
+        FoundGold = 0;
+        _roomDone = CurrentRoom!.Type is RoomType.Rest or RoomType.Treasure or RoomType.Merchant;
+        CurrentShop = CurrentRoom.Type == RoomType.Merchant ? OpenShop() : null;
         if (CurrentRoom.Type == RoomType.Rest) ChangeHp(RestHeal);
         if (CurrentRoom.Type == RoomType.Treasure)
         {
             GainRandomCard(Rarity.Rare);
             GainRandomRelic(RelicSource.Treasure);
+            FindGold();
         }
         if (CurrentRoom.Type == RoomType.Event) CurrentEvent = NextEvent();
     }
@@ -163,6 +166,7 @@ public sealed class Run(GameData data, HeroData hero, int seed, DifficultyData? 
             if (e is not CombatEnded ended) return;
             Hp = combat.Player.Hp;
             _roomDone = ended.Victory;
+            if (ended.Victory) FindGold();
             if (ended.Victory && CurrentRoom.Type == RoomType.Elite) GainRandomRelic(RelicSource.Elite);
         };
         return combat;
@@ -187,11 +191,12 @@ public sealed class Run(GameData data, HeroData hero, int seed, DifficultyData? 
     public bool CanChoose(EventChoice choice) =>
         CurrentEvent is not null && CurrentEvent.Choices.Contains(choice) && choice.Effects.All(effect => effect.CanApply(this));
 
-    /// <summary>Applique un choix et ouvre la suite du donjon. Renvoie ce qui s'est passé, une ligne par effet.</summary>
-    public IReadOnlyList<string> Choose(EventChoice choice)
+    /// <param name="card">La carte désignée, si le choix en demande une.</param>
+    public IReadOnlyList<string> Choose(EventChoice choice, CardData? card = null)
     {
         if (!CanChoose(choice)) throw new InvalidOperationException("Ce choix n'est pas possible ici.");
-
+        SetChosenCard(choice.NeedsCard, card);
+        
         var results = choice.Effects.Select(effect => effect.Apply(this)).ToList();
         CurrentEvent = null;
         _roomDone = true;
@@ -241,12 +246,15 @@ public sealed class Run(GameData data, HeroData hero, int seed, DifficultyData? 
         return relic;
     }
 
-    /// <summary>Les reliques proposées après un boss, toutes différentes. Le joueur en garde une.</summary>
-    public IReadOnlyList<RelicData> DrawBossRelics()
+    /// <summary>Les reliques proposées après un boss. Le joueur en garde une.</summary>
+    public IReadOnlyList<RelicData> DrawBossRelics() => DrawRelics(RelicSource.Boss, data.Setup.BossRelics);
+
+    /// <summary>Plusieurs reliques toutes différentes. Moins que demandé s'il n'en reste pas assez.</summary>
+    private List<RelicData> DrawRelics(RelicSource source, int count)
     {
         var pool = RelicPool();
         var choices = new List<RelicData>();
-        while (choices.Count < data.Setup.BossRelics && DrawRelic(RelicSource.Boss, pool) is { } relic)
+        while (choices.Count < count && DrawRelic(source, pool) is { } relic)
         {
             pool.Remove(relic);
             choices.Add(relic);
@@ -271,23 +279,102 @@ public sealed class Run(GameData data, HeroData hero, int seed, DifficultyData? 
         var candidates = pool.Where(relic => relic.Rarity == rarity).ToList();
         return candidates[_random.Next(candidates.Count)];
     }
+    
+    // ---- L'or ---------------------------------------------------------------------------
+
+    /// <summary>L'or de cette partie. Il disparaît avec elle.</summary>
+    public int Gold { get; private set; }
+
+    /// <summary>L'or trouvé dans la salle actuelle. Sert à l'annoncer, comme FoundRelic.</summary>
+    public int FoundGold { get; private set; }
+
+    private void FindGold()
+    {
+        if (!data.Setup.Gold.TryGetValue(CurrentRoom!.Type, out var range)) return;
+        FoundGold = _random.Next(range.Min, range.Max + 1); // La borne haute est exclue.
+        Gold += FoundGold;
+    }
+    
+    internal void ChangeGold(int amount) => Gold += amount;
+    
+    // ---- Le marchand --------------------------------------------------------------------
+
+    /// <summary>L'étal du marchand, ou null ailleurs. Il est tiré une seule fois, à l'entrée.</summary>
+    public IReadOnlyList<ShopItem>? CurrentShop { get; private set; }
+
+    public bool CanBuy(ShopItem item) =>
+        CurrentShop is not null && CurrentShop.Contains(item) && !item.IsSold && Gold >= item.Price && item.CanGiveTo(this);
+
+    /// <param name="card">La carte désignée, si l'article en demande une.</param>
+    public void Buy(ShopItem item, CardData? card = null)
+    {
+        if (!CanBuy(item)) throw new InvalidOperationException("Cet achat n'est pas possible.");
+        SetChosenCard(item.NeedsCard, card);
+
+        Gold -= item.Price;
+        item.IsSold = true;
+        item.GiveTo(this);
+    }
+
+    private List<ShopItem> OpenShop()
+    {
+        var shop = data.Setup.Shop;
+        return
+        [
+            .. DrawCards(shop.Cards).Select(card => new CardItem(card, shop.CardPrices[card.Rarity])),
+            .. DrawRelics(RelicSource.Merchant, shop.Relics).Select(relic => new RelicItem(relic, shop.RelicPrices[relic.Rarity])),
+            new RemovalItem(shop.RemovalPrice + _removalsBought * shop.RemovalPriceGrowth),
+        ];
+    }
+    
+    // ---- Retirer une carte --------------------------------------------------------------
+
+    /// <summary>On ne descend pas en dessous : de quoi remplir une main de départ.</summary>
+    public const int SmallestDeck = 5;
+
+    /// <summary>La carte désignée pour l'achat ou le choix en cours.</summary>
+    private CardData? _chosenCard;
+
+    public bool CanRemoveCard => _deck.Count > SmallestDeck;
+
+    /// <summary>À appeler avant de faire payer quoi que ce soit : une erreur ici ne doit rien coûter.</summary>
+    private void SetChosenCard(bool needed, CardData? card)
+    {
+        if (needed && (card is null || !_deck.Contains(card))) throw new ArgumentException("Il faut désigner une carte du deck.");
+        _chosenCard = card;
+    }
+
+    internal CardData RemoveChosenCard()
+    {
+        var card = _chosenCard!;
+        _deck.Remove(card); // Un seul exemplaire : les autres restent.
+        return card;
+    }
+    
+    
+    private int _removalsBought;
+
+    internal void RaiseRemovalPrice() => _removalsBought++;
 
     // ---- Les récompenses ----------------------------------------------------------------
 
     public void AddCard(CardData card) => _deck.Add(card);
 
-    /// <summary>Tire les cartes proposées après une victoire, toutes différentes.</summary>
-    public IReadOnlyList<CardData> DrawRewards(Rarity atLeast = Rarity.Common)
+    /// <summary>Tire les cartes proposées après une victoire.</summary>
+    public IReadOnlyList<CardData> DrawRewards(Rarity atLeast = Rarity.Common) => DrawCards(data.Setup.RewardCards, atLeast);
+
+    /// <summary>Plusieurs cartes toutes différentes. Moins que demandé s'il n'y en a pas assez.</summary>
+    private List<CardData> DrawCards(int count, Rarity atLeast = Rarity.Common)
     {
         var pool = RewardPool().Where(card => card.Rarity >= atLeast).ToList();
-        var rewards = new List<CardData>();
-        while (rewards.Count < data.Setup.RewardCards && pool.Count > 0)
+        var cards = new List<CardData>();
+        while (cards.Count < count && pool.Count > 0)
         {
             var card = DrawCard(pool);
             pool.Remove(card);
-            rewards.Add(card);
+            cards.Add(card);
         }
-        return rewards;
+        return cards;
     }
     
     /// <summary>Les cartes que ce héros peut gagner.</summary>

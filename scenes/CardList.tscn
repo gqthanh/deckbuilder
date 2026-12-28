@@ -3,10 +3,27 @@
 [ext_resource type="PackedScene" uid="uid://bxqkb2ihckxlf" path="res://scenes/Card.tscn" id="card"]
 [ext_resource type="Script" uid="uid://hdneve031y6o" path="res://scripts/CardList.cs" id="script"]
 
+[sub_resource type="StyleBoxFlat" id="panel"]
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0.05, 0.05, 0.07, 0.97)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.3, 0.32, 0.35, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
 [node name="CardList" type="PanelContainer" unique_id=421881347]
 visible = false
 z_index = 20
 custom_minimum_size = Vector2(700, 500)
+theme_override_styles/panel = SubResource("panel")
 offset_left = 270.0
 offset_top = 90.0
 offset_right = 970.0
@@ -14,11 +31,23 @@ offset_bottom = 590.0
 script = ExtResource("script")
 CardScene = ExtResource("card")
 
-[node name="Scroll" type="ScrollContainer" parent="." unique_id=2106182495]
+[node name="Box" type="VBoxContainer" parent="."]
 layout_mode = 2
+
+[node name="Title" type="Label" parent="Box"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"NumberLabel"
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+
+[node name="Scroll" type="ScrollContainer" parent="Box" unique_id=2106182495]
+layout_mode = 2
+size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="Margin" type="MarginContainer" parent="Scroll" unique_id=1286958210]
+[node name="Margin" type="MarginContainer" parent="Box/Scroll" unique_id=1286958210]
 layout_mode = 2
 size_flags_vertical = 4
 theme_override_constants/margin_left = 20
@@ -26,7 +55,7 @@ theme_override_constants/margin_top = 70
 theme_override_constants/margin_right = 20
 theme_override_constants/margin_bottom = 20
 
-[node name="Grid" type="GridContainer" parent="Scroll/Margin" unique_id=1767630559]
+[node name="Grid" type="GridContainer" parent="Box/Scroll/Margin" unique_id=1767630559]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/h_separation = 16

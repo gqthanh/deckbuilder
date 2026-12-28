@@ -24,6 +24,9 @@ public sealed record EventChoice
 
     /// <summary>Vide : le choix ne change rien.</summary>
     public IReadOnlyList<RunEffect> Effects { get; init; } = [];
+    
+    /// <summary>Vrai si le joueur doit désigner une carte de son deck.</summary>
+    [JsonIgnore] public bool NeedsCard => Effects.Any(effect => effect is RemoveCardEffect);
 }
 
 /// <summary>
@@ -37,6 +40,8 @@ public sealed record EventChoice
 [JsonDerivedType(typeof(ForgetCardEffect), "forgetCard")]
 [JsonDerivedType(typeof(MaxHpEffect), "maxHp")]
 [JsonDerivedType(typeof(GainRelicEffect), "gainRelic")]
+[JsonDerivedType(typeof(RemoveCardEffect), "removeCard")]
+[JsonDerivedType(typeof(GoldEffect), "gold")]
 public abstract record RunEffect
 {
     /// <summary>Vrai si le joueur n'a pas toujours de quoi payer. Chaque événement garde un choix sans prix.</summary>
@@ -133,4 +138,34 @@ public sealed record GainRelicEffect : RunEffect
     public override string Apply(Run run) => run.GainRandomRelic(RelicSource.Event) is { } relic
         ? $"Tu gagnes la relique « {relic.Name} ». {relic.Describe(new Player(run.Hero))}"
         : "Mais l'endroit est vide : tu as déjà tout trouvé.";
+}
+
+
+/// <summary>Retire du deck la carte que le joueur a désignée.</summary>
+public sealed record RemoveCardEffect : RunEffect
+{
+    [JsonIgnore] public override bool IsCost => true; // Fermé quand le deck est trop petit.
+
+    public override bool CanApply(Run run) => run.CanRemoveCard;
+
+    public override string Describe() => "Retire une carte de ton choix";
+
+    public override string Apply(Run run) => $"Tu retires la carte « {run.RemoveChosenCard().Name} ».";
+}
+
+
+/// <summary>Donne de l'or, ou en coûte si le nombre est négatif.</summary>
+public sealed record GoldEffect(int Amount) : RunEffect
+{
+    [JsonIgnore] public override bool IsCost => Amount < 0;
+
+    public override bool CanApply(Run run) => run.Gold + Amount >= 0;
+
+    public override string Describe() => Amount < 0 ? $"Paie {-Amount} pièces d'or" : $"Gagne {Amount} pièces d'or";
+
+    public override string Apply(Run run)
+    {
+        run.ChangeGold(Amount);
+        return Amount < 0 ? $"Tu paies {-Amount} pièces d'or." : $"Tu gagnes {Amount} pièces d'or.";
+    }
 }

@@ -4,7 +4,7 @@ namespace Deckbuilder.Core;
 public enum RelicTrigger { None, CombatStart, TurnStart, AttackPlayed, SkillPlayed, EnemyDied, Victory }
 
 /// <summary>D'où vient une relique. Chaque source a ses propres chances, dans setup.json.</summary>
-public enum RelicSource { Elite, Treasure, Event, Boss }
+public enum RelicSource { Elite, Treasure, Event, Boss, Merchant }
 
 /// <summary>
 /// Une relique, telle qu'elle est écrite dans relics.json. Elle dure toute la partie, et rien

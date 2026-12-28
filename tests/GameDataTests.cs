@@ -50,7 +50,7 @@ public class GameDataTests
             while (!run.IsWon && run.Hp > 0)
             {
                 run.Enter(run.AvailableRooms[choices.Next(run.AvailableRooms.Count)]);
-                if (run.CurrentEvent is { } roomEvent) run.Choose(roomEvent.Choices.First(run.CanChoose));
+                if (run.CurrentEvent is { } roomEvent) run.Choose(roomEvent.Choices.First(run.CanChoose), run.Deck[0]);
                 if (run.AvailableRooms.Count > 0) continue; // Un repos ou un événement : pas de combat ici.
                 PlayNaively(run.StartCombat());
                 if (run.Hp > 0) run.AddCard(run.DrawRewards()[0]);
