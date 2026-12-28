@@ -45,13 +45,22 @@ public partial class PauseMenu : CanvasLayer
         else if (CanOpen) Open();
     }
 
+    /// <summary>Ce que le joueur perd, ou pas, s'il quitte maintenant.</summary>
+    private static string NoteFor(Run run, bool inCombatScreen)
+    {
+        // Étage 0 dans l'écran de combat : on vient de changer de lieu, et l'on choisit sa relique ou sa carte.
+        if (inCombatScreen && (run.NextPlace is not null || run.Floor == 0))
+            return "Le boss est vaincu. Si tu quittes, tu reprendras au choix : continuer ou rentrer.";
+        return inCombatScreen || run.CurrentEvent is not null
+            ? "Si tu quittes maintenant, tu reprendras au début de cette salle."
+            : "Ta partie est enregistrée. Tu peux quitter et reprendre plus tard.";
+    }
+    
     private void Open()
     {
         _abandon.Text = AbandonText;
         var inRoom = GetTree().CurrentScene is CombatScreen || Game.Run!.CurrentEvent is not null;
-        GetNode<Label>("%Note").Text = inRoom
-            ? "Si tu quittes maintenant, tu reprendras au début de cette salle."
-            : "Ta partie est enregistrée. Tu peux quitter et reprendre plus tard.";
+        GetNode<Label>("%Note").Text = NoteFor(Game.Run!, GetTree().CurrentScene is CombatScreen);
         _panel.Show();
         GetTree().Paused = true;
     }

@@ -78,8 +78,11 @@ public sealed record ShopItemSave(string? Card, string? Relic, int Price, bool I
 // tout ce qui parle de sauvegarde, avec un accès normal aux champs privés de la partie.
 public sealed partial class Run
 {
-    /// <summary>Vrai entre deux salles. Un combat ou un événement en cours ne s'enregistre pas.</summary>
-    public bool CanSave => _roomDone && !IsOver && NextPlace is null;
+    /// <summary>
+    /// Vrai entre deux salles, et au carrefour qui suit un boss. Un combat ou un événement en
+    /// cours ne s'enregistre pas.
+    /// </summary>
+    public bool CanSave => _roomDone && !IsOver;
 
     public RunSave Save()
     {
@@ -148,6 +151,8 @@ public sealed partial class Run
         run._relics.AddRange(save.Relics.Select(id => Find(data.Relics, id)));
         foreach (var id in save.Events) run._events.Enqueue(Find(data.Events, id));
         if (save.Entering is { } room) run.Enter(room); // Même graine : la même salle, au début.
+        // Au carrefour, si « places » a baissé dans setup.json, le voyage serait déjà terminé.
+        if (run.IsOver) throw new InvalidDataException("La partie enregistrée est déjà finie.");
         return run;
     }
 

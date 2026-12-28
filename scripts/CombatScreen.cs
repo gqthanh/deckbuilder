@@ -84,6 +84,13 @@ public partial class CombatScreen : Control
 		_run = Game.Run;
 		Decors.Show(this, _run.Place);
 		_relics.ShowRelics(_run);
+		if (_run.NextPlace is { } next)
+		{
+			// Retour au choix qui suit un boss : le combat est derrière, il ne reste que le héros.
+			HeroViews.AddTo(GetNode("%HeroSlot"), new Player(_run.Hero, _run.Hp));
+			ShowCrossroads(next);
+			return;
+		}
 		StartCombat();
 	}
 
@@ -100,6 +107,10 @@ public partial class CombatScreen : Control
 		foreach (var enemy in _combat.Enemies)
 			_views[enemy] = EnemyViews.AddTo(GetNode("%Enemies"), enemy, CreatureScene);
 
+		_combat.Happened += e =>
+		{
+			if (e is CombatEnded && _run.NextPlace is not null) Game.SaveRun();
+		};
 		_combat.Happened += _pending.Enqueue;
 		_combat.Start();
 		PlayEvents();
@@ -393,8 +404,9 @@ public partial class CombatScreen : Control
 	/// <summary>Après un boss, s'il reste un lieu : continuer, ou s'arrêter là.</summary>
 	private void ShowCrossroads(PlaceData next)
 	{
-		ShowOverlay($"Boss vaincu : {_combat.Enemies[0].Name}",
-			$"{FoundGoldText().TrimStart()} Rentrer maintenant te rapporte {_run.ExperienceIf(alive: true)} d'expérience.\n" +
+		var boss = _run.EnemyName(_run.CurrentRoom!.Enemies[0]);
+		ShowOverlay($"Boss vaincu : {boss}",
+			$"{FoundGoldText()} Rentrer maintenant te rapporte {_run.ExperienceIf(alive: true)} d'expérience.\n".TrimStart() +
 			$"Continuer te rend {_run.TravelHeal} PV, t'offre une relique de boss et peut rapporter plus. Mais si tu tombes en route, tu perds la prime des boss : il te restera au moins {_run.ExperienceIf(alive: false)}.");
 		GetNode<Button>("%TravelButton").Text = $"Continuer : {next.Name}";
 		GetNode<Control>("%Crossroads").Show();
@@ -460,7 +472,7 @@ public partial class CombatScreen : Control
 		GetNode<Button>("%RestartButton").Text = "Continuer sans carte";
 
 		// Un héros neuf : les cartes affichent leurs valeurs de base, sans la Force du combat fini.
-		var hero = new Player(_combat.Player.Data);
+		var hero = new Player(_run.Hero);
 		var rewards = GetNode<Container>("%Rewards");
 		foreach (var data in _run.DrawRewards(atLeast))
 		{

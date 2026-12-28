@@ -88,7 +88,7 @@ public sealed partial class Run(GameData data, HeroData hero, int seed, Difficul
     public void Travel()
     {
         if (NextPlace is null) throw new InvalidOperationException("Il n'y a nulle part où aller.");
-
+        RenewRandom();
         _floorsBehind += Map.Count;
         PlaceIndex++;
         Map = CreateMap(data, seed, PlaceIndex);
@@ -128,6 +128,13 @@ public sealed partial class Run(GameData data, HeroData hero, int seed, Difficul
             return CurrentRoom is null ? Enumerable.Range(0, Map[0].Count).ToList() : CurrentRoom.Next;
         }
     }
+    
+    /// <summary>Passe au hasard prévu d'avance, et prévoit le suivant.</summary>
+    private void RenewRandom()
+    {
+        _random = new Random(_nextSeed);
+        _nextSeed = _random.Next();
+    }
 
     /// <summary>Avance d'un étage. Un repos agit tout de suite ; un combat attend StartCombat, un événement attend Choose.</summary>
     public void Enter(int room)
@@ -135,8 +142,7 @@ public sealed partial class Run(GameData data, HeroData hero, int seed, Difficul
         if (!AvailableRooms.Contains(room)) throw new InvalidOperationException($"La salle {room} n'est pas accessible.");
 
         _path.Add(room);
-        _random = new Random(_nextSeed);
-        _nextSeed = _random.Next();
+        RenewRandom();
         FoundRelic = null;
         FoundGold = 0;
         _roomDone = CurrentRoom!.Type is RoomType.Rest or RoomType.Treasure or RoomType.Merchant;

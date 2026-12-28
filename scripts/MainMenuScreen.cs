@@ -32,14 +32,15 @@ public partial class MainMenuScreen : Control
     {
         if (run is null) return; // Le bouton « Reprendre » reste caché.
 
-        var where = run.Floor == 0 ? "à l'entrée" : $"étage {run.Floor} sur {run.Map.Count}";
+        var where = run.NextPlace is not null ? "boss vaincu" : run.Floor == 0 ? "à l'entrée" : $"étage {run.Floor} sur {run.Map.Count}";
         GetNode<Label>("%Saved").Text = $"{run.Hero.Name}, {run.Difficulty.Name}\n{run.Place.Name}, {where}, {run.Hp} / {run.Hero.MaxHp} PV";
         var resume = GetNode<Button>("%ResumeButton");
         resume.Show();
         resume.Pressed += () =>
         {
             Game.Run = run;
-            var scene = run.CanSave ? "Map" : run.CurrentEvent is not null ? "Event" : "Combat";
+            var onMap = run.CanSave && run.NextPlace is null;
+            var scene = onMap ? "Map" : run.CurrentEvent is not null ? "Event" : "Combat"; // Le carrefour est dans l'écran de combat.
             GetTree().ChangeSceneToFile($"res://scenes/{scene}.tscn");
         };
     }

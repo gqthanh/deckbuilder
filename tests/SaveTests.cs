@@ -63,8 +63,10 @@ public class SaveTests
             if (run.IsOver) return (run, journal);
             if (run.NextPlace is null) continue;
 
+            if (reload) run = Reload(data, run);
             run.Travel();
             run.AddRelic(run.DrawBossRelics()[0]);
+            run.AddCard(run.DrawRewards(Rarity.Rare)[0]);
         }
     }
 
@@ -80,7 +82,7 @@ public class SaveTests
             if (card is null) combat.EndTurn();
             else combat.PlayCard(card, target);
         }
-        if (combat.Outcome == CombatOutcome.Victory && !run.IsOver) run.AddCard(run.DrawRewards()[0]);
+        if (combat.Outcome == CombatOutcome.Victory && !run.IsOver && run.NextPlace is null) run.AddCard(run.DrawRewards()[0]);
     }
 
     [Fact]
@@ -165,6 +167,60 @@ public class SaveTests
         // Une partie d'Enfer au 4e lieu, puis « places » passe de 4 à 3 dans setup.json.
         var save = new Run(Load(), Load().HeroOf(HeroClass.Warrior), seed: 1, Load().Setup.Difficulties[^1]).Save() with { PlaceIndex = 3 };
         var data = Load(setup => setup["difficulties"]!.AsArray()[^1]!["places"] = 3);
+        Assert.Throws<InvalidDataException>(() => Run.Restore(data, save));
+    }
+    
+    
+    /// <summary>Une partie arrêtée au premier carrefour, dans une difficulté à deux lieux. Le boss n'a qu'un PV.</summary>
+    private static (GameData Data, Run Run) BeatFirstBoss()
+    {
+        var setup = JsonNode.Parse(Read("setup.json"))!;
+        setup["map"] = JsonNode.Parse("""[ [ { "type": "boss", "enemies": ["ash_king"] } ] ]""");
+        var enemies = JsonNode.Parse(Read("enemies.json"))!;
+        foreach (var enemy in enemies.AsArray()) enemy!["maxHp"] = 1;
+        var data = GameData.Parse(Read("cards.json"), enemies.ToJsonString(), setup.ToJsonString(), relicsJson: Read("relics.json"));
+
+        var run = new Run(data, data.HeroOf(HeroClass.Warrior), seed: 5, data.Setup.Difficulties.First(d => d.Places == 2));
+        run.Enter(0);
+        Fight(run);
+        return (data, run);
+    }
+
+    [Fact]
+    public void The_choice_after_a_boss_is_saved()
+    {
+        var (data, run) = BeatFirstBoss();
+        Assert.NotNull(run.NextPlace);
+
+        var back = Reload(data, run);
+        Assert.Equal(run.NextPlace, back.NextPlace);
+        Assert.Equal((run.Hp, run.Gold), (back.Hp, back.Gold));
+        Assert.Empty(back.AvailableRooms); // Le boss est derrière : il n'y a plus de salle, seulement un choix.
+        Assert.Equal(run.ExperienceIf(alive: true), back.ExperienceIf(alive: true));
+
+        back.GoHome();
+        Assert.True(back.IsWon);
+    }
+
+    [Fact]
+    public void Coming_back_offers_the_same_boss_relics()
+    {
+        var (data, run) = BeatFirstBoss();
+        var back = Reload(data, run);
+        Assert.Equal(TravelAndDraw(run), TravelAndDraw(back));
+
+        static List<string> TravelAndDraw(Run run)
+        {
+            run.Travel();
+            return [.. run.DrawBossRelics().Select(relic => relic.Id), .. run.DrawRewards(Rarity.Rare).Select(card => card.Id)];
+        }
+    }
+
+    [Fact]
+    public void A_journey_shortened_by_the_settings_is_reported()
+    {
+        var (data, run) = BeatFirstBoss();
+        var save = run.Save() with { Difficulty = data.Setup.Difficulties.First(d => d.Places == 1).Id };
         Assert.Throws<InvalidDataException>(() => Run.Restore(data, save));
     }
 }
