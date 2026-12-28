@@ -127,6 +127,7 @@ public sealed partial class Run
             StartEffects = save.Hero.StartEffects,
         };
         var difficulty = data.Setup.Difficulties.FirstOrDefault(d => d.Id == save.Difficulty) ?? throw Missing(save.Difficulty);
+        if (save.PlaceIndex >= difficulty.Places) throw new InvalidDataException($"La partie enregistrée est au lieu {save.PlaceIndex + 1}, mais « {difficulty.Name} » n'en compte plus que {difficulty.Places}.");
         foreach (var enemy in save.Map.SelectMany(floor => floor).SelectMany(room => room.Enemies)) Find(data.Enemies, enemy);
 
         var run = new Run(data, hero, save.Seed, difficulty)

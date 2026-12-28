@@ -1,12 +1,12 @@
 [gd_scene format=3 uid="uid://cvw4ey7tllrcs"]
 
-[ext_resource type="PackedScene" uid="uid://ixv7y2ues0k6" path="res://decor/Decor.tscn" id="decor"]
+[ext_resource type="PackedScene" path="res://decor/Wall.tscn" id="decor"]
 [ext_resource type="Script" uid="uid://c72ylop8psqsn" path="res://scripts/MainMenuScreen.cs" id="screen"]
 [ext_resource type="Theme" uid="uid://cv581qu0fura0" path="res://scenes/theme.tres" id="theme"]
 
 [sub_resource type="Gradient" id="shade_colors"]
 offsets = PackedFloat32Array(0, 0.35, 0.75)
-colors = PackedColorArray(0.02, 0.025, 0.04, 0.93, 0.02, 0.025, 0.04, 0.75, 0.02, 0.025, 0.04, 0.1)
+colors = PackedColorArray(0.01, 0.012, 0.02, 0.6, 0.01, 0.012, 0.02, 0.35, 0.01, 0.012, 0.02, 0)
 
 [sub_resource type="GradientTexture2D" id="shade"]
 gradient = SubResource("shade_colors")
@@ -45,8 +45,8 @@ theme_type_variation = &"TitleLabel"
 theme_override_colors/font_color = Color(1, 0.86, 0.66, 1)
 theme_override_constants/line_spacing = -8
 theme_override_font_sizes/font_size = 68
-text = "The last 
-Flame"
+text = "LA dernière
+Flamme"
 vertical_alignment = 1
 
 [node name="Saved" type="Label" parent="." unique_id=290633250]
@@ -82,7 +82,7 @@ focus_mode = 0
 disabled = true
 text = "Nouvelle partie"
 
-[node name="FullscreenButton" type="Button" parent="Buttons"]
+[node name="FullscreenButton" type="Button" parent="Buttons" unique_id=939918307]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0

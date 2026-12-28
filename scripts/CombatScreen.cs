@@ -124,6 +124,11 @@ public partial class CombatScreen : Control
 				Aim(motion.Position);
 				break;
 
+			// Un clic sur un bouton est pour le bouton : on repose la carte au lieu de la jouer.
+			case InputEventMouseButton { ButtonIndex: MouseButton.Left } when GetViewport().GuiGetHoveredControl() is BaseButton:
+				Deselect();
+				break;
+			
 			// Deux façons de jouer : glisser-déposer, ou cliquer la carte puis la cible.
 			case InputEventMouseButton { ButtonIndex: MouseButton.Left } click:
 				var isDrop = !click.Pressed && click.Position.DistanceTo(_grabPoint) > DragThreshold;

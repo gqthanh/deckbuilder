@@ -158,4 +158,13 @@ public class SaveTests
         Assert.False(back.CanSave); // Le combat attend, impossible de choisir une autre salle.
         Assert.Equal(run.CurrentRoom!.Enemies, back.CurrentRoom!.Enemies);
     }
+    
+    [Fact]
+    public void A_place_beyond_the_difficulty_is_reported()
+    {
+        // Une partie d'Enfer au 4e lieu, puis « places » passe de 4 à 3 dans setup.json.
+        var save = new Run(Load(), Load().HeroOf(HeroClass.Warrior), seed: 1, Load().Setup.Difficulties[^1]).Save() with { PlaceIndex = 3 };
+        var data = Load(setup => setup["difficulties"]!.AsArray()[^1]!["places"] = 3);
+        Assert.Throws<InvalidDataException>(() => Run.Restore(data, save));
+    }
 }

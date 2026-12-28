@@ -21,7 +21,7 @@ corner_radius_bottom_left = 10
 
 [node name="HeroChoice" type="PanelContainer" unique_id=5130997]
 custom_minimum_size = Vector2(400, 0)
-custom_maximum_size = Vector2(500, -1)
+custom_maximum_size = Vector2(580, -1)
 size_flags_vertical = 4
 theme_override_styles/panel = SubResource("panel")
 script = ExtResource("script")
