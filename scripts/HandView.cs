@@ -92,6 +92,7 @@ public partial class HandView : Control
         view.MouseFilter = MouseFilterEnum.Ignore;
         view.Position += Vector2.Up * 190; // Au-dessus de la main.
 
+        view.GetNode<Control>("%Foil").Hide(); // Il a déjà son shader, que la dissolution remplacerait.
         var material = new ShaderMaterial { Shader = GD.Load<Shader>("res://decor/dissolve.gdshader") };
         material.SetShaderParameter("progress", 0f); // Sans valeur de départ, le tween échoue.
         view.Material = material;

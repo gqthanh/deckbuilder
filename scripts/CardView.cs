@@ -47,13 +47,14 @@ public partial class CardView : Control
             _ => new Color("d1a63f"),
         };
         var (rarityName, rarityColor) = Icons.Of(card.Data.Rarity);
-        ((StyleBoxFlat)GetNode<Panel>("%RarityGem").GetThemeStylebox("panel")).BgColor = rarityColor;
+        GetNode<TextureRect>("%RarityGem").SelfModulate = rarityColor;
+        GetNode<TextureRect>("%Foil").Visible = card.Data.Rarity == Rarity.Legendary;
         
         var icon = GetNode<TextureRect>("%Icon");
         icon.Texture = Icons.Load(card.Data.Icon);
         icon.SelfModulate = color.Lightened(0.35f);
-        ((StyleBoxFlat)GetNode<Panel>("%Frame").GetThemeStylebox("panel")).BorderColor = color;
-
+        GetNode<TextureRect>("%Border").SelfModulate = color;
+        
         TooltipText = string.Join("\n", card.Data.Effects.OfType<StatusEffect>()
             .Select(e => $"{e.Status.Name()} : {e.Status.Help()}").Prepend(rarityName));
         Refresh(owner, playable: true);
