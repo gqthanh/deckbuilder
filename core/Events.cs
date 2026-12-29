@@ -23,3 +23,6 @@ public sealed record CreatureDied(Creature Creature) : CombatEvent;
 public sealed record CombatEnded(bool Victory) : CombatEvent;
 /// <param name="Count">Le compteur à cet instant. Relic.Count, lui, aura déjà changé quand l'écran le lira.</param>
 public sealed record RelicTicked(Relic Relic, int Count, bool Acted) : CombatEvent;
+
+/// <summary>Le passif du héros s'éveille ou s'éteint. Ses effets suivent, dans leurs propres événements.</summary>
+public sealed record PassiveChanged(Passive Passive, bool Active) : CombatEvent;

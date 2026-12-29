@@ -2,6 +2,7 @@
   "heroes": [
     {
       "class": "warrior",
+      "passive": { "type": "berserker", "name": "Berserker", "icon": "enrage", "hpPercent": 30, "strength": 6, "thorn": 12 },
       "name": "Gardien de braise",
       "description": "Solide et direct. Il affaiblit ses ennemis, puis frappe fort.",
       "maxHp": 70,
@@ -27,6 +28,7 @@
       ]
     }, {
       "class": "mage",
+      "passive": { "type": "coldHeat", "name": "Chaleur froide", "icon": "thermometer-cold", "burn": 1 },
       "name": "Gardienne des runes",
       "description": "Fragile, mais patiente. Elle brûle ses ennemis et gèle leurs coups.",
       "maxHp": 52,

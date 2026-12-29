@@ -86,6 +86,9 @@ public sealed record HeroData
 
     public required string Description { get; init; } = "";
     
+    /// <summary>Ce que la classe sait faire sans carte. Facultatif.</summary>
+    public Passive? Passive { get; init; }
+    
     /// <summary>Le deck de départ : identifiant de carte et nombre d'exemplaires.</summary>
     public IReadOnlyDictionary<string, int> Deck { get; init; } = new Dictionary<string, int>();
     

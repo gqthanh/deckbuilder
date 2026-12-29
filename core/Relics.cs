@@ -1,7 +1,7 @@
 namespace Deckbuilder.Core;
 
 /// <summary>Le moment du combat où une relique agit.</summary>
-public enum RelicTrigger { None, CombatStart, TurnStart, AttackPlayed, SkillPlayed, EnemyDied, Victory }
+public enum RelicTrigger { None, CombatStart, TurnStart, AttackPlayed, SkillPlayed, EnemyDied, Victory, PassiveAwake }
 
 /// <summary>D'où vient une relique. Chaque source a ses propres chances, dans setup.json.</summary>
 public enum RelicSource { Elite, Treasure, Event, Boss, Merchant }
@@ -60,6 +60,8 @@ public sealed record RelicData
         (RelicTrigger.EnemyDied, 1) => "À chaque ennemi vaincu",
         (RelicTrigger.EnemyDied, _) => $"Tous les {Every} ennemis vaincus",
         (RelicTrigger.Victory, _) => "Combat gagné",
+        (RelicTrigger.PassiveAwake, 1) => "Quand ton passif s'éveille",
+        (RelicTrigger.PassiveAwake, _) => $"Tous les {Every} éveils de ton passif",
         _ => Trigger.ToString(),
     };
 }

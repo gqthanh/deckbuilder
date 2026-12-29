@@ -23,6 +23,9 @@
   { "id": "cracked_bell", "name": "Clochette fêlée", "icon": "ringing-bell", "rarity": "common",
     "trigger": "skillPlayed", "every": 3, "effects": [ { "type": "status", "status": "burn", "amount": 1, "scope": "allOpponents" } ] },
 
+  { "id": "stubborn_heart", "name": "Cœur obstiné", "icon": "heart-plus", "rarity": "rare",
+    "trigger": "passiveAwake", "effects": [ { "type": "block", "amount": 8 } ] },
+
   { "id": "hourglass", "name": "Sablier de sel", "icon": "hourglass", "rarity": "rare",
     "trigger": "turnStart", "every": 3, "effects": [ { "type": "energy", "amount": 1 } ] },
 

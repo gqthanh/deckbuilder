@@ -17,6 +17,22 @@ public partial class RelicIcon : PanelContainer
         TooltipText = $"{relic.Name} ({rarity.ToLower()})\n{relic.Describe(wearer)}";
         SetCount(0);
     }
+    
+    /// <summary>Le passif de la classe se montre comme une relique, sans rareté.</summary>
+    public void Setup(Passive passive, Creature wearer)
+    {
+        GetNode<TextureRect>("%Icon").Texture = Icons.Load(passive.Icon);
+        TooltipText = $"{passive.Name} (passif)\n{passive.Describe(wearer)}";
+        SetCount(0);
+    }
+
+    /// <summary>Éteint, le passif attend son moment.</summary>
+    public void SetLit(bool lit)
+    {
+        GetNode<TextureRect>("%Icon").SelfModulate = lit ? Icons.Ember : new Color("8d8f96");
+        ((StyleBoxFlat)GetThemeStylebox("panel")).BorderColor = lit ? Icons.Ember : new Color("5a5d66");
+    }
+
 
     /// <summary>À 0, rien n'est en cours : on ne l'affiche pas.</summary>
     public void SetCount(int count) =>

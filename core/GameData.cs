@@ -101,6 +101,7 @@ public sealed class GameData
             Require(count > 0, $"setup.json, « {hero.Name} » : la carte « {id} » doit avoir au moins un exemplaire.");
         }
         Require(Cards.Values.Any(c => (c.Pools & hero.Pools) != 0), $"cards.json : aucune carte dans les pools de « {hero.Name} ».");
+        Require(hero.Passive?.IsValid ?? true, $"setup.json, « {hero.Name} » : le passif « {hero.Passive?.Name} » a un nombre qui n'a pas de sens.");
         ValidateSkills(hero);
     }
     

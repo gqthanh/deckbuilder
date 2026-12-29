@@ -38,6 +38,14 @@ public partial class HeroView : CreatureView
         _effectOrigin = GetNode<Node2D>("%EffectOrigin");
         _handOrbs = GetNodeOrNull<HandOrbs>("%HandOrbs"); // Facultatif : le guerrier n'en a pas.
     }
+    
+    /// <summary>Attise ou calme les braises peintes sur le héros.</summary>
+    public void SetGlow(bool strong, float seconds)
+    {
+        var material = (ShaderMaterial)Portrait.Material;
+        var (from, to) = strong ? (0.8f, 1.5f) : (1.5f, 0.8f);
+        CreateTween().TweenMethod(Callable.From<float>(value => material.SetShaderParameter("embers", value)), from, to, seconds);
+    }
 
     /// <summary>Joue l'attaque et rend la main à l'impact. Le retour au repos continue tout seul.</summary>
     public async Task Attack(IReadOnlyList<CreatureView> targets, Elements elements)

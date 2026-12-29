@@ -19,6 +19,7 @@ public class LevelTests
         setup["experience"] = JsonNode.Parse(experience);
         setup["levels"] = JsonNode.Parse(levels);
         setup["map"] = JsonNode.Parse("""[ [ { "type": "rest", "next": [0] } ], [ { "type": "boss", "enemies": ["ash_king"] } ] ]""");
+        foreach (var hero in setup["heroes"]!.AsArray()) hero!.AsObject().Remove("passive"); // Les Épines du Berserker tueraient le boss.
         var enemies = JsonNode.Parse(Read("enemies.json"))!;
         foreach (var enemy in enemies.AsArray()) enemy!["maxHp"] = 1;
         return GameData.Parse(Read("cards.json"), enemies.ToJsonString(), setup.ToJsonString());

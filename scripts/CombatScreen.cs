@@ -103,6 +103,7 @@ public partial class CombatScreen : Control
 		// _views[_combat.Player] = hero;
 		_hero = HeroViews.AddTo(GetNode("%HeroSlot"), _combat.Player);
 		_views[_combat.Player] = _hero;
+		_hero.SetGlow(false, 0);
 
 		foreach (var enemy in _combat.Enemies)
 			_views[enemy] = EnemyViews.AddTo(GetNode("%Enemies"), enemy, CreatureScene);
@@ -317,6 +318,14 @@ public partial class CombatScreen : Control
 				if (tick.Acted) await Wait(0.15);
 				break;
 
+			case PassiveChanged passive:
+				_relics.ShowPassive(passive.Active);
+				if (passive.Passive is BerserkerPassive) _hero.SetGlow(passive.Active, 0.6f);
+				if (!passive.Active) break;
+				Say($"{passive.Passive.Name} !");
+				await Wait(0.25);
+				break;
+
 			case CreatureDied died:
 				await _views[died.Creature].Die();
 				break;
@@ -340,6 +349,7 @@ public partial class CombatScreen : Control
 		// La file contient déjà tout ce que la carte vient de faire : on y lit qui elle touche.
 		var targets = _pending
 			.TakeWhile(e => e is not RelicTicked { Relic.Data.Trigger: RelicTrigger.AttackPlayed or RelicTrigger.SkillPlayed })
+			.TakeWhile(e => e is not PassiveChanged { Passive: ColdHeatPassive })
 			.Select(e => e switch
 			{
 				AttackLanded hit => hit.Target,

@@ -35,6 +35,8 @@ public partial class HeroChoice : PanelContainer
         var tree = Game.TreeOf(hero);
         GetNode<ExperienceBar>("%Experience").Display(tree.Level);
         GetNode<Label>("%Description").Text = hero.Description;
+        if (hero.Passive is { } passive)
+            GetNode<Label>("%Description").Text += $"\n{passive.Name} : {passive.Describe(new Player(hero)).Replace("\n", " ")}";
         GetNode<Label>("%Deck").Text = string.Join(", ", hero.Deck.Select(entry => $"{entry.Value} × {data.Cards[entry.Key].Name}"));
         GetNode<Button>("%SkillsButton").Text = $"Compétences ({tree.Points})";
         GetNode<Button>("%EquipmentButton").Text = $"Équipement ({Game.LoadoutOf(hero).FreeSlots})";

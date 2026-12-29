@@ -19,7 +19,8 @@ public sealed class Combat
     private readonly List<Card> _discardPile = [];
     private readonly List<Card> _exhaustPile = [];
     private readonly List<Relic> _relics;
-
+    /// <summary>L'action en cours a gelé un ennemi. Le passif l'apprendra quand elle sera finie.</summary>
+    private bool _enemyFrozen;
     public event Action<CombatEvent>? Happened;
 
     public Player Player { get; }
@@ -31,6 +32,8 @@ public sealed class Combat
     /// <summary>Dans l'ordre où elles ont été trouvées. C'est aussi l'ordre où elles agissent.</summary>
     public IReadOnlyList<Relic> Relics => _relics;
     public int Energy { get; private set; }
+    /// <summary>Berserker : le bonus est en cours. Chaleur froide : elle a déjà servi ce tour.</summary>
+    public bool PassiveActive { get; private set; }
     public int Turn { get; private set; }
     public CombatOutcome Outcome { get; private set; } = CombatOutcome.Ongoing;
 
@@ -50,6 +53,7 @@ public sealed class Combat
     {
         if (Turn > 0) throw new InvalidOperationException("Le combat a déjà commencé.");
         StartPlayerTurn();
+        Player.Data.Passive?.HpChanged(this);
         
         // Après le début du tour, qui remet l'armure et l'énergie à leur valeur de départ.
         RunEffects(Player.Data.StartEffects, new EffectContext(this, Player, null));
@@ -105,6 +109,7 @@ public sealed class Combat
     {
         Turn++;
         Raise(new PlayerTurnStarted(Turn));
+        Player.Data.Passive?.TurnStarted(this);
         ClearBlock(Player);
         TickBurn(Player);
         if (Outcome != CombatOutcome.Ongoing) return;
@@ -155,6 +160,18 @@ public sealed class Combat
         var frost = context.Source.Get(Status.Frost);
         // On retire le gel
         if (frost > 0 && effects.Any(e => e.IsAttack)) ApplyStatus(context.Source, Status.Frost, -frost); 
+        TellFrozen();
+    }
+    
+    /// <summary>
+    /// À la fin d'une action seulement : une carte qui gèle tout le monde pose son Gel ennemi
+    /// par ennemi, et le passif ne doit pas s'intercaler au milieu.
+    /// </summary>
+    private void TellFrozen()
+    {
+        if (!_enemyFrozen) return;
+        _enemyFrozen = false;
+        if (Outcome == CombatOutcome.Ongoing) Player.Data.Passive?.EnemyFrozen(this);
     }
     
     /// <summary>Prévient les reliques qu'un moment du combat est arrivé.</summary>
@@ -172,6 +189,7 @@ public sealed class Combat
             var context = new EffectContext(this, Player, null);
             foreach (var effect in relic.Data.Effects)
                 if (Outcome == CombatOutcome.Ongoing) effect.Apply(context);
+            TellFrozen();
         }
     }
 
@@ -204,6 +222,7 @@ public sealed class Combat
     {
         if (Outcome != CombatOutcome.Ongoing || !target.IsAlive || !source.IsAlive) return;
 
+        var thorns = target.Get(Status.Thorn); // Avant le coup : il peut réveiller le Berserker, sans se piquer dessus.
         var damage = DamageRules.Compute(baseDamage, source, target);
         var blocked = Math.Min(target.Block, damage);
         var hpLost = Math.Min(target.Hp, damage - blocked);
@@ -212,7 +231,6 @@ public sealed class Combat
         Raise(new AttackLanded(target, hpLost, blocked, target.Snapshot()));
         CheckDeath(target);
         
-        var thorns = target.Get(Status.Thorn);
         if (thorns <= 0 || Outcome != CombatOutcome.Ongoing) return;
         source.LoseHp(thorns);
         Raise(new AttackLanded(source, thorns, 0, source.Snapshot()));
@@ -233,12 +251,22 @@ public sealed class Combat
 
         creature.RestoreHp(healed);
         Raise(new Healed(creature, healed, creature.Snapshot()));
+        if (creature is Player) Player.Data.Passive?.HpChanged(this);
     }
 
     internal void ApplyStatus(Creature creature, Status status, int amount)
     {
         creature.AddStatus(status, amount);
         Raise(new StatusChanged(creature, status, amount, creature.Snapshot()));
+        if (creature is Enemy && status == Status.Frost && amount > 0) _enemyFrozen = true;
+    }
+    
+    internal void SetPassive(bool active)
+    {
+        if (PassiveActive == active) return;
+        PassiveActive = active;
+        Raise(new PassiveChanged(Player.Data.Passive!, active));
+        if (active) TriggerRelics(RelicTrigger.PassiveAwake);
     }
 
     internal void Draw(int count)
@@ -265,7 +293,12 @@ public sealed class Combat
 
     private void CheckDeath(Creature creature)
     {
-        if (creature.IsAlive || Outcome != CombatOutcome.Ongoing) return;
+        if (Outcome != CombatOutcome.Ongoing) return;
+        if (creature.IsAlive)
+        {
+            if (creature is Player) Player.Data.Passive?.HpChanged(this);
+            return;
+        }
         Raise(new CreatureDied(creature));
 
         if (creature is Player)
