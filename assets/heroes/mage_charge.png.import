@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d34qb5hnw3ved"
-path="res://.godot/imported/cristal.png-2484a6b965905643499b3848c89bb227.ctex"
+uid="uid://d4i1ueodwa2sd"
+path="res://.godot/imported/mage_charge.png-7897e218ecb4a220c04f8b1a4495a0a4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://originaux/cristal.png"
-dest_files=["res://.godot/imported/cristal.png-2484a6b965905643499b3848c89bb227.ctex"]
+source_file="res://assets/heroes/mage_charge.png"
+dest_files=["res://.godot/imported/mage_charge.png-7897e218ecb4a220c04f8b1a4495a0a4.ctex"]
 
 [params]
 
@@ -24,7 +24,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5

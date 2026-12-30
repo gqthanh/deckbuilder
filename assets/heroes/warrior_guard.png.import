@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://brrjiljsi6ske"
-path="res://.godot/imported/cadre.png-9ccea9e6bc01415aded85ea6c2502f1c.ctex"
+uid="uid://discac2xwve22"
+path="res://.godot/imported/warrior_guard.png-250f92249d18a7df0a684e8c8e4a3fc2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://originaux/cadre.png"
-dest_files=["res://.godot/imported/cadre.png-9ccea9e6bc01415aded85ea6c2502f1c.ctex"]
+source_file="res://assets/heroes/warrior_guard.png"
+dest_files=["res://.godot/imported/warrior_guard.png-250f92249d18a7df0a684e8c8e4a3fc2.ctex"]
 
 [params]
 
@@ -24,7 +24,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5

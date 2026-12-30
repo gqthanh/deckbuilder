@@ -3,6 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://3fi7tlhf811f" path="res://assets/icons/wolf-head.svg" id="portrait"]
 [ext_resource type="Script" uid="uid://dq844afixpbvj" path="res://scripts/CreatureView.cs" id="script"]
 [ext_resource type="Texture2D" uid="uid://cp2snyajn7vof" path="res://assets/icons/shield.svg" id="shield"]
+[ext_resource type="PackedScene" path="res://effects/Shield.tscn" id="shield_effect"]
 
 [sub_resource type="StyleBoxFlat" id="highlight"]
 bg_color = Color(1, 0.55, 0.25, 0.1)
@@ -32,6 +33,7 @@ anchors_preset = 0
 offset_right = 220.0
 offset_bottom = 330.0
 script = ExtResource("script")
+ShieldEffect = ExtResource("shield_effect")
 
 [node name="Highlight" type="Panel" parent="." unique_id=1789032566]
 unique_name_in_owner = true

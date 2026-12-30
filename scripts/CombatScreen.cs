@@ -31,6 +31,7 @@ public partial class CombatScreen : Control
 	
 	private Combat _combat = null!;
 	private HeroView _hero = null!;
+	private EnemyView? _attacker;
 	private HandView _hand = null!;
 	private TargetArrow _arrow = null!;
 	private Button _endTurn = null!;
@@ -87,7 +88,7 @@ public partial class CombatScreen : Control
 		if (_run.NextPlace is { } next)
 		{
 			// Retour au choix qui suit un boss : le combat est derrière, il ne reste que le héros.
-			HeroViews.AddTo(GetNode("%HeroSlot"), new Player(_run.Hero, _run.Hp));
+			HeroViews.AddTo(GetNode("%HeroSlot"), new Player(_run.Hero, _run.Hp)).EnterCombat();
 			ShowCrossroads(next);
 			return;
 		}
@@ -103,6 +104,7 @@ public partial class CombatScreen : Control
 		// _views[_combat.Player] = hero;
 		_hero = HeroViews.AddTo(GetNode("%HeroSlot"), _combat.Player);
 		_views[_combat.Player] = _hero;
+		_hero.EnterCombat();
 		_hero.SetGlow(false, 0);
 
 		foreach (var enemy in _combat.Enemies)
@@ -238,6 +240,7 @@ public partial class CombatScreen : Control
 		{
 			case PlayerTurnStarted started:
 				GetNode<Label>("%TurnLabel").Text = $"Tour {started.Turn}";
+				_attacker = null;
 				break;
 
 			case EnergyChanged changed:
@@ -275,14 +278,18 @@ public partial class CombatScreen : Control
 				_views[acting.Enemy].HideIntent();
 				Say($"{acting.Enemy.Name} : {acting.Move.Name}");
 				await Wait(0.25);
-				await _views[acting.Enemy].Lunge(-1);
+				_attacker = (EnemyView)_views[acting.Enemy];
+				await _attacker.Act(acting.Move, _hero);
 				break;
 
 			case AttackLanded hit:
+				if (hit.Target is Player && _attacker is not null) await _attacker.NextHit(_hero);
 				var hitView = _views[hit.Target];
 				hitView.Show(hit.After);
 				hitView.Flash(hit.HpLost > 0 ? Icons.Pain : Icons.Steel);
 				hitView.FloatText(hit.HpLost > 0 ? $"-{hit.HpLost}" : "Paré", hit.HpLost > 0 ? Icons.Pain : Icons.Steel);
+				if (hit.HpLost > 0) hitView.Recoil(hit.HpLost);
+				else hitView.Guard();
 				await Wait(0.22);
 				break;
 
@@ -303,6 +310,7 @@ public partial class CombatScreen : Control
 				_views[block.Target].Show(block.After);
 				if (block.Gained <= 0) break;
 				_views[block.Target].FloatText($"+{block.Gained}", Icons.Steel);
+				_views[block.Target].Guard();
 				await Wait(0.2);
 				break;
 
@@ -327,7 +335,8 @@ public partial class CombatScreen : Control
 				break;
 
 			case CreatureDied died:
-				await _views[died.Creature].Die();
+				_views[died.Creature].Die();
+				await Wait(died.Creature is Player ? 0.8 : 0.3);
 				break;
 
 			case CombatEnded ended:
@@ -344,6 +353,7 @@ public partial class CombatScreen : Control
 	/// <summary>L'attaque du héros, si la carte en montre une. Rend la main à l'impact.</summary>
 	private async Task ShowAttack(CardData card)
 	{
+		if (card.Type == CardType.Power) _hero.Gather();
 		if (card.Type != CardType.Attack && !_hero.CastsSkills) return;
 
 		// La file contient déjà tout ce que la carte vient de faire : on y lit qui elle touche.

@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://effects/Slash.cs" id="script"]
+[ext_resource type="Shader" path="res://effects/shield.gdshader" id="shader"]
+[ext_resource type="Texture2D" path="res://assets/decor/glow.png" id="glow"]
+
+[sub_resource type="ShaderMaterial" id="cut"]
+resource_local_to_scene = true
+shader = ExtResource("shader")
+shader_parameter/progress = 0.0
+
+[sub_resource type="CanvasItemMaterial" id="add"]
+blend_mode = 1
+
+[sub_resource type="Curve" id="shrink"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.5, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="fade"]
+offsets = PackedFloat32Array(0.0, 0.5, 1.0)
+colors = PackedColorArray(0.9, 1, 1, 1, 0.4, 0.75, 1, 1, 0.1, 0.3, 0.7, 0)
+
+[node name="Shield" type="Node2D"]
+z_index = 5
+script = ExtResource("script")
+SweepTime = 0.45
+
+[node name="Cut" type="ColorRect" parent="."]
+material = SubResource("cut")
+offset_left = -105.0
+offset_top = -115.0
+offset_right = 105.0
+offset_bottom = 115.0
+mouse_filter = 2
+
+[node name="Sparks" type="CPUParticles2D" parent="."]
+material = SubResource("add")
+emitting = false
+amount = 14
+texture = ExtResource("glow")
+lifetime = 0.5
+one_shot = true
+explosiveness = 1.0
+local_coords = false
+direction = Vector2(0, -1)
+spread = 180.0
+gravity = Vector2(0, 420)
+initial_velocity_min = 80.0
+initial_velocity_max = 320.0
+scale_amount_min = 0.03
+scale_amount_max = 0.1
+scale_amount_curve = SubResource("shrink")
+color_ramp = SubResource("fade")

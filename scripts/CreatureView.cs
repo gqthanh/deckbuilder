@@ -3,6 +3,15 @@ using Godot;
 
 namespace Deckbuilder;
 
+/// <summary>
+/// Une attitude du portrait, par rapport au repos. Offset en pixels, Lean en radians (positif : penché
+/// vers l'adversaire), Stretch en proportion : (1.1, 0.9) élargit et tasse.
+/// </summary>
+public readonly record struct Pose(Vector2 Offset, float Lean, Vector2 Stretch)
+{
+    public static readonly Pose Rest = new(Vector2.Zero, 0, Vector2.One);
+}
+
 /// <summary>Le héros ou un ennemi : portrait, PV, armure, états et intention.</summary>
 public partial class CreatureView : Control
 {
@@ -18,6 +27,17 @@ public partial class CreatureView : Control
     /// <summary>Coché dans l'inspecteur : le portrait est déjà peint dans la scène, on n'y touche pas.</summary>
     [Export] public bool Painted { get; set; }
     
+    /// <summary>La bulle montrée quand la créature se protège ou pare un coup.</summary>
+    [Export] public PackedScene ShieldEffect { get; set; } = null!;
+
+    /// <summary>Durée de la disparition d'un ennemi, ou de la chute du héros.</summary>
+    protected const double DeathTime = 0.7;
+
+    private Vector2 _portraitScale;
+    private Control _shadow = null!;
+    private float _shadowHome;
+    private Tween? _motion;
+
     protected TextureRect Portrait { get; private set; } = null!;
     protected Vector2 PortraitHome { get; private set; }
 
@@ -42,6 +62,18 @@ public partial class CreatureView : Control
         _intent = GetNode<Container>("%Intent");
         _highlight = GetNode<Panel>("%Highlight");
         PortraitHome = Portrait.Position;
+        _portraitScale = Portrait.Scale;
+        _shadow = GetNode<Control>("Shadow");
+        _shadowHome = _shadow.Position.X;
+    }
+
+    /// <summary>Change la taille au repos. Le pivot du portrait est à ses pieds : ils restent au sol.</summary>
+    protected void Resize(float scale)
+    {
+        _portraitScale = Vector2.One * scale;
+        Portrait.Scale = _portraitScale;
+        _shadow.PivotOffset = _shadow.Size / 2;
+        _shadow.Scale = _portraitScale;
     }
 
     public void Setup(Creature creature, string icon, Color color)
@@ -104,21 +136,91 @@ public partial class CreatureView : Control
 
     public void HideIntent() => Empty(_intent);
 
-    /// <summary>Petit bond vers l'adversaire au moment d'agir.</summary>
-    public async Task Lunge(float direction)
+    // ---- Mouvements ---------------------------------------------------------------------
+
+    /// <summary>Un seul mouvement à la fois : le nouveau coupe le précédent, d'où qu'il en soit.</summary>
+    protected Tween RestartMotion()
     {
-        var tween = CreateTween().SetTrans(Tween.TransitionType.Quad);
-        tween.TweenProperty(Portrait, "position", PortraitHome + new Vector2(28 * direction, 0), 0.1);
-        tween.TweenProperty(Portrait, "position", PortraitHome, 0.16);
-        // Un signal Godot s'attend avec await : ici, la fin de l'animation.
-        await ToSignal(tween, Tween.SignalName.Finished);
+        _motion?.Kill();
+        return _motion = CreateTween();
     }
 
-    public void Flash(Color color)
+    /// <summary>Ajoute une étape à la suite : position, inclinaison et taille y vont ensemble.</summary>
+    protected void TweenPose(Tween tween, Pose pose, double seconds, Tween.TransitionType transition, Tween.EaseType ease)
     {
-        Portrait.Modulate = color.Lightened(0.4f) * 1.6f;
-        CreateTween().TweenProperty(Portrait, "modulate", Colors.White, 0.3);
+        // Un ennemi regarde à gauche : pour lui, se pencher en avant, c'est tourner dans l'autre sens.
+        var lean = Creature is Enemy ? -pose.Lean : pose.Lean;
+        tween.TweenProperty(Portrait, "position", PortraitHome + pose.Offset, seconds).SetTrans(transition).SetEase(ease);
+        tween.Parallel().TweenProperty(Portrait, "rotation", lean, seconds).SetTrans(transition).SetEase(ease);
+        tween.Parallel().TweenProperty(Portrait, "scale", _portraitScale * pose.Stretch, seconds).SetTrans(transition).SetEase(ease);
+        // L'ombre suit au sol : elle glisse, mais ne saute pas.
+        tween.Parallel().TweenProperty(_shadow, "position:x", _shadowHome + pose.Offset.X, seconds).SetTrans(transition).SetEase(ease);
     }
+
+    /// <summary>Dernière étape de tous les mouvements : attendre un peu, puis reprendre sa place.</summary>
+    protected void Stand(Tween tween, double delay, double seconds)
+    {
+        if (delay > 0) tween.TweenInterval(delay);
+        tween.TweenCallback(Callable.From(ResetPose));
+        TweenPose(tween, Pose.Rest, seconds, Tween.TransitionType.Quad, Tween.EaseType.Out);
+    }
+
+    /// <summary>Ce qui doit redevenir normal dès qu'une attaque se termine ou qu'un coup l'interrompt.</summary>
+    protected virtual void ResetPose() => Portrait.ZIndex = 0;
+
+    /// <summary>Encaisse un coup. Plus il coûte de PV, plus la créature recule.</summary>
+    public void Recoil(int hpLost)
+    {
+        // Un quart de la vie en un coup donne le recul maximal ; un petit coup se voit quand même.
+        var force = Mathf.Clamp(hpLost / (Creature.MaxHp * 0.25f), 0.4f, 1f);
+        var away = Creature is Enemy ? 1 : -1;
+        ResetPose();
+        var tween = RestartMotion();
+        TweenPose(tween, new Pose(new Vector2(26 * away, 0) * force, -0.13f * force, new Vector2(0.96f, 1.02f)), 0.05, Tween.TransitionType.Quad, Tween.EaseType.Out);
+        TweenPose(tween, Pose.Rest, 0.32, Tween.TransitionType.Back, Tween.EaseType.Out);
+    }
+
+    /// <summary>Se ramasse derrière sa garde : armure gagnée, ou coup entièrement paré.</summary>
+    public virtual void Guard()
+    {
+        // Sans await : la bulle s'efface pendant que le combat continue.
+        _ = PlayEffect(ShieldEffect, Center, Center);
+        ResetPose();
+        var tween = RestartMotion();
+        TweenPose(tween, new Pose(Vector2.Zero, -0.03f, new Vector2(1.04f, 0.94f)), 0.08, Tween.TransitionType.Quad, Tween.EaseType.Out);
+        Stand(tween, delay: 0.1, seconds: 0.22);
+    }
+
+    /// <summary>Rassemble ses forces : hurlement, prière, carte de pouvoir.</summary>
+    public virtual void Gather()
+    {
+        ResetPose();
+        var tween = RestartMotion();
+        TweenPose(tween, new Pose(Vector2.Zero, 0, new Vector2(1.05f, 0.92f)), 0.12, Tween.TransitionType.Quad, Tween.EaseType.Out);
+        TweenPose(tween, new Pose(new Vector2(0, -4), 0.02f, new Vector2(0.98f, 1.08f)), 0.14, Tween.TransitionType.Back, Tween.EaseType.Out);
+        tween.TweenCallback(Callable.From(() => Glow(new Color(1.5f, 1.45f, 1.3f), 0.45)));
+        Stand(tween, delay: 0.12, seconds: 0.25);
+    }
+
+    /// <summary>Pose un effet dans la scène. La tâche se termine à l'impact, l'effet se supprime tout seul.</summary>
+    protected Task PlayEffect(PackedScene scene, Vector2 from, Vector2 to)
+    {
+        var effect = scene.Instantiate<AttackEffect>();
+        AddChild(effect);
+        return effect.Play(from, to);
+    }
+
+    /// <summary>Une minuterie ignore la pause, sauf si on lui dit le contraire.</summary>
+    protected SignalAwaiter Pause(double seconds) =>
+        ToSignal(GetTree().CreateTimer(seconds, processAlways: false), SceneTreeTimer.SignalName.Timeout);
+
+    protected void Glow(Color color, double seconds)
+    {
+        Portrait.Modulate = color;
+        CreateTween().TweenProperty(Portrait, "modulate", Colors.White, seconds);
+    }
+
+    public void Flash(Color color) => Glow(color.Lightened(0.4f) * 1.6f, 0.3);
 
     public void FloatText(string text, Color color)
     {
@@ -137,14 +239,13 @@ public partial class CreatureView : Control
         tween.Chain().TweenCallback(Callable.From(label.QueueFree));
     }
 
-    public async Task Die()
+    /// <summary>Lance la disparition et rend la main tout de suite : deux ennemis peuvent tomber ensemble.</summary>
+    public virtual void Die()
     {
         HideIntent();
-        var tween = CreateTween();
-        tween.TweenProperty(this, "modulate:a", 0f, 0.35);
-        await ToSignal(tween, Tween.SignalName.Finished);
         // On garde sa place dans le conteneur : les autres ennemis ne bougent pas sous la souris.
         MouseFilter = MouseFilterEnum.Ignore;
+        CreateTween().TweenProperty(this, "modulate:a", 0f, DeathTime * 0.4).SetDelay(DeathTime * 0.6);
     }
 
     private static void Empty(Node container)

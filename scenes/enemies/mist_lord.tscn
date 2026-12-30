@@ -1,9 +1,10 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" uid="uid://cqxfp4guwa1kk" path="res://scenes/Creature.tscn" id="creature"]
+[ext_resource type="PackedScene" path="res://scenes/Enemy.tscn" id="enemy"]
 [ext_resource type="Texture2D" path="res://assets/enemies/mist_lord.png" id="image"]
 [ext_resource type="Texture2D" path="res://assets/enemies/mist_lord_mask.png" id="mask"]
 [ext_resource type="Shader" path="res://decor/enemy.gdshader" id="shader"]
+[ext_resource type="PackedScene" path="res://effects/BigSlash.tscn" id="impact"]
 
 [sub_resource type="ShaderMaterial" id="paint"]
 resource_local_to_scene = true
@@ -20,27 +21,37 @@ shader_parameter/embers = 0.8
 shader_parameter/glow_color = Color(0.55, 0.9, 0.35, 1)
 shader_parameter/eye_color = Color(0.55, 0.9, 0.35, 1)
 
-[node name="MistLord" instance=ExtResource("creature")]
+[node name="MistLord" instance=ExtResource("enemy")]
+Style = 2
+Reach = 0.6
+WindUpTime = 0.4
+ImpactEffect = ExtResource("impact")
 Painted = true
 
 [node name="Highlight" parent="." index="0"]
-offset_top = -84.0
+offset_left = -16.0
+offset_top = -153.0
+offset_right = 16.0
 
 [node name="Shadow" parent="." index="1"]
-offset_left = -20.0
-offset_top = 194.0
-offset_right = 240.0
-offset_bottom = 230.0
+offset_left = -9.4
+offset_top = 194.1
+offset_right = 229.4
+offset_bottom = 229.9
 
 [node name="Intent" parent="." index="2"]
-offset_top = -114.0
-offset_bottom = -78.0
+offset_top = -147.0
+offset_bottom = -111.0
 
 [node name="Portrait" parent="." index="3"]
 material = SubResource("paint")
-offset_left = -45.0
-offset_top = -83.6
-offset_right = 265.0
-offset_bottom = 226.4
-pivot_offset = Vector2(155.0, 310.0)
+offset_left = -38.9
+offset_top = -89.6
+offset_right = 271.1
+offset_bottom = 220.4
+scale = Vector2(1.058, 1.058)
+pivot_offset = Vector2(148.9, 301.6)
 texture = ExtResource("image")
+
+[node name="SpellOrigin" parent="Portrait" index="0"]
+position = Vector2(31.0, 124.0)

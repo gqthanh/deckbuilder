@@ -1,9 +1,10 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" uid="uid://cqxfp4guwa1kk" path="res://scenes/Creature.tscn" id="creature"]
+[ext_resource type="PackedScene" path="res://scenes/Enemy.tscn" id="enemy"]
 [ext_resource type="Texture2D" path="res://assets/enemies/fallen_knight.png" id="image"]
 [ext_resource type="Texture2D" path="res://assets/enemies/fallen_knight_mask.png" id="mask"]
 [ext_resource type="Shader" path="res://decor/enemy.gdshader" id="shader"]
+[ext_resource type="PackedScene" path="res://effects/BigSlash.tscn" id="impact"]
 
 [sub_resource type="ShaderMaterial" id="paint"]
 resource_local_to_scene = true
@@ -19,29 +20,35 @@ shader_parameter/ripple = 0.005
 shader_parameter/embers = 1.4
 shader_parameter/eye_color = Color(0.4, 1, 0.5, 1)
 
-[node name="FallenKnight" instance=ExtResource("creature")]
+[node name="FallenKnight" instance=ExtResource("enemy")]
+Style = 3
+Reach = 0.85
+WindUpTime = 0.32
+ImpactEffect = ExtResource("impact")
 Painted = true
 
 [node name="Highlight" parent="." index="0"]
-offset_left = -28.0
-offset_top = -56.0
-offset_right = 8.0
+offset_top = -75.0
 
 [node name="Shadow" parent="." index="1"]
-offset_left = 0.0
-offset_top = 190.0
-offset_right = 236.0
-offset_bottom = 228.0
+offset_left = 4.5
+offset_top = 196.2
+offset_right = 215.5
+offset_bottom = 227.8
 
 [node name="Intent" parent="." index="2"]
-offset_top = -96.0
-offset_bottom = -60.0
+offset_top = -69.0
+offset_bottom = -33.0
 
 [node name="Portrait" parent="." index="3"]
 material = SubResource("paint")
-offset_left = -45.0
-offset_top = -65.0
-offset_right = 255.0
-offset_bottom = 235.0
-pivot_offset = Vector2(150.0, 300.0)
+offset_left = -33.5
+offset_top = -72.7
+offset_right = 266.5
+offset_bottom = 227.3
+scale = Vector2(0.876, 0.876)
+pivot_offset = Vector2(143.5, 284.7)
 texture = ExtResource("image")
+
+[node name="SpellOrigin" parent="Portrait" index="0"]
+position = Vector2(90.0, 105.0)

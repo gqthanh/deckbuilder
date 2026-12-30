@@ -72,13 +72,13 @@ public partial class HandOrbs : Node2D
     public void Gather()
     {
         _tween?.Kill();
-        _tween = CreateTween().SetParallel();
-        foreach (var orb in new[] { _ice, _fire })
+        // Après un pouvoir ou une parade, aucune orbe n'est partie : Godot refuse un tween vide.
+        var reborn = new[] { _ice, _fire }.Where(orb => orb.IsThrown).ToList();
+        _ice.Reset(false);
+        _fire.Reset(false);
+        if (reborn.Count > 0) _tween = CreateTween().SetParallel();
+        foreach (var orb in reborn)
         {
-            var isReborn = orb.IsThrown;
-            orb.Reset(false);
-            if (!isReborn) continue;
-
             orb.Node.Scale = Vector2.Zero;
             _tween.TweenProperty(orb.Node, "scale", Vector2.One, 0.45)
                 .SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);

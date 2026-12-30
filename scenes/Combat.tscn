@@ -1,18 +1,18 @@
 [gd_scene format=3 uid="uid://deyd7g5iwu0l"]
 
-[ext_resource type="PackedScene" path="res://scenes/RelicChoice.tscn" id="relic_choice"]
-[ext_resource type="PackedScene" path="res://scenes/RelicBar.tscn" id="relics"]
+[ext_resource type="PackedScene" path="res://scenes/Enemy.tscn" id="3_132iy"]
 [ext_resource type="PackedScene" uid="uid://ng31anhlbh3o" path="res://scenes/CardList.tscn" id="4_felwx"]
 [ext_resource type="Texture2D" uid="uid://ciaj8g1uylhu7" path="res://assets/icons/card-burn.svg" id="8_t74xm"]
 [ext_resource type="PackedScene" path="res://scenes/ExperienceBar.tscn" id="13_acsaf"]
 [ext_resource type="Script" uid="uid://0srpaxnpmhiq" path="res://scripts/TargetArrow.cs" id="arrow"]
 [ext_resource type="PackedScene" uid="uid://bxqkb2ihckxlf" path="res://scenes/Card.tscn" id="card"]
-[ext_resource type="PackedScene" uid="uid://cqxfp4guwa1kk" path="res://scenes/Creature.tscn" id="creature"]
 [ext_resource type="PackedScene" uid="uid://ixv7y2ues0k6" path="res://decor/Decor.tscn" id="decor"]
 [ext_resource type="Texture2D" uid="uid://dcqrqec6psqso" path="res://assets/icons/card-discard.svg" id="discard"]
 [ext_resource type="Texture2D" uid="uid://bn3qsvn2qvrxt" path="res://assets/icons/card-draw.svg" id="draw"]
 [ext_resource type="Script" uid="uid://dx5ugg30uwkjs" path="res://scripts/HandView.cs" id="hand"]
 [ext_resource type="Shader" uid="uid://tgf87ooc5p73" path="res://decor/orb.gdshader" id="orb"]
+[ext_resource type="PackedScene" path="res://scenes/RelicBar.tscn" id="relics"]
+[ext_resource type="PackedScene" path="res://scenes/RelicChoice.tscn" id="relic_choice"]
 [ext_resource type="Script" uid="uid://l2xdgndwkgqo" path="res://scripts/CombatScreen.cs" id="screen"]
 [ext_resource type="Theme" uid="uid://cv581qu0fura0" path="res://scenes/theme.tres" id="theme"]
 
@@ -50,7 +50,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("theme")
 script = ExtResource("screen")
-CreatureScene = ExtResource("creature")
+CreatureScene = ExtResource("3_132iy")
 RelicChoiceScene = ExtResource("relic_choice")
 
 [node name="Decor" parent="." unique_id=136014460 instance=ExtResource("decor")]
@@ -332,7 +332,7 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Rentrer au camp"
 
-[node name="Relics" parent="." instance=ExtResource("relics")]
+[node name="Relics" parent="." unique_id=257293855 instance=ExtResource("relics")]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 24.0

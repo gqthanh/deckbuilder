@@ -1,9 +1,10 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" uid="uid://cqxfp4guwa1kk" path="res://scenes/Creature.tscn" id="creature"]
+[ext_resource type="PackedScene" path="res://scenes/Enemy.tscn" id="enemy"]
 [ext_resource type="Texture2D" path="res://assets/enemies/ash_priest.png" id="image"]
 [ext_resource type="Texture2D" path="res://assets/enemies/ash_priest_mask.png" id="mask"]
 [ext_resource type="Shader" path="res://decor/enemy.gdshader" id="shader"]
+[ext_resource type="PackedScene" path="res://effects/Shock.tscn" id="impact"]
 
 [sub_resource type="ShaderMaterial" id="paint"]
 resource_local_to_scene = true
@@ -18,27 +19,36 @@ shader_parameter/swing = 0.018
 shader_parameter/ripple = 0.0
 shader_parameter/embers = 0.8
 
-[node name="AshPriest" instance=ExtResource("creature")]
+[node name="AshPriest" instance=ExtResource("enemy")]
+Style = 3
+Reach = 0.5
+WindUpTime = 0.26
+Element = 1
+ImpactEffect = ExtResource("impact")
 Painted = true
 
 [node name="Highlight" parent="." index="0"]
-offset_top = -52.0
+offset_top = -22.0
 
 [node name="Shadow" parent="." index="1"]
-offset_left = 20.0
-offset_top = 196.0
-offset_right = 200.0
-offset_bottom = 222.0
+offset_left = 57.3
+offset_top = 204.1
+offset_right = 162.7
+offset_bottom = 219.9
 
 [node name="Intent" parent="." index="2"]
-offset_top = -46.0
-offset_bottom = -10.0
+offset_top = -16.0
+offset_bottom = 20.0
 
 [node name="Portrait" parent="." index="3"]
 material = SubResource("paint")
-offset_left = -4.0
-offset_top = -16.0
-offset_right = 236.0
-offset_bottom = 224.0
-pivot_offset = Vector2(120.0, 240.0)
+offset_left = -4.3
+offset_top = -16.7
+offset_right = 235.7
+offset_bottom = 223.3
+scale = Vector2(0.843, 0.843)
+pivot_offset = Vector2(114.3, 228.7)
 texture = ExtResource("image")
+
+[node name="SpellOrigin" parent="Portrait" index="0"]
+position = Vector2(72.0, 79.2)
